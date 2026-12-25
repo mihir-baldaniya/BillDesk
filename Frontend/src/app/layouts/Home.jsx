@@ -4,13 +4,20 @@ import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import { signOut } from "firebase/auth";
 
+// Configuration
 import { auth } from "../../config/firebase";
+
+// Shared Components
 import StoreNavbar from "../../shared/components/StoreNavbar";
 import PageTransition from "../../shared/components/PageTransition";
+import Footer from "../../shared/components/Footer";
 
 // Environment Variables
 const API_URL = import.meta.env.VITE_API_URL;
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY;
+
+// Routes Without Footer
+const hiddenFooterRoutes = ["/login", "/register"];
 
 function Home() {
   const navigate = useNavigate();
@@ -29,7 +36,10 @@ function Home() {
   const [businessLogo, setBusinessLogo] = useState("");
   const [logoRefresh, setLogoRefresh] = useState(0);
 
-  // Load authenticated user profile
+  // Footer Visibility
+  const showFooter = !hiddenFooterRoutes.includes(location.pathname);
+
+  // Load Authenticated User Profile
   useEffect(() => {
     if (!token) {
       setUser(null);
@@ -73,7 +83,7 @@ function Home() {
 
         const status = error.response?.status;
 
-        // Clear invalid or expired authentication
+        // Clear Invalid or Expired Authentication
         if ([401, 403, 404].includes(status)) {
           localStorage.removeItem(TOKEN_KEY);
 
@@ -99,7 +109,7 @@ function Home() {
     };
   }, [token, navigate]);
 
-  // Load and refresh business logo
+  // Load and Refresh Business Logo
   useEffect(() => {
     if (!token) {
       setBusinessLogo("");
@@ -133,7 +143,7 @@ function Home() {
 
     loadBusinessLogo();
 
-    // Refresh temporary Cloudinary image URL
+    // Refresh Temporary Cloudinary Image URL
     const interval = setInterval(
       loadBusinessLogo,
       4 * 60 * 1000,
@@ -145,12 +155,12 @@ function Home() {
     };
   }, [token, location.pathname, logoRefresh]);
 
-  // Refresh navbar logo after business update
+  // Refresh Navbar Logo After Business Update
   const refreshBusinessLogo = () => {
     setLogoRefresh((previous) => previous + 1);
   };
 
-  // Store authentication after successful login
+  // Store Authentication After Successful Login
   const login = (accessToken, userData) => {
     localStorage.setItem(TOKEN_KEY, accessToken);
 
@@ -160,7 +170,7 @@ function Home() {
     setProfileError("");
   };
 
-  // Clear authentication after logout
+  // Clear Authentication After Logout
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
 
@@ -179,9 +189,10 @@ function Home() {
       });
   };
 
-  // Frontend UI
+  // Application Layout
   return (
     <>
+      {/* Application Navbar */}
       <StoreNavbar
         user={user}
         token={token}
@@ -189,6 +200,7 @@ function Home() {
         businessLogo={businessLogo}
       />
 
+      {/* Page Content with Transition */}
       <PageTransition key={location.pathname}>
         <Outlet
           context={{
@@ -203,6 +215,9 @@ function Home() {
           }}
         />
       </PageTransition>
+
+      {/* Application Footer */}
+      {showFooter && <Footer />}
     </>
   );
 }
