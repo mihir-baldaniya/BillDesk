@@ -512,3 +512,90 @@
 
   overflow: hidden;
 }
+
+/* Contact Support Buttons */
+
+.footer-support-link,
+.footer-contact-trigger,
+button.footer-email {
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  font-family: inherit;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+/* Connect to Support Link */
+
+.footer-support-link {
+  display: inline-block;
+
+  color: var(--footer-text);
+
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+
+  transition:
+    color 0.7s ease,
+    transform 0.7s ease;
+}
+
+.footer-support-link:hover {
+  color: var(--footer-heading);
+  transform: translateX(4px);
+}
+
+/* Get in Touch Button */
+
+.footer-contact-trigger {
+  align-self: flex-start;
+
+  transition: color 0.7s ease;
+}
+
+.footer-contact-trigger:hover {
+  color: var(--footer-heading);
+}
+
+/* Support Error Message */
+
+.footer-support-error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+
+  color: #ffb4b4;
+  background: rgba(194, 65, 65, 0.12);
+
+  border: 1px solid rgba(255, 180, 180, 0.2);
+  border-radius: 12px;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Keyboard Accessibility */
+
+.footer-support-link:focus-visible,
+.footer-contact-trigger:focus-visible,
+button.footer-email:focus-visible {
+  outline: 2px solid var(--footer-primary);
+  outline-offset: 5px;
+
+  border-radius: 4px;
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-support-link,
+  .footer-contact-trigger,
+  button.footer-email {
+    transition: none;
+  }
+}

@@ -1,10 +1,22 @@
 // Imports
-import { useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { useRef, useState } from "react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
 import { FiMail, FiArrowUpRight } from "react-icons/fi";
 import { SiGoogleplay } from "react-icons/si";
 
+// Components
+import ContactSupportModal from "../../features/settings/components/ContactSupportModal";
+
+// Styles
 import "../styles/Footer.css";
 
 // Application Information
@@ -53,9 +65,14 @@ const wordmarkAnimation = {
 };
 
 // Footer Content
-function FooterContent() {
+function FooterContent({ user, token }) {
+  const navigate = useNavigate();
   const currentYear = new Date().getFullYear();
   const reducedMotion = useReducedMotion();
+
+  // Contact Support States
+  const [showSupport, setShowSupport] = useState(false);
+  const [supportError, setSupportError] = useState("");
 
   // Animation References
   const footerRef = useRef(null);
@@ -67,7 +84,7 @@ function FooterContent() {
     amount: 0.15,
   });
 
-  // Detect Large Typography Visibility
+  // Detect Typography Visibility
   const wordmarkInView = useInView(wordmarkRef, {
     once: false,
     amount: 0.15,
@@ -79,6 +96,29 @@ function FooterContent() {
 
   const wordmarkState =
     reducedMotion || wordmarkInView ? "visible" : "hidden";
+
+  // Verify Login and Open Support Form
+  function handleContactSupport() {
+    setSupportError("");
+
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    if (!user) {
+      setSupportError("Unable to load your profile. Please try again.");
+      return;
+    }
+
+    setShowSupport(true);
+  }
+
+  // Close Support Form
+  function handleCloseSupport() {
+    setShowSupport(false);
+    setSupportError("");
+  }
 
   return (
     <>
@@ -165,11 +205,13 @@ function FooterContent() {
                   </li>
 
                   <li>
-                    <a
-                      href={`mailto:${SUPPORT_EMAIL}?subject=BillQuick Support`}
+                    <button
+                      type="button"
+                      className="footer-support-link"
+                      onClick={handleContactSupport}
                     >
                       Connect to Support
-                    </a>
+                    </button>
                   </li>
 
                   <li className="footer-version">
@@ -182,18 +224,23 @@ function FooterContent() {
             {/* Contact and Application Download */}
             <div className="footer-bottom">
               <div className="footer-contact">
-                <span className="footer-contact-label">
+                <button
+                  type="button"
+                  className="footer-contact-label footer-contact-trigger"
+                  onClick={handleContactSupport}
+                >
                   Get in touch
-                </span>
+                </button>
 
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
+                <button
+                  type="button"
                   className="footer-email"
+                  onClick={handleContactSupport}
                 >
                   <FiMail size={17} aria-hidden="true" />
 
                   <span>{SUPPORT_EMAIL}</span>
-                </a>
+                </button>
               </div>
 
               {/* Google Play Download */}
@@ -217,6 +264,16 @@ function FooterContent() {
                 />
               </a>
             </div>
+
+            {/* Support Error */}
+            {supportError && (
+              <p
+                className="footer-support-error"
+                role="alert"
+              >
+                {supportError}
+              </p>
+            )}
 
             {/* Copyright */}
             <div className="footer-copyright">
@@ -251,15 +308,32 @@ function FooterContent() {
           </div>
         </motion.footer>
       </div>
+
+      {/* Contact Support Modal */}
+      {showSupport && user && token && (
+        <ContactSupportModal
+          show={showSupport}
+          user={user}
+          token={token}
+          onClose={handleCloseSupport}
+          initialRequestType="General Support"
+        />
+      )}
     </>
   );
 }
 
 // Reset Footer Animation on Page Navigation
-function Footer() {
+function Footer({ user, token }) {
   const location = useLocation();
 
-  return <FooterContent key={location.pathname} />;
+  return (
+    <FooterContent
+      key={location.pathname}
+      user={user}
+      token={token}
+    />
+  );
 }
 
 export default Footer;

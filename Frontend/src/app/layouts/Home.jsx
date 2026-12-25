@@ -24,9 +24,7 @@ function Home() {
   const location = useLocation();
 
   // Authentication States
-  const [token, setToken] = useState(
-    localStorage.getItem(TOKEN_KEY) || "",
-  );
+  const [token, setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
 
   const [user, setUser] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(Boolean(token));
@@ -68,17 +66,14 @@ function Home() {
         if (response.data.status) {
           setUser(response.data.data);
         } else {
-          setProfileError(
-            response.data.message || "User not found.",
-          );
+          setProfileError(response.data.message || "User not found.");
         }
       })
       .catch((error) => {
         if (!active) return;
 
         setProfileError(
-          error.response?.data?.message ||
-            "Unable to load user profile.",
+          error.response?.data?.message || "Unable to load user profile.",
         );
 
         const status = error.response?.status;
@@ -129,9 +124,7 @@ function Home() {
           if (!active) return;
 
           if (response.data.status) {
-            setBusinessLogo(
-              response.data.data.businessLogo || "",
-            );
+            setBusinessLogo(response.data.data.businessLogo || "");
           }
         })
         .catch(() => {
@@ -144,10 +137,7 @@ function Home() {
     loadBusinessLogo();
 
     // Refresh Temporary Cloudinary Image URL
-    const interval = setInterval(
-      loadBusinessLogo,
-      4 * 60 * 1000,
-    );
+    const interval = setInterval(loadBusinessLogo, 4 * 60 * 1000);
 
     return () => {
       active = false;
@@ -217,7 +207,7 @@ function Home() {
       </PageTransition>
 
       {/* Application Footer */}
-      {showFooter && <Footer />}
+      {showFooter && <Footer user={user} token={token} />}
     </>
   );
 }
