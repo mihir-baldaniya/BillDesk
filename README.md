@@ -398,11 +398,10 @@ The following examples use known application variable names where available. Clo
 
 ```dotenv
 # Server
-PORT=3000
-FRONTEND_URL=http://localhost:5173
-
+PORT=YOUR_PORT
+FRONTEND_URL=YOUR_URL
 # MongoDB
-DATABASE_URL=mongodb://127.0.0.1:27017/billdesk
+DATABASE_URL=YOUR_DB_NAME
 
 # JWT
 PRIVATE_KEY=replace_with_a_strong_random_secret
@@ -442,7 +441,7 @@ Run this separately for each independent secret. Do not replace an existing encr
 
 ```dotenv
 # API
-VITE_API_URL=http://localhost:3000
+VITE_API_URL=YOUR_API_KEY
 
 # Firebase Web SDK
 VITE_FIREBASE_API_KEY=your_firebase_web_api_key
