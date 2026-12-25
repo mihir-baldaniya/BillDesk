@@ -1,0 +1,94 @@
+const mongoose = require("mongoose");
+
+// Expense Schema
+const expenseSchema = new mongoose.Schema(
+  {
+    // Expense Owner
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+      required: true,
+    },
+
+    // Expense Information
+    title: {
+      type: String,
+      required: [true, "Expense title is required"],
+      trim: true,
+    },
+
+    amount: {
+      type: Number,
+      required: [true, "Expense amount is required"],
+      min: [1, "Amount must be greater than zero"],
+      validate: {
+        validator: Number.isSafeInteger,
+        message: "Invalid expense amount",
+      },
+    },
+
+    currency: {
+      type: String,
+      required: true,
+      uppercase: true,
+      trim: true,
+    },
+
+    expenseDate: {
+      type: Date,
+      required: [true, "Expense date is required"],
+    },
+
+    // Expense Category
+    category: {
+      type: String,
+      required: true,
+      enum: [
+        "Rent",
+        "Utilities",
+        "Supplies",
+        "Travel",
+        "Marketing",
+        "Salaries",
+        "Software",
+        "Equipment",
+        "Maintenance",
+        "Loan Payments",
+        "Transportation",
+        "Other",
+      ],
+    },
+
+    // Payment Information
+    paymentMethod: {
+      type: String,
+      required: true,
+      enum: [
+        "Cash",
+        "UPI",
+        "Bank Transfer",
+        "Card",
+        "Other",
+      ],
+    },
+
+    note: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+  },
+  { timestamps: true },
+);
+
+// Index for User Expenses and Date Filtering
+expenseSchema.index({ userId: 1, expenseDate: -1 });
+
+// Expense Model
+const Expense = mongoose.model(
+  "Expense",
+  expenseSchema,
+  "expense",
+);
+
+module.exports = Expense;
