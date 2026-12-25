@@ -1,0 +1,363 @@
+/* Bottom Sheet */
+
+.expense-form-sheet.offcanvas-bottom {
+  --bs-offcanvas-height: min(700px, 92vh);
+
+  width: min(100%, 680px);
+  height: var(--bs-offcanvas-height) !important;
+  max-height: 92vh;
+  max-height: 92dvh;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #ffffff;
+  border: none;
+  border-radius: 30px 30px 0 0;
+  box-shadow: 0 -10px 45px rgba(16, 27, 54, 0.12);
+
+  overflow: hidden;
+}
+
+/* Sheet Header */
+
+.expense-form-header {
+  flex-shrink: 0;
+  padding: 14px 28px 20px;
+  border-bottom: 1px solid #e8eef4;
+}
+
+.expense-form-handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 20px;
+  background: #d6e4ee;
+  border-radius: 20px;
+}
+
+.expense-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.expense-form-heading h2 {
+  margin: 0;
+  color: #101b36;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.expense-form-header p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Close Button */
+
+.expense-form-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  color: #718096;
+  background: #f5f8fb;
+  border: none;
+  border-radius: 50%;
+
+  cursor: pointer;
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease;
+}
+
+.expense-form-close:hover {
+  color: #39758f;
+  background: #edf5fa;
+}
+
+/* Form Layout */
+
+.expense-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.expense-form-body.offcanvas-body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 28px;
+
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #7ca9c2 transparent;
+}
+
+.expense-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.expense-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.expense-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+/* Form Labels */
+
+.expense-form-group label {
+  color: #101b36;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.expense-form-group label span {
+  color: #39758f;
+}
+
+/* Form Fields */
+
+.expense-form-group input,
+.expense-form-group select,
+.expense-form-group textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 15px;
+  box-sizing: border-box;
+
+  color: #101b36;
+  background-color: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 14px;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  transition:
+    border-color 0.7s ease,
+    box-shadow 0.7s ease;
+}
+
+.expense-form-group input::placeholder,
+.expense-form-group textarea::placeholder {
+  color: #94a3b8;
+}
+
+.expense-form-group input:hover,
+.expense-form-group select:hover,
+.expense-form-group textarea:hover {
+  border-color: #7ca9c2;
+}
+
+.expense-form-group input:focus,
+.expense-form-group select:focus,
+.expense-form-group textarea:focus {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px rgba(124, 169, 194, 0.15);
+}
+
+.expense-form-group select {
+  cursor: pointer;
+}
+
+.expense-form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Validation Message */
+
+.expense-form-error {
+  padding: 12px 15px;
+  color: #c24141;
+  background: #fff5f5;
+  border: 1px solid #f0dada;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Form Footer */
+
+.expense-form-footer {
+  flex-shrink: 0;
+  padding: 18px 28px 24px;
+
+  background: #ffffff;
+  border-top: 1px solid #e8eef4;
+}
+
+/* Submit Button */
+
+.expense-form-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+
+  color: #ffffff;
+  background: #39758f;
+  border: none;
+  border-radius: 30px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition:
+    background-color 0.7s ease,
+    opacity 0.7s ease;
+}
+
+.expense-form-submit:hover {
+  background: #285d75;
+}
+
+.expense-form-submit svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Disabled and Focus States */
+
+.expense-form-submit:disabled,
+.expense-form-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.expense-form-submit:focus-visible,
+.expense-form-close:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* Loading Spinner */
+
+.expense-form-spinner {
+  width: 17px;
+  height: 17px;
+
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+
+  animation: expenseFormSpin 0.8s linear infinite;
+}
+
+@keyframes expenseFormSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .expense-form-sheet.offcanvas-bottom {
+    --bs-offcanvas-height: min(700px, 94vh);
+
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 26px 26px 0 0;
+  }
+
+  .expense-form-header {
+    padding: 12px 20px 16px;
+  }
+
+  .expense-form-handle {
+    margin-bottom: 15px;
+  }
+
+  .expense-form-heading h2 {
+    font-size: 21px;
+  }
+
+  .expense-form-header p {
+    font-size: 12px;
+  }
+
+  .expense-form-body.offcanvas-body {
+    padding: 20px;
+  }
+
+  .expense-form-grid {
+    gap: 10px;
+  }
+
+  .expense-form-group {
+    gap: 6px;
+    margin-bottom: 15px;
+  }
+
+  .expense-form-group label {
+    font-size: 12px;
+  }
+
+  .expense-form-group input,
+  .expense-form-group select,
+  .expense-form-group textarea {
+    padding: 11px 12px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+
+  .expense-form-footer {
+    padding: 15px 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .expense-form-submit {
+    font-size: 13px;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 420px) {
+  .expense-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .expense-form-sheet,
+  .expense-form-sheet * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

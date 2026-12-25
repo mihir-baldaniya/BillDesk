@@ -1,0 +1,609 @@
+/* Page Layout */
+
+.clients-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 80vh;
+  padding: 32px 40px 50px;
+  font-family: "Inter", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.clients-container {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: clientsPageEnter 0.4s ease both;
+}
+
+/* Page Header */
+
+.clients-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.clients-heading h1 {
+  margin: 0 0 8px;
+  color: #101b36;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.clients-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Add Client Button */
+
+.clients-add-btn {
+  min-height: 46px;
+  padding: 12px 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: #39758f;
+  border: none;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.7s ease,
+    box-shadow 0.7s ease,
+    transform 0.7s ease;
+}
+
+.clients-add-btn:hover {
+  background: #285d75;
+  box-shadow: 0 5px 15px rgba(57, 117, 143, 0.18);
+}
+
+.clients-add-btn:active {
+  transform: scale(0.97);
+}
+
+/* Search and Pagination Toolbar */
+
+.clients-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* Search Bar */
+
+.clients-search {
+  width: 100%;
+  max-width: 550px;
+  min-height: 48px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 30px;
+  transition:
+    border-color 0.7s ease,
+    box-shadow 0.7s ease;
+}
+
+.clients-search:hover {
+  border-color: #7ca9c2;
+}
+
+.clients-search:focus-within {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px rgba(124, 169, 194, 0.12);
+}
+
+.clients-search svg {
+  width: 16px;
+  height: 16px;
+  color: #39758f;
+  flex-shrink: 0;
+}
+
+.clients-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 0;
+  color: #101b36;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.clients-search input::placeholder {
+  color: #94a3b8;
+}
+
+/* Page Limit Selector */
+
+.clients-page-limit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.clients-page-limit > span {
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Dropdown Button */
+
+.clients-limit-toggle.dropdown-toggle {
+  min-width: 100px;
+  min-height: 44px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  color: #39758f;
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 25px;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.7s ease,
+    border-color 0.7s ease;
+}
+
+.clients-page-limit .clients-limit-toggle:hover,
+.clients-page-limit .clients-limit-toggle.show,
+.clients-page-limit .clients-limit-toggle:active,
+.clients-page-limit .clients-limit-toggle:focus {
+  color: #39758f;
+  background: #ffffff;
+  border-color: #7ca9c2;
+  box-shadow: none;
+}
+
+/* Remove Bootstrap Default Arrow */
+
+.clients-limit-toggle.dropdown-toggle::after {
+  display: none !important;
+  content: none;
+}
+
+/* Custom Dropdown Arrow */
+
+.clients-limit-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.35s ease;
+}
+
+.clients-limit-toggle.show svg {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+
+.clients-limit-menu.dropdown-menu {
+  min-width: 110px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(16, 27, 54, 0.1);
+}
+
+/* Dropdown Options */
+
+.clients-limit-option.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  color: #39758f;
+  background: transparent;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.7s ease;
+}
+
+.clients-limit-option.dropdown-item:hover,
+.clients-limit-option.dropdown-item:focus {
+  color: #39758f;
+  background: #edf5fa;
+}
+
+.clients-limit-option.dropdown-item.active,
+.clients-limit-option.dropdown-item:active {
+  color: #39758f;
+  background: #deedf5;
+  font-weight: 600;
+}
+
+/* Search Results */
+
+.clients-result-info {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Notifications */
+
+.clients-success,
+.clients-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.clients-success {
+  color: #39758f;
+  background: #edf5fa;
+  border: 1px solid #cddfea;
+}
+
+.clients-success > svg {
+  flex-shrink: 0;
+}
+
+.clients-success span {
+  flex: 1;
+}
+
+.clients-notice-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px;
+  color: #39758f;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Error Notification */
+
+.clients-error {
+  justify-content: space-between;
+  color: #c24141;
+  background: #fff5f5;
+  border: 1px solid #f0dada;
+}
+
+.clients-error p {
+  margin: 0;
+}
+
+.clients-error button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 13px;
+  flex-shrink: 0;
+  color: #c24141;
+  background: #ffffff;
+  border: 1px solid #f0dada;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.7s ease;
+}
+
+.clients-error button:hover {
+  background: #fbe8e8;
+}
+
+/* Loading State */
+
+.clients-loading {
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.clients-loading p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+}
+
+.clients-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #deebf3;
+  border-top-color: #39758f;
+  border-radius: 50%;
+  animation: clientLoadingSpin 0.8s linear infinite;
+}
+
+/* Empty State */
+
+.clients-empty {
+  min-height: 400px;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 30px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.04);
+}
+
+.clients-empty-icon {
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 5px;
+  color: #7ca9c2;
+  background: #edf5fa;
+  border-radius: 28px;
+}
+
+.clients-empty h2 {
+  margin: 0;
+  color: #101b36;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.clients-empty p {
+  max-width: 320px;
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.clients-empty .clients-add-btn {
+  margin-top: 8px;
+}
+
+/* Keyboard Focus */
+
+.clients-add-btn:focus-visible,
+.clients-limit-toggle:focus-visible,
+.clients-limit-option:focus-visible,
+.clients-notice-close:focus-visible,
+.clients-error button:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* Page Animation */
+
+@keyframes clientsPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading Animation */
+
+@keyframes clientLoadingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Tablet Responsive */
+
+@media (max-width: 1023px) {
+  .clients-page {
+    padding: 24px 24px 110px;
+  }
+
+  .clients-container {
+    gap: 20px;
+  }
+
+  .clients-heading h1 {
+    font-size: 26px;
+  }
+
+  .clients-search {
+    max-width: 450px;
+  }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .clients-page {
+    padding: 20px 14px 105px;
+  }
+
+  .clients-container {
+    gap: 17px;
+  }
+
+  .clients-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .clients-heading h1 {
+    margin-bottom: 5px;
+    font-size: 24px;
+  }
+
+  .clients-heading p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .clients-add-btn {
+    min-height: 40px;
+    padding: 10px 16px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .clients-add-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .clients-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .clients-search {
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    gap: 8px;
+    border-radius: 20px;
+  }
+
+  .clients-search svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .clients-search input {
+    padding: 10px 0;
+    font-size: 16px;
+  }
+
+  .clients-search input::placeholder {
+    font-size: 12px;
+  }
+
+  .clients-page-limit {
+    justify-content: flex-end;
+    gap: 9px;
+  }
+
+  .clients-page-limit > span {
+    font-size: 11px;
+  }
+
+  .clients-limit-toggle.dropdown-toggle {
+    min-width: 80px;
+    min-height: 38px;
+    padding: 8px 13px;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .clients-limit-menu.dropdown-menu {
+    min-width: 95px;
+    border-radius: 17px;
+  }
+
+  .clients-result-info {
+    font-size: 11px;
+  }
+
+  .clients-success,
+  .clients-error {
+    padding: 12px 14px;
+    gap: 8px;
+    border-radius: 15px;
+    font-size: 12px;
+  }
+
+  .clients-empty {
+    min-height: 340px;
+    padding: 30px 20px;
+    gap: 12px;
+    border-radius: 25px;
+  }
+
+  .clients-empty-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 24px;
+  }
+
+  .clients-empty-icon svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .clients-empty h2 {
+    font-size: 20px;
+  }
+
+  .clients-empty p {
+    font-size: 12px;
+  }
+
+  .clients-loading {
+    min-height: 280px;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 360px) {
+  .clients-header {
+    flex-wrap: wrap;
+  }
+
+  .clients-heading {
+    width: 100%;
+  }
+
+  .clients-error {
+    flex-wrap: wrap;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .clients-page,
+  .clients-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

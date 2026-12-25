@@ -1,0 +1,172 @@
+/* Summary Layout */
+
+.expense-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+/* Summary Cards */
+
+.expense-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 28px;
+  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.04);
+  transition:
+    border-color 0.7s ease,
+    box-shadow 0.7s ease;
+}
+
+.expense-summary-card:hover {
+  border-color: #7ca9c2;
+  box-shadow: 0 8px 24px rgba(16, 27, 54, 0.07);
+}
+
+/* Summary Icons */
+
+.expense-summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+}
+
+.expense-summary-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.7;
+}
+
+.expense-total-icon {
+  color: #c24141;
+  background: #fff1f1;
+}
+
+.expense-month-icon,
+.expense-transaction-icon {
+  color: #39758f;
+  background: #edf5fa;
+}
+
+/* Summary Information */
+
+.expense-summary-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.expense-summary-content p {
+  margin: 0 0 8px;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.expense-summary-content h2 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.expense-summary-content h2 + h2 {
+  margin-top: 4px;
+}
+
+/* Summary Values */
+
+.expense-total-value {
+  color: #c24141;
+}
+
+.expense-month-value {
+  color: #39758f;
+}
+
+.expense-transaction-value {
+  color: #101b36;
+}
+
+/* Tablet Responsive */
+
+@media (max-width: 1023px) {
+  .expense-summary {
+    gap: 14px;
+  }
+
+  .expense-summary-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .expense-summary-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+  }
+
+  .expense-summary-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .expense-summary-content h2 {
+    font-size: 23px;
+  }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .expense-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .expense-summary-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .expense-summary-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+  }
+
+  .expense-summary-content p {
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  .expense-summary-content h2 {
+    font-size: 22px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .expense-summary-card {
+    transition: none;
+  }
+}

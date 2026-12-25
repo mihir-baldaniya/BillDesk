@@ -1,0 +1,361 @@
+/* ==============================
+   Item Form Modal
+================================= */
+
+.item-form-modal .modal-dialog {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  width: calc(100% - 32px);
+  max-width: 650px;
+
+  height: auto;
+  max-height: 92vh;
+  max-height: 92dvh;
+
+  margin: 0 auto;
+}
+
+.item-form-modal .modal-content {
+  max-height: 92vh;
+  max-height: 92dvh;
+
+  background: #ffffff;
+
+  border: none;
+  border-radius: 30px 30px 0 0;
+
+  box-shadow: 0 -10px 50px rgba(16, 27, 54, 0.15);
+
+  font-family: "Inter", Arial, sans-serif;
+
+  overflow: hidden;
+
+  animation: itemFormSlideUp 0.40s ease-out both;
+}
+
+/* ==============================
+   Form Opening Animation
+================================= */
+
+@keyframes itemFormSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==============================
+   Form Header
+================================= */
+
+.item-form-handle {
+  width: 44px;
+  height: 5px;
+  margin: 12px auto 0;
+
+  background: #cfdee8;
+  border-radius: 20px;
+
+  flex-shrink: 0;
+}
+
+.item-form-modal .modal-header {
+  padding: 20px 26px;
+
+  border-bottom: 1px solid #e5edf4;
+}
+
+.item-form-modal .modal-title {
+  color: #101b36;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.item-form-modal .modal-body {
+  padding: 24px 26px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+
+  overflow-y: auto;
+}
+
+/* ==============================
+   Product Image Upload
+================================= */
+
+.item-form-image {
+  width: 100%;
+  min-height: 140px;
+  padding: 16px;
+  margin-bottom: 22px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: #f3f8fb;
+  border: 1px dashed #7ca9c2;
+  border-radius: 24px;
+
+  box-sizing: border-box;
+}
+
+.item-form-image img {
+  width: 130px;
+  height: 130px;
+
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.item-form-image svg {
+  color: #7ca9c2;
+}
+
+.item-image-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  width: 100%;
+  padding: 12px;
+
+  color: #39758f;
+  font-size: 13px;
+  text-align: center;
+
+  cursor: pointer;
+}
+
+.item-image-upload small,
+.item-form-image small {
+  color: #718096;
+  font-size: 11px;
+}
+
+.item-form-modal input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+
+  color: #718096;
+  font-size: 12px;
+}
+
+.item-form-modal input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 10px 16px;
+
+  color: #ffffff;
+  background: #7ca9c2;
+
+  border: none;
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  transition: background-color 0.70s ease;
+}
+
+.item-form-modal input[type="file"]::file-selector-button:hover {
+  background: #39758f;
+}
+
+/* ==============================
+   Form Fields
+================================= */
+
+.item-form-group {
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+.item-form-group label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #101b36;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.item-form-group input:not([type="file"]),
+.item-form-group textarea,
+.item-form-group select {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 15px;
+
+  color: #101b36;
+  background: #ffffff;
+
+  border: 1px solid #d6e4ee;
+  border-radius: 15px;
+  outline: none;
+
+  box-sizing: border-box;
+
+  font-family: inherit;
+  font-size: 14px;
+
+  transition:
+    border-color 0.70s ease,
+    background-color 0.70s ease;
+}
+
+.item-form-group input:focus,
+.item-form-group textarea:focus,
+.item-form-group select:focus {
+  background: #fafdff;
+  border-color: #7ca9c2;
+}
+
+.item-form-group input::placeholder,
+.item-form-group textarea::placeholder {
+  color: #98a4b2;
+}
+
+.item-form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.item-form-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+/* ==============================
+   Form Error Message
+================================= */
+
+.item-form-error {
+  margin-bottom: 18px;
+  padding: 13px 16px;
+
+  color: #b43838;
+  background: #fff1f1;
+
+  border: 1px solid #f0caca;
+  border-radius: 16px;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Submit Button
+================================= */
+
+.item-form-submit {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  color: #ffffff;
+  background: #7ca9c2;
+
+  border: none;
+  border-radius: 25px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background-color 0.70s ease;
+}
+
+.item-form-submit:hover {
+  background: #39758f;
+}
+
+.item-form-submit:disabled {
+  opacity: 0.60;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   Mobile Responsive Form
+================================= */
+
+@media (max-width: 600px) {
+  .item-form-modal .modal-dialog {
+    width: 100%;
+    max-width: none;
+  }
+
+  .item-form-modal .modal-header {
+    padding: 18px 20px;
+  }
+
+  .item-form-modal .modal-title {
+    font-size: 20px;
+  }
+
+  .item-form-modal .modal-body {
+    padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .item-form-grid {
+    column-gap: 12px;
+  }
+
+  .item-form-group {
+    margin-bottom: 15px;
+  }
+
+  .item-form-group input:not([type="file"]),
+  .item-form-group textarea,
+  .item-form-group select {
+    min-height: 45px;
+    padding: 11px 12px;
+    font-size: 16px;
+  }
+
+  .item-form-image {
+    min-height: 120px;
+  }
+
+  .item-form-image img {
+    width: 110px;
+    height: 110px;
+  }
+}
+
+@media (max-width: 360px) {
+  .item-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==============================
+   Reduced Motion Accessibility
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .item-form-modal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,98 @@
+/* ==============================
+   Registration Page Layout
+================================= */
+
+.register-page {
+  padding-top: 35px;
+  padding-bottom: 35px;
+}
+
+.register-card {
+  min-height: 650px;
+}
+
+.register-card .login-brand-section {
+  min-height: 630px;
+}
+
+.register-card .login-form-section {
+  padding: 35px 55px;
+}
+
+/* ==============================
+   Registration Form
+================================= */
+
+.register-card .login-heading {
+  margin-bottom: 24px;
+}
+
+.register-card .login-heading h2 {
+  font-size: 30px;
+}
+
+.register-card .login-form-group {
+  margin-bottom: 18px;
+}
+
+.register-card .login-divider {
+  margin: 20px 0;
+}
+
+/* ==============================
+   Password Hint
+================================= */
+
+.register-password-hint {
+  margin: 8px 0 0;
+
+  color: #7b8495;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   Tablet Responsive Design
+================================= */
+
+@media (max-width: 992px) {
+  .register-card .login-form-section {
+    padding: 35px;
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 768px) {
+  .register-page {
+    padding: 30px 20px;
+  }
+
+  .register-card {
+    min-height: auto;
+  }
+
+  .register-card .login-brand-section {
+    min-height: 230px;
+  }
+
+  .register-card .login-form-section {
+    padding: 30px 24px;
+  }
+
+  .register-card .login-heading h2 {
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 400px) {
+  .register-page {
+    padding: 24px 12px;
+  }
+
+  .register-card .login-form-section {
+    padding: 25px 16px;
+  }
+}

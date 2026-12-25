@@ -1,0 +1,597 @@
+/* ==============================
+   Dashboard Theme
+================================= */
+
+.dashboard-page {
+  --dashboard-primary: #7ca9c2;
+  --dashboard-primary-dark: #39758f;
+  --dashboard-text: #101b36;
+  --dashboard-muted: #718096;
+  --dashboard-border: #dce7ef;
+  --dashboard-light: #edf5fa;
+
+  width: 100%;
+  min-height: calc(100vh - 76px);
+  padding: 35px 24px;
+
+  font-family: "Inter", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.dashboard-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ==============================
+   Dashboard Header
+================================= */
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-bottom: 30px;
+}
+
+.dashboard-greeting {
+  min-width: 0;
+}
+
+.dashboard-greeting p {
+  margin: 0 0 6px;
+
+  color: var(--dashboard-muted);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.dashboard-greeting h1 {
+  margin: 0;
+
+  color: var(--dashboard-text);
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   New Invoice Button
+================================= */
+
+.dashboard-new-invoice-btn {
+  min-height: 46px;
+  padding: 12px 22px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  color: #ffffff;
+  background: var(--dashboard-primary-dark);
+  border: 1px solid transparent;
+  border-radius: 30px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  cursor: pointer;
+  flex-shrink: 0;
+
+  transition:
+    background-color 0.70s ease,
+    color 0.70s ease;
+}
+
+.dashboard-new-invoice-btn:not(:disabled):hover {
+  color: #ffffff;
+  background-color: #10518c;
+  transform: none;
+}
+
+.dashboard-new-invoice-btn:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+/* ==============================
+   Business Analytics Grid
+================================= */
+
+.dashboard-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* ==============================
+   Business Analytics Cards
+================================= */
+
+.dashboard-analytics-card {
+  min-width: 0;
+  min-height: 185px;
+  padding: 25px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+
+  background: #ffffff;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 30px;
+
+  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.035);
+
+  cursor: default;
+  box-sizing: border-box;
+}
+
+/* Analytics Icons */
+
+.dashboard-analytics-icon {
+  width: 52px;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #46839f;
+  background: #eaf3f9;
+  border-radius: 16px;
+
+  flex-shrink: 0;
+}
+
+/* Analytics Information */
+
+.dashboard-analytics-details {
+  min-width: 0;
+}
+
+.dashboard-analytics-details h2 {
+  margin: 0 0 8px;
+
+  color: var(--dashboard-text);
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.dashboard-analytics-details p {
+  margin: 0;
+
+  color: var(--dashboard-muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ==============================
+   Dashboard Data Notice
+================================= */
+
+.dashboard-data-notice {
+  margin: 14px 0 0;
+
+  color: var(--dashboard-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ==============================
+   Dashboard Sections
+================================= */
+
+.dashboard-section {
+  margin-top: 30px;
+}
+
+.dashboard-section-title {
+  margin: 0 0 18px;
+
+  color: var(--dashboard-text);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+/* ==============================
+   Quick Actions
+================================= */
+
+.dashboard-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dashboard-action-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 145px;
+  padding: 24px 15px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+
+  color: var(--dashboard-text);
+  background: #ffffff;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 30px;
+
+  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.035);
+
+  font-family: inherit;
+  text-align: center;
+
+  cursor: pointer;
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.70s ease,
+    border-color 0.70s ease,
+    color 0.70s ease;
+}
+
+/* Quick Action Icons */
+
+.dashboard-action-icon {
+  width: 58px;
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #46839f;
+  background: #eaf3f9;
+  border-radius: 18px;
+
+  flex-shrink: 0;
+
+  transition:
+    background-color 0.70s ease,
+    color 0.70s ease;
+}
+
+.dashboard-action-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Quick Action Hover */
+
+.dashboard-action-card:not(:disabled):hover {
+  color: #10518c;
+  background-color: #f0f7fb;
+  border-color: var(--dashboard-primary);
+  transform: none;
+}
+
+.dashboard-action-card:not(:disabled):hover
+.dashboard-action-icon {
+  color: #10518c;
+  background-color: #dcecf5;
+}
+
+/* Upcoming Actions */
+
+.dashboard-action-card:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+/* ==============================
+   Recent Invoices Empty State
+================================= */
+
+.dashboard-empty-card {
+  width: 100%;
+  min-height: 230px;
+  padding: 35px 25px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 30px;
+
+  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.035);
+
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.dashboard-empty-icon {
+  width: 85px;
+  height: 85px;
+  margin-bottom: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #9cbfd3;
+  background: #edf5fa;
+  border-radius: 24px;
+}
+
+.dashboard-empty-card h3 {
+  margin: 0 0 10px;
+
+  color: #53657a;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.dashboard-empty-card p {
+  max-width: 420px;
+  margin: 0;
+
+  color: var(--dashboard-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ==============================
+   Error Message
+================================= */
+
+.dashboard-error {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+
+  color: #b42318;
+  background: #fff1f1;
+  border: 1px solid #f5cccc;
+  border-radius: 14px;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   Keyboard Accessibility
+================================= */
+
+.dashboard-new-invoice-btn:focus-visible,
+.dashboard-action-card:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Tablet Responsive Design
+================================= */
+
+@media (max-width: 1023.98px) {
+  .dashboard-page {
+    padding: 28px 20px;
+  }
+
+  .dashboard-greeting h1 {
+    font-size: 28px;
+  }
+
+  .dashboard-analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .dashboard-analytics-card {
+    min-height: 175px;
+    padding: 22px;
+  }
+
+  .dashboard-quick-actions {
+    gap: 18px;
+  }
+
+  .dashboard-action-card {
+    min-height: 135px;
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 480px) {
+  .dashboard-page {
+    padding: 22px 12px;
+  }
+
+  .dashboard-header {
+    margin-bottom: 22px;
+    gap: 10px;
+  }
+
+  .dashboard-greeting p {
+    font-size: 12px;
+  }
+
+  .dashboard-greeting h1 {
+    font-size: 21px;
+    letter-spacing: -0.4px;
+  }
+
+  .dashboard-new-invoice-btn {
+    min-height: 40px;
+    padding: 9px 12px;
+    gap: 6px;
+
+    font-size: 11px;
+  }
+
+  .dashboard-new-invoice-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Mobile Analytics */
+
+  .dashboard-analytics-grid {
+    gap: 12px;
+  }
+
+  .dashboard-analytics-card {
+    min-height: 155px;
+    padding: 18px 14px;
+    gap: 18px;
+
+    border-radius: 30px;
+  }
+
+  .dashboard-analytics-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+  }
+
+  .dashboard-analytics-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .dashboard-analytics-details h2 {
+    font-size: 23px;
+    margin-bottom: 6px;
+  }
+
+  .dashboard-analytics-details p {
+    font-size: 12px;
+  }
+
+  .dashboard-data-notice {
+    font-size: 11px;
+  }
+
+  /* Mobile Quick Actions */
+
+  .dashboard-section {
+    margin-top: 25px;
+  }
+
+  .dashboard-section-title {
+    font-size: 18px;
+    margin-bottom: 15px;
+  }
+
+  .dashboard-quick-actions {
+    gap: 10px;
+  }
+
+  .dashboard-action-card {
+    min-height: 112px;
+    padding: 15px 6px;
+    gap: 10px;
+
+    border-radius: 30px;
+  }
+
+  .dashboard-action-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  .dashboard-action-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .dashboard-action-title {
+    font-size: 11px;
+  }
+
+  /* Mobile Recent Invoices */
+
+  .dashboard-empty-card {
+    min-height: 210px;
+    padding: 25px 18px;
+    border-radius: 30px;
+  }
+
+  .dashboard-empty-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+  }
+
+  .dashboard-empty-icon svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dashboard-empty-card h3 {
+    font-size: 17px;
+  }
+
+  .dashboard-empty-card p {
+    font-size: 12px;
+  }
+
+  .dashboard-error {
+    padding: 12px;
+    font-size: 13px;
+  }
+}
+
+/* ==============================
+   Small Mobile Responsive
+================================= */
+
+@media (max-width: 360px) {
+  .dashboard-greeting h1 {
+    font-size: 18px;
+  }
+
+  .dashboard-analytics-card {
+    padding: 16px 12px;
+  }
+
+  .dashboard-analytics-details h2 {
+    font-size: 21px;
+  }
+
+  .dashboard-quick-actions {
+    gap: 8px;
+  }
+
+  .dashboard-action-title {
+    font-size: 10px;
+  }
+}
+
+/* ==============================
+   Reduced Motion Accessibility
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-new-invoice-btn,
+  .dashboard-action-card,
+  .dashboard-action-icon {
+    transition: none;
+  }
+}

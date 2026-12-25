@@ -1,0 +1,260 @@
+/* ==============================
+   Confirmation Modal Container
+================================= */
+
+.item-action-confirm-modal .modal-dialog {
+  position: relative;
+  inset: auto;
+
+  width: calc(100% - 32px);
+  max-width: 360px;
+
+  height: auto;
+  min-height: calc(100% - 32px);
+
+  margin: 16px auto;
+
+  display: flex;
+  align-items: center;
+}
+
+/* ==============================
+   Confirmation Modal Content
+================================= */
+
+.item-action-confirm-modal .modal-content {
+  width: 100%;
+
+  background: #ffffff;
+  border: none;
+  border-radius: 20px;
+
+  box-shadow: 0 15px 50px rgba(16, 27, 54, 0.15);
+
+  font-family: "Inter", Arial, sans-serif;
+
+  animation: itemConfirmationOpen 0.35s ease-out both;
+}
+
+.item-action-confirm-modal .modal-body {
+  padding: 30px 24px;
+  text-align: center;
+}
+
+/* ==============================
+   Confirmation Icon
+================================= */
+
+.item-confirm-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #46839f;
+  background: #edf5fa;
+
+  border-radius: 50%;
+}
+
+/* ==============================
+   Confirmation Heading
+================================= */
+
+.item-confirm-title {
+  margin: 0 0 10px;
+
+  color: #101b36;
+
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  text-align: center;
+}
+
+/* ==============================
+   Confirmation Message
+================================= */
+
+.item-confirm-message {
+  margin: 0 0 25px;
+
+  color: #7b8495;
+
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  text-align: center;
+}
+
+/* ==============================
+   Confirmation Actions
+================================= */
+
+.item-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.item-confirm-cancel-btn,
+.item-confirm-yes-btn {
+  flex: 1;
+
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+
+  border-radius: 25px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.70s ease,
+    color 0.70s ease,
+    border-color 0.70s ease;
+}
+
+/* ==============================
+   Cancel Button
+================================= */
+
+.item-confirm-cancel-btn {
+  color: #101b36;
+  background: #ffffff;
+
+  border: 1px solid #d6e4ee;
+}
+
+.item-confirm-cancel-btn:hover:not(:disabled) {
+  color: #39758f;
+  background: #edf5fa;
+
+  border-color: #7ca9c2;
+}
+
+/* ==============================
+   Confirm Button
+================================= */
+
+.item-confirm-yes-btn {
+  color: #ffffff;
+  background: #7ca9c2;
+
+  border: 1px solid transparent;
+}
+
+.item-confirm-yes-btn:hover:not(:disabled) {
+  color: #ffffff;
+  background: #39758f;
+}
+
+/* ==============================
+   Disabled Button State
+================================= */
+
+.item-confirm-cancel-btn:disabled,
+.item-confirm-yes-btn:disabled {
+  opacity: 0.60;
+  cursor: not-allowed;
+}
+
+.item-confirm-cancel-btn:focus-visible,
+.item-confirm-yes-btn:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Confirmation Error Message
+================================= */
+
+.item-confirm-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+
+  color: #c24141;
+  background: #fff1f1;
+
+  border: 1px solid #efd4d4;
+  border-radius: 14px;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Confirmation Opening Animation
+================================= */
+
+@keyframes itemConfirmationOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 480px) {
+  .item-action-confirm-modal .modal-dialog {
+    width: calc(100% - 32px);
+    max-width: 360px;
+  }
+
+  .item-action-confirm-modal .modal-body {
+    padding: 26px 20px;
+  }
+
+  .item-confirm-title {
+    font-size: 20px;
+  }
+
+  .item-confirm-message {
+    font-size: 13px;
+  }
+
+  .item-confirm-actions {
+    gap: 10px;
+  }
+
+  .item-confirm-cancel-btn,
+  .item-confirm-yes-btn {
+    min-height: 42px;
+    font-size: 12px;
+  }
+}
+
+/* ==============================
+   Reduced Motion Accessibility
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .item-action-confirm-modal .modal-content {
+    animation: none;
+  }
+
+  .item-confirm-cancel-btn,
+  .item-confirm-yes-btn {
+    transition: none;
+  }
+}

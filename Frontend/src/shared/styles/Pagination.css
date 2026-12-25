@@ -1,0 +1,179 @@
+/* ==============================
+   Pagination Container
+================================= */
+
+.item-pagination {
+  width: 100%;
+  margin-top: 26px;
+  padding: 16px 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 25px;
+
+  box-sizing: border-box;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+/* ==============================
+   Pagination Information
+================================= */
+
+.item-pagination-info,
+.item-pagination-count {
+  color: #718096;
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ==============================
+   Pagination Buttons Container
+================================= */
+
+.item-pagination-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ==============================
+   Page Buttons
+================================= */
+
+.item-page-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #39758f;
+  background: #edf5fa;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.70s ease,
+    color 0.70s ease,
+    border-color 0.70s ease;
+}
+
+/* Button Hover */
+
+.item-page-btn:hover:not(:disabled) {
+  color: #ffffff;
+  background: #7ca9c2;
+  border-color: #7ca9c2;
+}
+
+/* Active Page */
+
+.item-page-btn.active {
+  color: #ffffff;
+  background: #39758f;
+  border-color: #39758f;
+}
+
+/* Disabled Button */
+
+.item-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Button Icons */
+
+.item-page-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Keyboard Accessibility */
+
+.item-page-btn:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Tablet Responsive Design
+================================= */
+
+@media (max-width: 768px) {
+  .item-pagination {
+    padding: 15px 18px;
+    gap: 12px;
+  }
+
+  .item-pagination-info,
+  .item-pagination-count {
+    font-size: 12px;
+  }
+
+  .item-page-btn {
+    min-width: 35px;
+    height: 35px;
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 600px) {
+  .item-pagination {
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+
+    padding: 18px 12px;
+
+    border-radius: 22px;
+  }
+
+  .item-pagination-buttons {
+    gap: 5px;
+  }
+
+  .item-page-btn {
+    min-width: 33px;
+    height: 33px;
+
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .item-pagination-info,
+  .item-pagination-count {
+    font-size: 11px;
+    text-align: center;
+  }
+}
+
+/* ==============================
+   Reduced Motion Accessibility
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .item-page-btn {
+    transition: none;
+  }
+}

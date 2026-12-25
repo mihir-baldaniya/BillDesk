@@ -1,0 +1,363 @@
+/* Page Layout */
+
+.privacy-page {
+  width: 100%;
+  min-height: calc(100vh - 80px);
+  padding: 32px 24px 50px;
+  box-sizing: border-box;
+}
+
+.privacy-container {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+/* Back Button */
+
+.privacy-back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin-bottom: 14px;
+
+  color: #39758f;
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+
+  transition:
+    color 0.7s ease,
+    transform 0.7s ease;
+}
+
+.privacy-back-btn:hover {
+  color: #285d75;
+  transform: translateX(-3px);
+}
+
+/* Page Heading */
+
+.privacy-heading {
+  margin-bottom: 28px;
+}
+
+.privacy-heading h1 {
+  margin: 0 0 8px;
+
+  color: #101b36;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.privacy-heading p {
+  margin: 0;
+
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Privacy Policy Card */
+
+.privacy-card {
+  padding: 38px 44px;
+
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 30px;
+
+  box-shadow: 0 5px 25px rgba(16, 27, 54, 0.04);
+}
+
+/* Document Header */
+
+.privacy-card-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  padding-bottom: 26px;
+  margin-bottom: 24px;
+
+  border-bottom: 1px solid #e8eef4;
+}
+
+.privacy-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 64px;
+  height: 64px;
+
+  color: #39758f;
+  background: #edf5fa;
+  border-radius: 22px;
+}
+
+.privacy-card-header h2 {
+  margin: 0 0 7px;
+
+  color: #101b36;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.privacy-updated {
+  color: #718096;
+  font-size: 12px;
+}
+
+/* Introduction */
+
+.privacy-introduction {
+  margin-bottom: 28px;
+}
+
+/* Policy Sections */
+
+.privacy-section {
+  padding: 22px 0;
+  border-top: 1px solid #e8eef4;
+}
+
+.privacy-section h3 {
+  margin: 0 0 14px;
+
+  color: #101b36;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Policy Text */
+
+.privacy-card p,
+.privacy-card li {
+  color: #526176;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.privacy-card p {
+  margin: 0 0 12px;
+}
+
+.privacy-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* Policy Lists */
+
+.privacy-card ul {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.privacy-card li {
+  padding-left: 4px;
+  margin-bottom: 7px;
+}
+
+.privacy-card li::marker {
+  color: #7ca9c2;
+}
+
+/* External Links */
+
+.privacy-card a {
+  color: #39758f;
+  font-weight: 500;
+  text-decoration: none;
+
+  transition: color 0.7s ease;
+}
+
+.privacy-card a:hover {
+  color: #285d75;
+  text-decoration: underline;
+}
+
+/* Contact Section */
+
+.privacy-contact {
+  padding-bottom: 0;
+}
+
+/* Email Link */
+
+.privacy-card .privacy-email-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  max-width: 100%;
+  padding: 12px 18px;
+  margin-top: 8px;
+
+  color: #39758f;
+  background: #edf5fa;
+  border: 1px solid #d6e4ee;
+  border-radius: 25px;
+
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  transition:
+    color 0.7s ease,
+    background-color 0.7s ease,
+    border-color 0.7s ease;
+}
+
+.privacy-email-link svg {
+  flex-shrink: 0;
+}
+
+.privacy-card .privacy-email-link:hover {
+  color: #ffffff;
+  background: #39758f;
+  border-color: #39758f;
+  text-decoration: none;
+}
+
+/* Keyboard Focus */
+
+.privacy-back-btn:focus-visible,
+.privacy-card a:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* Tablet Responsive */
+
+@media (max-width: 1023px) {
+  .privacy-page {
+    padding: 26px 24px 40px;
+  }
+
+  .privacy-heading h1 {
+    font-size: 27px;
+  }
+
+  .privacy-card {
+    padding: 30px;
+    border-radius: 26px;
+  }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .privacy-page {
+    padding: 20px 14px 100px;
+  }
+
+  .privacy-heading {
+    margin-bottom: 22px;
+  }
+
+  .privacy-heading h1 {
+    font-size: 24px;
+  }
+
+  .privacy-heading p {
+    font-size: 12px;
+  }
+
+  .privacy-card {
+    padding: 22px 18px;
+    border-radius: 22px;
+  }
+
+  .privacy-card-header {
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+  }
+
+  .privacy-header-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+  }
+
+  .privacy-header-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .privacy-card-header h2 {
+    font-size: 18px;
+  }
+
+  .privacy-updated {
+    font-size: 11px;
+  }
+
+  .privacy-section {
+    padding: 18px 0;
+  }
+
+  .privacy-section h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .privacy-card p,
+  .privacy-card li {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .privacy-card .privacy-email-link {
+    padding: 11px 14px;
+    font-size: 12px;
+  }
+
+  .privacy-contact {
+    padding-bottom: 0;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .privacy-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Support Email Button */
+
+button.privacy-email-link {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.privacy-email-link:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* Support Error */
+
+.privacy-support-error {
+  margin-top: 12px;
+  color: #c24141;
+  font-size: 13px;
+  line-height: 1.6;
+}

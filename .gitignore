@@ -1,0 +1,36 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Private credentials
+*firebase-adminsdk*.json
+*service-account*.json
+serviceAccountKey.json
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Private data
+backups/
+exports/
+uploads/
+*.bson
+*.dump
+
+# Generated files
+dist/
+build/
+coverage/
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+Desktop.ini

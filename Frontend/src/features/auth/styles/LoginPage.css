@@ -1,0 +1,506 @@
+/* ==============================
+   Login Page Layout
+================================= */
+
+.login-page {
+  min-height: calc(100dvh - 105px);
+  padding: 45px 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: "Inter", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 1050px;
+  min-height: 570px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  padding: 15px;
+  background: #ffffff;
+  border-radius: 45px;
+
+  box-shadow: 0 20px 65px rgba(70, 131, 159, 0.16);
+  box-sizing: border-box;
+}
+
+/* ==============================
+   Left Branding Section
+================================= */
+
+.login-brand-section {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-height: 550px;
+  padding: 48px;
+
+  color: #ffffff;
+
+  background: linear-gradient(
+    150deg,
+    #46839f 0%,
+    #7ca9c2 55%,
+    #b7e0f2 100%
+  );
+
+  border-radius: 30px;
+  box-sizing: border-box;
+}
+
+.login-brand {
+  position: absolute;
+  top: 35px;
+  left: 40px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.login-brand-content {
+  max-width: 390px;
+}
+
+.login-brand-content h1 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: clamp(32px, 3.5vw, 46px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -1.5px;
+}
+
+.login-brand-decoration {
+  display: block;
+  margin-top: 18px;
+}
+
+/* ==============================
+   Right Form Section
+================================= */
+
+.login-form-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px 55px;
+  box-sizing: border-box;
+}
+
+.login-form-container {
+  width: 100%;
+  max-width: 380px;
+}
+
+/* ==============================
+   Login Heading
+================================= */
+
+.login-heading {
+  margin-bottom: 28px;
+}
+
+.login-heading h2 {
+  margin: 0 0 9px;
+
+  color: #101b36;
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.login-heading p {
+  margin: 0;
+
+  color: #7b8495;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   Google Login Button
+================================= */
+
+.login-google-btn {
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: #ffffff;
+  color: #26344a;
+
+  border: 1px solid #dce3eb;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.login-google-btn:hover:not(:disabled) {
+  background: #f5f9fc;
+  border-color: #7ca9c2;
+}
+
+/* ==============================
+   Login Divider
+================================= */
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: 24px 0;
+}
+
+.login-divider span {
+  flex: 1;
+  height: 1px;
+  background: #e1e7ee;
+}
+
+.login-divider p {
+  margin: 0;
+
+  color: #8a94a5;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ==============================
+   Form Labels
+================================= */
+
+.login-form-group {
+  margin-bottom: 20px;
+}
+
+.login-form-group label {
+  display: block;
+  margin-bottom: 9px;
+
+  color: #26344a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ==============================
+   Input Fields
+================================= */
+
+.login-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  min-height: 49px;
+  padding: 0 14px;
+
+  background: #ffffff;
+  border: 1px solid #dce3eb;
+  border-radius: 9px;
+
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+
+  box-sizing: border-box;
+}
+
+.login-input-wrapper:focus-within {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px rgba(124, 169, 194, 0.15);
+}
+
+.login-input-icon {
+  color: #8592a5;
+  flex-shrink: 0;
+}
+
+.login-input-wrapper input {
+  width: 100%;
+  min-width: 0;
+  min-height: 47px;
+  padding: 0;
+
+  color: #101b36;
+  background: transparent;
+
+  border: none;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.login-input-wrapper input::placeholder {
+  color: #9ba5b4;
+}
+
+/* ==============================
+   Password Visibility Button
+================================= */
+
+.login-password-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 4px;
+
+  color: #8592a5;
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.login-password-toggle:hover {
+  color: #46839f;
+}
+
+/* ==============================
+   Login Submit Button
+================================= */
+
+.login-submit-btn {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 4px;
+  padding: 12px;
+
+  color: #ffffff;
+
+  background: linear-gradient(
+    135deg,
+    #659ab8 0%,
+    #46839f 100%
+  );
+
+  border: none;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  box-shadow: 0 5px 14px rgba(70, 131, 159, 0.18);
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.login-submit-btn:hover:not(:disabled) {
+  background: #39758f;
+  transform: translateY(-1px);
+}
+
+.login-submit-btn:disabled,
+.login-google-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ==============================
+   Registration Link
+================================= */
+
+.login-register-text {
+  margin: 25px 0 0;
+
+  color: #7b8495;
+  font-size: 13px;
+  text-align: center;
+}
+
+.login-register-text a {
+  color: #39758f;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-register-text a:hover {
+  text-decoration: underline;
+}
+
+/* ==============================
+   Error Message
+================================= */
+
+.login-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+
+  color: #b42318;
+  background: #fff4f3;
+  border: 1px solid #f5ceca;
+  border-radius: 8px;
+
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Tablet Responsive Design
+================================= */
+
+@media (max-width: 992px) {
+  .login-card {
+    max-width: 850px;
+  }
+
+  .login-brand-section {
+    padding: 35px;
+  }
+
+  .login-brand {
+    left: 30px;
+  }
+
+  .login-form-section {
+    padding: 35px;
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 768px) {
+  .login-page {
+    min-height: auto;
+    padding: 30px 20px;
+  }
+
+  .login-card {
+    max-width: 480px;
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding: 8px;
+    border-radius: 22px;
+  }
+
+  .login-brand-section {
+    min-height: 230px;
+    padding: 75px 25px 30px;
+    border-radius: 16px;
+  }
+
+  .login-brand {
+    top: 22px;
+    left: 25px;
+    font-size: 21px;
+  }
+
+  .login-brand-content h1 {
+    font-size: 30px;
+    letter-spacing: -0.8px;
+  }
+
+  .login-brand-decoration {
+    width: 140px;
+    margin-top: 10px;
+  }
+
+  .login-form-section {
+    padding: 30px 24px;
+  }
+
+  .login-heading h2 {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 400px) {
+  .login-page {
+    padding: 24px 12px;
+  }
+
+  .login-form-section {
+    padding: 25px 16px;
+  }
+
+  .login-brand-content h1 {
+    font-size: 26px;
+  }
+}
+
+/* Registration Success Message */
+
+.login-notice {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+
+  color: #39758f;
+  background: #edf5fa;
+  border: 1px solid #c8dfe9;
+  border-radius: 8px;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   Smooth Button Hover Effects
+================================= */
+
+/* Login and Registration Button */
+
+.login-submit-btn {
+  background: #7ca9c2;
+  transition: background-color 0.70s ease;
+}
+
+.login-submit-btn:hover:not(:disabled) {
+  background-color: #39758f;
+  transform: none;
+}
+
+/* Google Button */
+
+.login-google-btn {
+  transition:
+    background-color 0.70s ease,
+    border-color 0.70s ease;
+}
+
+.login-google-btn:hover:not(:disabled) {
+  background-color: #eaf2fa;
+  border-color: #7ca9c2;
+}
+
+/* Password Visibility Button */
+
+.login-password-toggle {
+  transition: color 0.70s ease;
+}
+
+.login-password-toggle:hover {
+  color: #46839f;
+}

@@ -1,0 +1,200 @@
+/* ==============================
+   Not Found Page
+================================= */
+
+.not-found-page {
+  --not-found-nav-height: 76px;
+  --not-found-bottom-height: 0px;
+
+  width: 100%;
+  min-height: calc(
+    100dvh - var(--not-found-nav-height) - var(--not-found-bottom-height)
+  );
+  padding: 35px 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: "Inter", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* ==============================
+   Not Found Card
+================================= */
+
+.not-found-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 40px 30px;
+
+  background: #ffffff;
+  border: 1px solid #dce7ef;
+  border-radius: 28px;
+
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* ==============================
+   Error Heading
+================================= */
+
+.not-found-card h1 {
+  margin: 0 0 15px;
+
+  background: linear-gradient(
+    135deg,
+    #7ca9c2,
+    #4689b4,
+    #10518c
+  );
+
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  font-size: 110px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -4px;
+}
+
+.not-found-card h2 {
+  margin: 0 0 15px;
+
+  color: #101b36;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.not-found-card p {
+  max-width: 390px;
+  margin: 0 auto 22px;
+
+  color: #718096;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ==============================
+   Back to Home Button
+================================= */
+
+.not-found-home-btn {
+  min-height: 45px;
+  padding: 12px 22px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  color: #ffffff;
+  background: #39758f;
+  border: 1px solid transparent;
+  border-radius: 30px;
+
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.70s ease,
+    color 0.70s ease;
+}
+
+.not-found-home-btn:hover {
+  color: #ffffff;
+  background-color: #10518c;
+  transform: none;
+}
+
+.not-found-home-btn:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Bottom Navigation Space
+================================= */
+
+@media (max-width: 1023.98px) {
+  #root:has(.billdesk-desktop-navigation) .not-found-page {
+    --not-found-bottom-height: calc(
+      76px + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+
+/* ==============================
+   Tablet Responsive Design
+================================= */
+
+@media (max-width: 768px) {
+  .not-found-page {
+    --not-found-nav-height: 68px;
+
+    padding: 25px 18px;
+  }
+
+  .not-found-card {
+    max-width: 420px;
+    padding: 35px 25px;
+  }
+
+  .not-found-card h1 {
+    font-size: 95px;
+  }
+
+  .not-found-card h2 {
+    font-size: 25px;
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 480px) {
+  .not-found-page {
+    --not-found-nav-height: 60px;
+
+    padding: 20px 15px;
+  }
+
+  .not-found-card {
+    padding: 30px 18px;
+    border-radius: 22px;
+  }
+
+  .not-found-card h1 {
+    font-size: 82px;
+    letter-spacing: -3px;
+  }
+
+  .not-found-card h2 {
+    font-size: 23px;
+  }
+
+  .not-found-card p {
+    font-size: 13px;
+  }
+
+  .not-found-home-btn {
+    min-height: 44px;
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-home-btn {
+    transition: none;
+  }
+}

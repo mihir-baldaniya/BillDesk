@@ -1,0 +1,37 @@
+/* Root Container */
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Authentication Loading and Error Status */
+.auth-status {
+  /* Container Size and Spacing */
+  min-height: 70vh;
+  padding: 30px;
+  /* Flexbox Layout and Alignment */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  /* Text Appearance */
+  color: #46839f;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Authentication Status Button */
+.auth-status button {
+  /* Button Spacing */
+  padding: 10px 24px;
+  /* Button Colors */
+  color: #ffffff;
+  background: #46839f;
+  /* Button Border and Shape */
+  border: none;
+  border-radius: 25px;
+  /* Cursor Interaction */
+  cursor: pointer;
+}

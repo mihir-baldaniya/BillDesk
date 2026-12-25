@@ -1,0 +1,688 @@
+/* ==============================
+   Table Container
+================================= */
+
+.item-table-container {
+  width: 100%;
+  min-width: 0;
+
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 30px;
+
+  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.04);
+
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.item-table-scroll {
+  width: 100%;
+
+  overflow-x: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color: #7ca9c2 #edf5fa;
+}
+
+/* ==============================
+   Table Layout
+================================= */
+
+.item-table {
+  width: 100%;
+  min-width: 790px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  font-family: "Inter", Arial, sans-serif;
+  text-align: left;
+}
+
+.item-table th,
+.item-table td {
+  padding: 16px 20px;
+  vertical-align: middle;
+}
+
+.item-table th:first-child,
+.item-table td:first-child {
+  padding-left: 24px;
+}
+
+.item-table th:last-child,
+.item-table td:last-child {
+  padding-right: 24px;
+}
+
+/* ==============================
+   Table Header
+================================= */
+
+.item-table thead {
+  background: #edf5fa;
+}
+
+.item-table thead th {
+  padding-top: 20px;
+  padding-bottom: 20px;
+
+  color: #39758f;
+
+  border-bottom: 1px solid #d6e4ee;
+
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==============================
+   Table Rows
+================================= */
+
+.item-table tbody tr {
+  background: #ffffff;
+
+  transition: background-color 0.7s ease;
+}
+
+.item-table tbody tr:hover {
+  background: #f4f8fb;
+}
+
+.item-table tbody td {
+  border-bottom: 1px solid #e8eef4;
+
+  color: #101b36;
+  font-size: 14px;
+}
+
+.item-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.item-table th:first-child {
+  width: 100px;
+}
+
+.item-table th:nth-child(2) {
+  width: 30%;
+}
+
+.item-table th:last-child {
+  width: 130px;
+  text-align: center;
+}
+
+/* ==============================
+   Product Image
+================================= */
+
+.item-table-image {
+  width: 58px;
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #7ca9c2;
+  background: transparent;
+
+  border-radius: 14px;
+
+  overflow: hidden;
+}
+
+.item-table-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: contain;
+  object-position: center;
+
+  border-radius: 14px;
+}
+
+/* ==============================
+   Product Name
+================================= */
+
+.item-table-name {
+  display: inline-block;
+
+  max-width: 300px;
+
+  color: #101b36;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Product Price and Unit
+================================= */
+
+.item-table-price {
+  white-space: nowrap;
+}
+
+.item-table-price strong {
+  color: #39758f;
+  font-size: 16px;
+  font-weight: 700;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.item-table-price span {
+  color: #718096;
+  font-size: 11px;
+}
+
+/* ==============================
+   Tax and HSN/SAC Code
+================================= */
+
+.item-table-tax {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 48px;
+  padding: 6px 12px;
+
+  color: #39758f;
+  background: #edf5fa;
+
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.item-table-hsn {
+  color: #718096;
+  font-size: 13px;
+
+  white-space: nowrap;
+}
+
+/* ==============================
+   Action Buttons
+================================= */
+
+.item-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.item-table-update-btn,
+.item-table-delete-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.7s ease,
+    border-color 0.7s ease,
+    color 0.7s ease;
+}
+
+/* Update Button */
+
+.item-table-update-btn {
+  color: #39758f;
+  background: #edf5fa;
+
+  border: 1px solid #d6e4ee;
+}
+
+.item-table-update-btn:hover {
+  color: #ffffff;
+  background: #39758f;
+
+  border-color: #39758f;
+}
+
+/* Delete Button */
+
+.item-table-delete-btn {
+  color: #c24141;
+  background: #fff5f5;
+
+  border: 1px solid #f0dada;
+}
+
+.item-table-delete-btn:hover {
+  color: #ffffff;
+  background: #c24141;
+
+  border-color: #c24141;
+}
+
+/* ==============================
+   Page Limit Selector
+================================= */
+
+.items-page-limit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  flex-shrink: 0;
+}
+
+.items-page-limit label {
+  color: #718096;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  white-space: nowrap;
+}
+
+.items-page-limit select {
+  min-height: 44px;
+  padding: 10px 32px 10px 16px;
+
+  color: #39758f;
+  background: #ffffff;
+
+  border: 1px solid #d6e4ee;
+  border-radius: 15px;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: border-color 0.7s ease;
+}
+
+.items-page-limit select:hover {
+  border-color: #7ca9c2;
+}
+
+.items-page-limit select:focus-visible,
+.item-table-update-btn:focus-visible,
+.item-table-delete-btn:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Horizontal Scrollbar
+================================= */
+
+.item-table-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.item-table-scroll::-webkit-scrollbar-track {
+  background: #edf5fa;
+}
+
+.item-table-scroll::-webkit-scrollbar-thumb {
+  background: #7ca9c2;
+  border-radius: 10px;
+}
+
+/* ==============================
+   Tablet Responsive Design
+================================= */
+
+@media (max-width: 1023px) {
+  .item-table-container {
+    border-radius: 25px;
+  }
+
+  .item-table th,
+  .item-table td {
+    padding: 14px 16px;
+  }
+
+  .item-table-image {
+    width: 52px;
+    height: 52px;
+  }
+
+  .item-table-price strong {
+    font-size: 15px;
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 600px) {
+  .item-table-container {
+    border-radius: 22px;
+  }
+
+  .item-table {
+    min-width: 720px;
+  }
+
+  .item-table th,
+  .item-table td {
+    padding: 12px 15px;
+  }
+
+  .item-table th:first-child,
+  .item-table td:first-child {
+    padding-left: 16px;
+  }
+
+  .item-table th:last-child,
+  .item-table td:last-child {
+    padding-right: 16px;
+  }
+
+  .item-table thead th {
+    font-size: 12px;
+  }
+
+  .item-table-image {
+    width: 46px;
+    height: 46px;
+
+    border-radius: 10px;
+  }
+
+  .item-table-name {
+    font-size: 13px;
+  }
+
+  .item-table-price strong {
+    font-size: 14px;
+  }
+
+  .item-table-tax,
+  .item-table-hsn {
+    font-size: 11px;
+  }
+
+  .item-table-update-btn,
+  .item-table-delete-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .items-page-limit {
+    gap: 6px;
+  }
+
+  .items-page-limit label {
+    font-size: 11px;
+  }
+
+  .items-page-limit select {
+    min-height: 42px;
+    padding: 9px 12px;
+
+    border-radius: 13px;
+    font-size: 12px;
+  }
+}
+
+/* ==============================
+   Reduced Motion Accessibility
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .item-table *,
+  .items-page-limit * {
+    transition: none !important;
+  }
+}
+
+/* Page Limit */
+.items-page-limit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.items-page-limit-label {
+  color: #718096;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Dropdown Button */
+.items-page-limit .items-limit-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 85px;
+  min-height: 42px;
+  padding: 10px 16px;
+  color: #39758f;
+  background: #ffffff;
+  border: 1px solid #c5dce9;
+  border-radius: 25px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.7s ease;
+}
+
+.items-limit-toggle::after {
+  display: none;
+}
+
+.items-page-limit .items-limit-toggle:hover,
+.items-page-limit .items-limit-toggle.show {
+  color: #39758f;
+  background: #edf5fa;
+  border-color: #7ca9c2;
+  box-shadow: none;
+}
+
+/* Remove Default Bootstrap Arrow */
+.items-page-limit .items-limit-toggle.dropdown-toggle::after {
+  display: none !important;
+  content: none;
+}
+
+/* Dropdown Arrow */
+.items-limit-toggle svg {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: transform 0.35s ease;
+}
+
+.items-limit-toggle.show svg {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.items-limit-menu.dropdown-menu {
+  min-width: 110px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(16, 27, 54, 0.1);
+}
+
+/* Dropdown Options */
+.items-limit-option.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  color: #39758f;
+  background: transparent;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 0.7s ease;
+}
+
+/* Option Hover */
+.items-limit-option.dropdown-item:hover,
+.items-limit-option.dropdown-item:focus {
+  color: #39758f;
+  background: #edf5fa;
+}
+
+/* Selected Option */
+.items-limit-option.dropdown-item.active,
+.items-limit-option.dropdown-item:active {
+  color: #39758f;
+  background: #deedf5;
+  font-weight: 600;
+}
+
+/* Keyboard Focus */
+.items-page-limit .items-limit-toggle:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .items-page-limit {
+    gap: 7px;
+  }
+
+  .items-page-limit-label {
+    font-size: 11px;
+  }
+
+  .items-page-limit .items-limit-toggle {
+    min-width: 65px;
+    min-height: 40px;
+    padding: 9px 12px;
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .items-limit-toggle,
+  .items-limit-toggle svg,
+  .items-limit-option {
+    transition: none;
+  }
+}
+
+
+
+/* for mobile viwe */
+
+/* Mobile Product List */
+.item-mobile-list {
+  display: none;
+}
+
+/* Mobile Layout */
+@media (max-width: 600px) {
+  .item-table-container {
+    display: none;
+  }
+
+  .item-mobile-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0 15px;
+    background: #ffffff;
+    border: 1px solid #d6e4ee;
+    border-radius: 25px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .item-mobile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 68px;
+    padding: 16px 0;
+    color: #101b36;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #e5edf4;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.70s ease;
+  }
+
+  .item-mobile-row:last-child {
+    border-bottom: none;
+  }
+
+  .item-mobile-row:hover {
+    background: #f4f8fb;
+  }
+
+  .item-mobile-name {
+    flex: 1;
+    min-width: 0;
+    color: #101b36;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .item-mobile-price {
+    max-width: 45%;
+    color: #39758f;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .item-mobile-arrow {
+    width: 17px;
+    height: 17px;
+    color: #7ca9c2;
+    flex-shrink: 0;
+  }
+
+  .item-mobile-row:focus-visible {
+    outline: 2px solid #39758f;
+    outline-offset: -2px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .item-mobile-row {
+    transition: none;
+  }
+}

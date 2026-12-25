@@ -1,0 +1,386 @@
+/* Business Setup Page */
+
+.business-setup-page {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 48px 24px 60px;
+  box-sizing: border-box;
+}
+
+/* Page Heading */
+
+.business-setup-header {
+  margin-bottom: 32px;
+}
+
+.business-setup-header h1 {
+  margin: 0 0 10px;
+  color: #142c42;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.business-setup-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Business Form */
+
+.business-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Section Card */
+
+.business-card {
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #dce7ee;
+  border-radius: 30px;
+  box-shadow: 0 5px 20px rgba(20, 44, 66, 0.035);
+}
+
+.business-section-heading {
+  margin-bottom: 26px;
+}
+
+.business-section-heading h2 {
+  margin: 0 0 8px;
+  color: #142c42;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.business-section-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Business Logo */
+
+.business-logo-section {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.business-image-upload {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed #7ca9c2;
+  border-radius: 25px;
+  background: #f2f7fa;
+  color: #46839f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 0.7s ease, border-color 0.7s ease;
+}
+
+.business-image-upload:hover {
+  background: #e5f0f6;
+  border-color: #46839f;
+}
+
+.business-image-upload img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.business-upload-info h3 {
+  margin: 0 0 6px;
+  color: #142c42;
+  font-size: 14px;
+}
+
+.business-upload-info p {
+  margin: 0;
+  color: #718096;
+  font-size: 12px;
+}
+
+/* Form Layout */
+
+.business-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.business-full-width {
+  grid-column: 1 / -1;
+}
+
+.business-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.business-field label {
+  color: #253d50;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Form Inputs */
+
+.business-field input,
+.business-field select,
+.business-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 14px;
+  border: 1px solid #d5e1e9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #142c42;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.business-field input::placeholder,
+.business-field textarea::placeholder {
+  color: #9aa9b6;
+}
+
+.business-field input:focus,
+.business-field select:focus,
+.business-field textarea:focus {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px rgba(124, 169, 194, 0.16);
+}
+
+.business-field textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+
+.business-field select {
+  cursor: pointer;
+}
+
+/* Signature Upload */
+
+.business-signature-upload {
+  min-height: 170px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f5f9fc;
+  border: 1.5px dashed #7ca9c2;
+  border-radius: 25px;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.7s ease;
+}
+
+.business-signature-upload:hover {
+  background: #e7f1f6;
+}
+
+.business-signature-upload span {
+  color: #46839f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.business-signature-upload small {
+  color: #718096;
+  font-size: 12px;
+}
+
+.business-signature-upload img {
+  width: auto;
+  max-width: 100%;
+  max-height: 140px;
+  object-fit: contain;
+}
+
+/* Remove Image */
+
+.business-remove-image {
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #aa4040;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.7s ease;
+}
+
+.business-remove-image:hover {
+  color: #782929;
+  transform: none;
+}
+
+/* Terms and Conditions */
+
+.business-submit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.business-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.business-terms input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: #46839f;
+  cursor: pointer;
+}
+
+.business-terms label {
+  color: #526678;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.business-terms a {
+  color: #46839f;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Save Button */
+
+.business-save-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 22px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #7ca9c2;
+  color: #142c42;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.7s ease, color 0.7s ease;
+}
+
+.business-save-button:hover:not(:disabled) {
+  background: #46839f;
+  color: #ffffff;
+  transform: none;
+}
+
+.business-save-button:disabled {
+  background: #dce7ee;
+  color: #667b8c;
+  cursor: not-allowed;
+}
+
+.business-save-button:focus-visible,
+.business-remove-image:focus-visible {
+  outline: 3px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Error and Loading States */
+
+.business-error {
+  padding: 12px 15px;
+  background: #fff1f1;
+  border: 1px solid #f1caca;
+  border-radius: 8px;
+  color: #a63d3d;
+  font-size: 13px;
+}
+
+.business-loading {
+  padding: 45px 20px;
+  text-align: center;
+  color: #46839f;
+  font-size: 15px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+  .business-setup-page {
+    padding: 30px 18px 40px;
+  }
+
+  .business-setup-header h1 {
+    font-size: 28px;
+  }
+
+  .business-card {
+    padding: 22px;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 576px) {
+  .business-setup-page {
+    padding: 25px 14px 35px;
+  }
+
+  .business-setup-header h1 {
+    font-size: 25px;
+  }
+
+  .business-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .business-card {
+    padding: 18px;
+  }
+
+  .business-logo-section {
+    gap: 14px;
+  }
+
+  .business-image-upload {
+    width: 90px;
+    height: 90px;
+  }
+
+  .business-section-heading h2 {
+    font-size: 17px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .business-setup-page,
+  .business-setup-page * {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,190 @@
+/* Share Modal */
+
+.share-app-modal .modal-dialog {
+  max-width: 320px;
+}
+
+.share-app-modal .modal-content {
+  background: #ffffff;
+  border: none;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(16, 27, 54, 0.15);
+}
+
+.share-app-modal .modal-header {
+  padding: 18px 18px 8px;
+  border: none;
+}
+
+.share-app-modal .modal-title {
+  color: #101b36;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.share-app-modal .modal-body {
+  padding: 8px 18px 18px;
+}
+
+/* Promotional Image */
+
+.share-image-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: #edf5fa;
+  border: 1px solid #d5e3ed;
+  border-radius: 18px;
+}
+
+.share-preview-image {
+  display: block;
+  width: 100%;
+  max-height: 155px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+/* Sharing Options */
+
+.share-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.share-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 6px;
+  color: #101b36;
+  border-radius: 15px;
+  text-decoration: none;
+  transition: background-color 0.7s ease;
+}
+
+.share-option:hover {
+  color: #101b36;
+  background-color: #edf5fa;
+}
+
+.share-option-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.whatsapp-icon {
+  color: #25d366;
+}
+
+.email-icon {
+  color: #ea4335;
+}
+
+.share-option-text {
+  flex: 1;
+}
+
+.share-option-text h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.share-option-text p {
+  margin: 0;
+  color: #718096;
+  font-size: 11px;
+}
+
+.share-arrow {
+  color: #7ca9c2;
+  font-size: 18px;
+}
+
+/* Website Link */
+
+.share-link-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  color: #39758f;
+  background: #f3f7fa;
+  border: 1px solid #d5e3ed;
+  border-radius: 15px;
+}
+
+.share-link-box svg {
+  flex-shrink: 0;
+}
+
+.share-link-box input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: #39758f;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 12px;
+}
+
+/* Copy Link */
+
+.share-copy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 10px;
+  color: #ffffff;
+  background: #7ca9c2;
+  border: none;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.7s ease;
+}
+
+.share-copy-btn:hover {
+  background-color: #39758f;
+}
+
+.share-copy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.share-message {
+  margin: 10px 0 0;
+  color: #39758f;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 480px) {
+  .share-app-modal .modal-dialog {
+    width: calc(100% - 32px);
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .share-preview-image {
+    max-height: 135px;
+  }
+}

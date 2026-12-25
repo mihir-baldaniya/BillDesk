@@ -1,0 +1,55 @@
+/* Global Reset */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+/* Global Body Styling */
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Inter", Arial, sans-serif;
+  color: #101b36;
+  background: linear-gradient(
+    135deg,
+    #f6f8fc 0%,
+    #eaf2fa 50%,
+    #dcebf8 100%
+  );
+}
+
+/* Global Element Styling */
+button,
+input {
+  font-family: inherit;
+}
+
+button,
+a,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Global Button Hover Transition */
+button,
+.billdesk-login-btn,
+.billdesk-register-btn {
+  transition:
+    background-color 0.70s ease,
+    color 0.70s ease,
+    border-color 0.70s ease !important;
+}
+
+/* Disable Button Movement and Zoom */
+button:hover,
+.billdesk-login-btn:hover,
+.billdesk-register-btn:hover {
+  transform: none !important;
+  scale: 1 !important;
+}

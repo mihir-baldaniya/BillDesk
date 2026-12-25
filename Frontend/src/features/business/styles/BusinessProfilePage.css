@@ -1,0 +1,669 @@
+/* ==============================
+   Business Profile Theme
+================================= */
+
+.business-profile-page {
+  --profile-primary: #7ca9c2;
+  --profile-primary-dark: #39758f;
+  --profile-text: #101b36;
+  --profile-muted: #718096;
+  --profile-border: #dce7ef;
+  --profile-gradient: linear-gradient(135deg, #7ca9c2, #4689b4, #10518c);
+
+  width: 100%;
+  min-height: calc(100vh - 76px);
+  padding: 40px 24px;
+  box-sizing: border-box;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.business-profile-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ==============================
+   Page Heading
+================================= */
+
+.business-profile-heading {
+  margin-bottom: 25px;
+}
+
+.business-profile-heading h1 {
+  margin: 0 0 8px;
+  color: var(--profile-text);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.business-profile-heading p {
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 14px;
+}
+
+/* ==============================
+   Profile Cards
+================================= */
+
+.business-profile-card {
+  margin-bottom: 20px;
+  padding: 26px;
+
+  background: #ffffff;
+  border: 1px solid var(--profile-border);
+  border-radius: 30px;
+
+  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.04);
+  box-sizing: border-box;
+}
+
+.business-profile-card h3 {
+  margin: 0 0 22px;
+  padding-bottom: 15px;
+
+  color: var(--profile-text);
+  border-bottom: 1px solid var(--profile-border);
+
+  font-size: 18px;
+  font-weight: 650;
+}
+
+/* ==============================
+   Business Profile Header
+================================= */
+
+.business-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.business-profile-avatar {
+  width: 100px;
+  height: 100px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--profile-gradient);
+  border: 3px solid #e8f1f7;
+  border-radius: 50%;
+
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 700;
+
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.business-profile-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.business-profile-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.business-profile-identity h2 {
+  margin: 0 0 9px;
+  color: var(--profile-text);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.business-profile-identity p {
+  margin: 5px 0;
+  color: var(--profile-muted);
+  font-size: 14px;
+}
+
+/* ==============================
+   Business Information Grid
+================================= */
+
+.business-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.business-profile-field {
+  min-width: 0;
+}
+
+.business-profile-field label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: var(--profile-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.business-profile-field p {
+  min-height: 46px;
+  margin: 0;
+  padding: 12px 15px;
+
+  background: #f7fafc;
+  border: 1px solid #e4edf3;
+  border-radius: 10px;
+
+  color: var(--profile-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  box-sizing: border-box;
+}
+
+/* ==============================
+   Business Signature
+================================= */
+
+.business-profile-signature {
+  width: 280px;
+  max-width: 100%;
+  min-height: 130px;
+  padding: 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f7fafc;
+  border: 1px dashed var(--profile-primary);
+  border-radius: 25px;
+
+  box-sizing: border-box;
+}
+
+.business-profile-signature img {
+  display: block;
+  width: 100%;
+  max-height: 120px;
+  object-fit: contain;
+}
+
+.business-profile-signature p {
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ==============================
+   Tablet Responsive Design
+================================= */
+
+@media (max-width: 768px) {
+  .business-profile-page {
+    padding: 28px 18px;
+  }
+
+  .business-profile-heading h1 {
+    font-size: 26px;
+  }
+
+  .business-profile-card {
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  .business-profile-grid {
+    gap: 18px;
+  }
+
+  .business-profile-avatar {
+    width: 85px;
+    height: 85px;
+    font-size: 30px;
+  }
+
+  .business-profile-identity h2 {
+    font-size: 22px;
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+@media (max-width: 480px) {
+  .business-profile-page {
+    padding: 22px 12px;
+  }
+
+  .business-profile-heading {
+    margin-bottom: 20px;
+  }
+
+  .business-profile-heading h1 {
+    font-size: 23px;
+  }
+
+  .business-profile-heading p {
+    font-size: 13px;
+  }
+
+  .business-profile-card {
+    padding: 16px;
+    margin-bottom: 15px;
+    border-radius: 25px;
+  }
+
+  .business-profile-card h3 {
+    font-size: 16px;
+    margin-bottom: 18px;
+  }
+
+  .business-profile-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .business-profile-header {
+    gap: 15px;
+  }
+
+  .business-profile-avatar {
+    width: 65px;
+    height: 65px;
+    font-size: 24px;
+  }
+
+  .business-profile-identity h2 {
+    font-size: 18px;
+  }
+
+  .business-profile-identity p {
+    font-size: 12px;
+  }
+
+  .business-profile-signature {
+    width: 100%;
+  }
+}
+
+/* ==============================
+   Editable Profile Fields
+================================= */
+
+.business-profile-field input,
+.business-profile-field select,
+.business-profile-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 15px;
+
+  color: var(--profile-text);
+  background: #ffffff;
+  border: 1px solid var(--profile-border);
+  border-radius: 10px;
+
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+
+  outline: none;
+  box-sizing: border-box;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.business-profile-field input:hover,
+.business-profile-field select:hover,
+.business-profile-field textarea:hover {
+  border-color: var(--profile-primary);
+}
+
+.business-profile-field input:focus,
+.business-profile-field select:focus,
+.business-profile-field textarea:focus {
+  border-color: var(--profile-primary);
+  box-shadow: 0 0 0 3px rgba(124, 169, 194, 0.15);
+}
+
+.business-profile-field input:disabled,
+.business-profile-field select:disabled,
+.business-profile-field textarea:disabled {
+  background: #f2f6f9;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.business-profile-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.business-profile-field select {
+  cursor: pointer;
+}
+
+/* ==============================
+   Image Upload
+================================= */
+
+.business-profile-upload {
+  max-width: 450px;
+  margin-top: 22px;
+  padding: 18px;
+
+  background: #f7fafc;
+  border: 1px dashed var(--profile-primary);
+  border-radius: 25px;
+
+  box-sizing: border-box;
+}
+
+.business-profile-upload label {
+  display: block;
+  margin-bottom: 12px;
+
+  color: var(--profile-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.business-profile-upload input[type="file"] {
+  display: block;
+  width: 100%;
+
+  color: var(--profile-muted);
+  font-family: inherit;
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.business-profile-upload input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 10px 16px;
+
+  color: #ffffff;
+  background: var(--profile-primary-dark);
+  border: none;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: background-color 0.7s ease;
+}
+
+.business-profile-upload input[type="file"]::file-selector-button:hover {
+  background-color: #10518c;
+}
+
+.business-profile-upload small {
+  display: block;
+  margin-top: 10px;
+
+  color: var(--profile-muted);
+  font-size: 12px;
+}
+
+.business-profile-upload button {
+  margin-top: 12px;
+  padding: 7px 12px;
+
+  color: var(--profile-primary-dark);
+  background: #ffffff;
+  border: 1px solid var(--profile-border);
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.7s ease,
+    border-color 0.7s ease;
+}
+
+.business-profile-upload button:hover {
+  background-color: #eaf2fa;
+  border-color: var(--profile-primary);
+}
+
+/* ==============================
+   Profile Action Buttons
+================================= */
+
+.business-profile-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  margin-top: 25px;
+  padding-bottom: 15px;
+}
+
+.business-profile-update-btn,
+.business-profile-save-btn,
+.business-profile-cancel-btn {
+  min-height: 46px;
+  padding: 12px 24px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border-radius: 30px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.7s ease,
+    border-color 0.7s ease,
+    color 0.7s ease;
+}
+
+/* Update and Save Buttons */
+
+.business-profile-update-btn,
+.business-profile-save-btn {
+  color: #ffffff;
+  background: var(--profile-primary-dark);
+  border: 1px solid transparent;
+}
+
+.business-profile-update-btn:hover,
+.business-profile-save-btn:hover {
+  color: #ffffff;
+  background-color: #10518c;
+  transform: none;
+}
+
+/* Cancel Button */
+
+.business-profile-cancel-btn {
+  color: var(--profile-text);
+  background: #ffffff;
+  border: 1px solid var(--profile-border);
+}
+
+.business-profile-cancel-btn:hover {
+  color: var(--profile-primary-dark);
+  background-color: #eaf2fa;
+  border-color: var(--profile-primary);
+  transform: none;
+}
+
+/* Disabled Buttons */
+
+.business-profile-actions button:disabled,
+.business-profile-upload button:disabled,
+.logout-confirm-modal button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Keyboard Navigation */
+
+.business-profile-actions button:focus-visible,
+.business-profile-upload button:focus-visible {
+  outline: 2px solid var(--profile-primary-dark);
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Response Messages
+================================= */
+
+.business-profile-error,
+.business-profile-notice {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+
+  border-radius: 25px;
+  font-size: 14px;
+  line-height: 1.5;
+
+  animation: profileMessageOpen 0.4s ease-out both;
+}
+
+.business-profile-error {
+  color: #b42318;
+  background: #fff1f1;
+  border: 1px solid #f5cccc;
+}
+
+.business-profile-notice {
+  color: #215e80;
+  background: #edf5fa;
+  border: 1px solid #c6dce9;
+}
+
+/* ==============================
+   Signature Image
+================================= */
+
+.business-profile-signature span {
+  color: var(--profile-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ==============================
+   Message Animation
+================================= */
+
+@keyframes profileMessageOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==============================
+   Mobile Responsive Design
+================================= */
+
+/* Mobile Profile Action Buttons */
+
+@media (max-width: 480px) {
+  .business-profile-actions {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+
+    width: 100%;
+    margin-top: 20px;
+    padding-bottom: 15px;
+  }
+
+  .business-profile-actions button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 8px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    border-radius: 30px;
+    box-sizing: border-box;
+  }
+
+  .business-profile-actions button svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+}
+  .business-profile-field input,
+  .business-profile-field select,
+  .business-profile-field textarea {
+    font-size: 16px;
+  }
+
+  .business-profile-upload {
+    max-width: 100%;
+    padding: 14px;
+  }
+
+  .business-profile-error,
+  .business-profile-notice {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .business-profile-error,
+  .business-profile-notice {
+    animation: none;
+  }
+
+  .business-profile-page input,
+  .business-profile-page select,
+  .business-profile-page textarea,
+  .business-profile-page button {
+    transition: none;
+  }
+}

@@ -1,0 +1,366 @@
+/* Bottom Sheet */
+
+.client-form-sheet.offcanvas-bottom {
+  --bs-offcanvas-height: min(780px, 92vh);
+
+  width: min(100%, 680px);
+  height: var(--bs-offcanvas-height) !important;
+  max-height: 92vh;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #ffffff;
+  border: none;
+  border-radius: 30px 30px 0 0;
+  box-shadow: 0 -10px 45px rgba(16, 27, 54, 0.12);
+
+  overflow: hidden;
+}
+
+/* Sheet Header */
+
+.client-form-header {
+  flex-shrink: 0;
+  padding: 14px 28px 20px;
+  border-bottom: 1px solid #e8eef4;
+}
+
+.client-form-handle {
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 20px;
+  background: #d6e4ee;
+  border-radius: 20px;
+}
+
+.client-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.client-form-heading h2 {
+  margin: 0;
+  color: #101b36;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.client-form-header p {
+  margin: 6px 0 0;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Close Button */
+
+.client-form-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  color: #718096;
+  background: #f5f8fb;
+  border: none;
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease;
+}
+
+.client-form-close:hover {
+  color: #39758f;
+  background: #edf5fa;
+}
+
+/* Form Layout */
+
+.client-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Scrollable Form Body */
+
+.client-form-body.offcanvas-body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 28px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #7ca9c2 transparent;
+}
+
+.client-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.client-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.client-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+/* Field Labels */
+
+.client-form-group label {
+  color: #101b36;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.client-form-group label span {
+  color: #39758f;
+}
+
+/* Form Inputs */
+
+.client-form-group input,
+.client-form-group textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 15px;
+
+  color: #101b36;
+  background: #ffffff;
+  border: 1px solid #d6e4ee;
+  border-radius: 14px;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.7s ease,
+    border-color 0.7s ease,
+    box-shadow 0.7s ease;
+}
+
+.client-form-group input::placeholder,
+.client-form-group textarea::placeholder {
+  color: #94a3b8;
+}
+
+.client-form-group input:hover,
+.client-form-group textarea:hover {
+  border-color: #7ca9c2;
+}
+
+.client-form-group input:focus,
+.client-form-group textarea:focus {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px rgba(124, 169, 194, 0.15);
+}
+
+.client-form-group textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+/* Error Message */
+
+.client-form-error {
+  padding: 12px 15px;
+
+  color: #c24141;
+  background: #fff5f5;
+  border: 1px solid #f0dada;
+  border-radius: 13px;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Form Footer */
+
+.client-form-footer {
+  flex-shrink: 0;
+  padding: 18px 28px 24px;
+
+  background: #ffffff;
+  border-top: 1px solid #e8eef4;
+}
+
+/* Submit Button */
+
+.client-form-submit {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  color: #ffffff;
+  background: #39758f;
+  border: none;
+  border-radius: 30px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.7s ease,
+    opacity 0.7s ease;
+}
+
+.client-form-submit:hover {
+  background: #285d75;
+}
+
+/* Disabled State */
+
+.client-form-submit:disabled,
+.client-form-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Keyboard Focus */
+
+.client-form-submit:focus-visible,
+.client-form-close:focus-visible {
+  outline: 2px solid #39758f;
+  outline-offset: 3px;
+}
+
+/* Loading Spinner */
+
+.client-form-spinner {
+  width: 17px;
+  height: 17px;
+
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+
+  animation: clientFormSpin 0.8s linear infinite;
+}
+
+/* Loading Animation */
+
+@keyframes clientFormSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .client-form-sheet.offcanvas-bottom {
+    --bs-offcanvas-height: 94vh;
+    --bs-offcanvas-height: 94dvh;
+
+    width: 100%;
+    height: var(--bs-offcanvas-height) !important;
+    max-height: var(--bs-offcanvas-height);
+
+    border-radius: 26px 26px 0 0;
+  }
+
+  .client-form-header {
+    padding: 12px 20px 16px;
+  }
+
+  .client-form-handle {
+    margin-bottom: 15px;
+  }
+
+  .client-form-heading h2 {
+    font-size: 21px;
+  }
+
+  .client-form-header p {
+    font-size: 12px;
+  }
+
+  .client-form-body.offcanvas-body {
+    padding: 20px;
+  }
+
+  .client-form-grid {
+    gap: 10px;
+  }
+
+  .client-form-group {
+    gap: 6px;
+    margin-bottom: 15px;
+  }
+
+  .client-form-group label {
+    font-size: 12px;
+  }
+
+  .client-form-group input,
+  .client-form-group textarea {
+    padding: 11px 12px;
+    border-radius: 12px;
+    font-size: 16px;
+  }
+
+  .client-form-footer {
+    padding: 15px 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .client-form-submit {
+    font-size: 13px;
+  }
+}
+
+/* Small Mobile Responsive */
+
+@media (max-width: 360px) {
+  .client-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .client-form-sheet,
+  .client-form-sheet * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
