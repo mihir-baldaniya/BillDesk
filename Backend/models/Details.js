@@ -1,4 +1,6 @@
+// Imports
 const mongoose = require("mongoose");
+
 const {
   currencies,
   languages,
@@ -7,6 +9,15 @@ const {
   DEFAULT_LANGUAGE,
   DEFAULT_DOCUMENT_LABEL,
 } = require("../constants/invoiceOptions");
+
+const {
+  businessTypes,
+} = require("../constants/businessTypes");
+
+const {
+  invoiceTemplateKeys,
+  defaultInvoiceTemplate,
+} = require("../constants/invoiceTemplates");
 
 // Business Details Schema
 const detailsSchema = new mongoose.Schema(
@@ -65,6 +76,16 @@ const detailsSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "",
+    },
+
+    // Business Category
+    businessType: {
+      type: String,
+      enum: businessTypes.map((business) => business.key),
+      default: null,
+      required: function () {
+        return this.invoiceSetupCompleted === true;
+      },
     },
 
     // Tax Information
@@ -139,6 +160,63 @@ const detailsSchema = new mongoose.Schema(
       select: false,
     },
 
+    // Invoice Template
+    invoiceTemplate: {
+      type: String,
+      enum: invoiceTemplateKeys,
+      default: defaultInvoiceTemplate,
+    },
+
+    // Invoice Numbering
+    invoicePrefix: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: "INVOICE",
+      minlength: [1, "Invoice prefix is required"],
+      maxlength: [12, "Invoice prefix cannot exceed 12 characters"],
+      match: [
+        /^[A-Z0-9]+$/,
+        "Invoice prefix can only contain letters and numbers",
+      ],
+      required: true,
+    },
+
+    // Invoice Paper Format
+    invoicePaperSize: {
+      type: String,
+      enum: ["A4", "58mm", "80mm"],
+      default: "A4",
+    },
+
+    // Default Tax Mode
+    defaultTaxMode: {
+      type: String,
+      enum: ["none", "cgst-sgst", "igst"],
+      default: "none",
+    },
+
+    // Default Tax Pricing
+    defaultTaxPricing: {
+      type: String,
+      enum: ["inclusive", "exclusive"],
+      default: "exclusive",
+    },
+
+    // Invoice Setup Status
+    invoiceSetupCompleted: {
+      type: Boolean,
+      default: false,
+    },
+
+    invoiceSetupCompletedAt: {
+      type: Date,
+      default: null,
+      required: function () {
+        return this.invoiceSetupCompleted === true;
+      },
+    },
+
     // Terms and Conditions
     termsAccepted: {
       type: Boolean,
@@ -167,5 +245,7 @@ const detailsSchema = new mongoose.Schema(
   },
 );
 
+// Business Details Model
 const Details = mongoose.model("details", detailsSchema);
+
 module.exports = Details;
