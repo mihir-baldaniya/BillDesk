@@ -44,7 +44,7 @@ function decryptData(data) {
   );
 
   decipher.setAuthTag(Buffer.from(authTag, "hex"));
-
+  
   let decrypted = decipher.update(encrypted, "hex", "utf8");
   decrypted += decipher.final("utf8");
 
