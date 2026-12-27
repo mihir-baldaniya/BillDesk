@@ -1,0 +1,491 @@
+/* Modern Invoice Theme */
+
+.modern-template {
+  --modern-dark: #071e39;
+  --modern-primary: #7ca9c2;
+  --modern-light: #dcebf4;
+  --modern-text: #64748b;
+  --modern-border: #e2e8f0;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 210mm;
+  aspect-ratio: 210 / 297;
+  margin: 0 auto;
+
+  color: var(--modern-text);
+  background: #ffffff;
+
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+
+.modern-template * {
+  box-sizing: border-box;
+}
+
+.modern-template p {
+  margin: 0;
+}
+
+/* Modern Header */
+
+.modern-template-header {
+  padding: 6%;
+  background: var(--modern-light);
+}
+
+.modern-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* Invoice Heading */
+
+.modern-invoice-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.modern-invoice-heading h1 {
+  margin: 0;
+
+  color: var(--modern-dark);
+  font-size: 42px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -2px;
+}
+
+.modern-invoice-heading p {
+  margin-top: 8px;
+  color: #365f7a;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Business Logo */
+
+.modern-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+
+  max-width: 45%;
+  text-align: right;
+}
+
+.modern-brand img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.modern-brand h2 {
+  margin: 0;
+  color: var(--modern-dark);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Invoice Dates */
+
+.modern-date-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 28px;
+}
+
+.modern-date-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.modern-date-grid span {
+  color: #365f7a;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.modern-date-grid strong {
+  color: var(--modern-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Invoice Content */
+
+.modern-template-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  padding: 5% 6%;
+}
+
+/* Business and Client Information */
+
+.modern-information-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.modern-information-card {
+  padding: 16px;
+
+  background: #f2f6f9;
+  border-radius: 10px;
+}
+
+.modern-section-label {
+  color: var(--modern-text);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.modern-information-card h3 {
+  margin: 6px 0 8px;
+  color: var(--modern-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.modern-information-card p {
+  font-size: 10px;
+}
+
+/* Business-Specific Information */
+
+.modern-additional-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  padding: 14px;
+  background: #f2f6f9;
+  border-radius: 10px;
+}
+
+.modern-additional-fields div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.modern-additional-fields span {
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.modern-additional-fields strong {
+  color: var(--modern-dark);
+  font-weight: 600;
+}
+
+/* Invoice Item Table */
+
+.modern-items h3 {
+  margin: 0 0 12px;
+  color: var(--modern-dark);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.modern-item-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.modern-item-table th {
+  padding: 10px 9px;
+
+  color: var(--modern-dark);
+  background: #edf3f7;
+
+  font-size: 10px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.modern-item-table th:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.modern-item-table th:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.modern-item-table td {
+  padding: 15px 9px;
+
+  border-bottom: 1px solid var(--modern-border);
+
+  font-size: 10px;
+  text-align: right;
+  vertical-align: top;
+}
+
+.modern-item-table th:first-child,
+.modern-item-table td:first-child {
+  width: 45%;
+  text-align: left;
+}
+
+.modern-item-table td strong {
+  color: var(--modern-dark);
+  font-weight: 600;
+}
+
+.modern-item-table td small {
+  display: block;
+  margin-top: 4px;
+  color: var(--modern-text);
+  font-size: 9px;
+}
+
+.modern-item-table .modern-item-amount {
+  color: var(--modern-dark);
+  font-weight: 600;
+}
+
+.modern-item-table .modern-empty {
+  padding: 25px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+/* Invoice Calculation */
+
+.modern-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  width: 65%;
+  margin-left: auto;
+}
+
+.modern-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modern-total-row strong {
+  color: var(--modern-dark);
+  font-weight: 600;
+}
+
+/* Highlighted Total Amount */
+
+.modern-grand-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: 6px;
+  padding: 18px;
+
+  background: var(--modern-light);
+  border-radius: 12px;
+}
+
+.modern-grand-total span {
+  color: #365f7a;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.modern-grand-total strong {
+  color: var(--modern-dark);
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Payment Details */
+
+.modern-payment {
+  padding: 16px;
+
+  border: 1px solid var(--modern-border);
+  border-radius: 10px;
+}
+
+.modern-payment h4,
+.modern-notes h4 {
+  margin: 0 0 10px;
+  color: var(--modern-dark);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.modern-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 15px;
+}
+
+.modern-payment-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.modern-payment-grid span {
+  font-size: 9px;
+}
+
+.modern-payment-grid strong {
+  color: var(--modern-dark);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Notes and Terms */
+
+.modern-notes p {
+  white-space: pre-wrap;
+  font-size: 10px;
+}
+
+/* Business Signature */
+
+.modern-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 140px;
+  margin-left: auto;
+}
+
+.modern-signature img {
+  width: 110px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.modern-signature span {
+  font-size: 9px;
+}
+
+/* Modern Invoice Footer */
+
+.modern-template-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: auto;
+  padding: 18px 6%;
+
+  background: #edf3f7;
+}
+
+.modern-template-footer strong {
+  color: #365f7a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.modern-template-footer span {
+  font-size: 9px;
+}
+
+/* Thermal Receipt Sizes */
+
+.modern-paper-58mm,
+.modern-paper-80mm {
+  aspect-ratio: auto;
+  font-size: 9px;
+}
+
+.modern-paper-58mm {
+  max-width: 58mm;
+}
+
+.modern-paper-80mm {
+  max-width: 80mm;
+}
+
+/* Compact Thermal Layout */
+
+.modern-paper-58mm .modern-template-header,
+.modern-paper-80mm .modern-template-header,
+.modern-paper-58mm .modern-template-content,
+.modern-paper-80mm .modern-template-content {
+  padding: 3mm;
+}
+
+.modern-paper-58mm .modern-header-top,
+.modern-paper-80mm .modern-header-top {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modern-paper-58mm .modern-brand,
+.modern-paper-80mm .modern-brand {
+  max-width: 100%;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.modern-paper-58mm .modern-invoice-heading h1,
+.modern-paper-80mm .modern-invoice-heading h1 {
+  font-size: 27px;
+}
+
+.modern-paper-58mm .modern-date-grid,
+.modern-paper-80mm .modern-date-grid,
+.modern-paper-58mm .modern-information-grid,
+.modern-paper-80mm .modern-information-grid,
+.modern-paper-58mm .modern-payment-grid,
+.modern-paper-80mm .modern-payment-grid,
+.modern-paper-58mm .modern-additional-fields,
+.modern-paper-80mm .modern-additional-fields {
+  grid-template-columns: 1fr;
+}
+
+.modern-paper-58mm .modern-template-content,
+.modern-paper-80mm .modern-template-content {
+  gap: 14px;
+}
+
+.modern-paper-58mm .modern-totals,
+.modern-paper-80mm .modern-totals {
+  width: 100%;
+}
+
+.modern-paper-58mm .modern-grand-total strong,
+.modern-paper-80mm .modern-grand-total strong {
+  font-size: 18px;
+}
+
+.modern-paper-58mm .modern-item-table th,
+.modern-paper-58mm .modern-item-table td,
+.modern-paper-80mm .modern-item-table th,
+.modern-paper-80mm .modern-item-table td {
+  padding: 8px 4px;
+  font-size: 8px;
+}

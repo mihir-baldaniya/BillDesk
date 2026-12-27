@@ -1,0 +1,397 @@
+/* Classic Invoice Theme */
+
+.classic-template {
+  --classic-dark: #071e39;
+  --classic-text: #475569;
+  --classic-border: #e2e8f0;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 210mm;
+  aspect-ratio: 210 / 297;
+  margin: 0 auto;
+  padding: 6%;
+
+  color: var(--classic-text);
+  background: #ffffff;
+
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.classic-template * {
+  box-sizing: border-box;
+}
+
+.classic-template p {
+  margin: 0;
+}
+
+/* Invoice Header */
+
+.classic-template-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--classic-border);
+}
+
+/* Business Information */
+
+.classic-business {
+  flex: 1;
+  min-width: 0;
+}
+
+.classic-business-logo {
+  display: block;
+
+  width: 65px;
+  height: 65px;
+  margin-bottom: 12px;
+
+  object-fit: contain;
+  object-position: left center;
+}
+
+.classic-business h2 {
+  margin: 0 0 6px;
+
+  color: var(--classic-dark);
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+/* Invoice Information */
+
+.classic-invoice-info {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+
+.classic-invoice-info h1 {
+  display: inline-block;
+
+  margin: 0 0 12px;
+  padding: 8px 18px;
+
+  color: #ffffff;
+  background: var(--classic-dark);
+
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.classic-invoice-info strong {
+  margin-left: 5px;
+  color: var(--classic-dark);
+}
+
+/* Customer Information */
+
+.classic-client {
+  padding: 24px 0;
+}
+
+.classic-section-label {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.classic-client h3 {
+  margin: 5px 0 2px;
+  color: var(--classic-dark);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Additional Business Fields */
+
+.classic-business-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+
+  margin-bottom: 18px;
+  padding: 12px;
+
+  background: #f5f7fa;
+}
+
+.classic-business-fields strong {
+  text-transform: capitalize;
+}
+
+/* Invoice Table */
+
+.classic-table-wrapper {
+  width: 100%;
+}
+
+.classic-item-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.classic-item-table th {
+  padding: 9px 8px;
+
+  color: #ffffff;
+  background: var(--classic-dark);
+
+  font-size: 10px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.classic-item-table td {
+  padding: 12px 8px;
+
+  color: var(--classic-text);
+  border-bottom: 1px solid var(--classic-border);
+
+  font-size: 10px;
+  text-align: right;
+  vertical-align: top;
+}
+
+.classic-item-table th:first-child,
+.classic-item-table td:first-child {
+  width: 40%;
+  text-align: left;
+}
+
+.classic-item-table tbody tr:nth-child(even) {
+  background: #f5f7fa;
+}
+
+.classic-item-table td strong {
+  color: var(--classic-dark);
+  font-weight: 600;
+}
+
+.classic-item-table td small {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+}
+
+.classic-item-table .classic-item-amount {
+  color: var(--classic-dark);
+  font-weight: 700;
+}
+
+.classic-item-table .classic-empty {
+  padding: 24px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.classic-item-table .classic-thermal-details {
+  display: none;
+}
+
+/* Invoice Totals */
+
+.classic-totals {
+  width: 65%;
+  margin: 22px 0 24px auto;
+}
+
+.classic-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 8px;
+}
+
+.classic-total-row strong {
+  color: var(--classic-dark);
+  font-weight: 500;
+  text-align: right;
+}
+
+.classic-grand-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: 12px;
+  padding-top: 12px;
+
+  color: var(--classic-dark);
+  border-top: 2px solid var(--classic-dark);
+
+  font-size: 16px;
+  font-weight: 750;
+}
+
+/* Payment Details */
+
+.classic-payment {
+  margin-bottom: 20px;
+  padding: 14px;
+
+  background: #f1f5f9;
+  border: 1px solid var(--classic-border);
+  border-radius: 6px;
+}
+
+.classic-payment h4,
+.classic-notes h4 {
+  margin: 0 0 6px;
+
+  color: var(--classic-dark);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.classic-payment strong {
+  color: var(--classic-dark);
+  font-weight: 600;
+}
+
+/* Notes and Terms */
+
+.classic-notes {
+  margin-bottom: 18px;
+}
+
+.classic-notes p {
+  white-space: pre-wrap;
+}
+
+/* Business Signature */
+
+.classic-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 140px;
+  margin: 10px 0 20px auto;
+}
+
+.classic-signature img {
+  width: 110px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.classic-signature span {
+  font-size: 10px;
+}
+
+/* Invoice Footer */
+
+.classic-template-footer {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.classic-template-footer > p {
+  padding: 16px 0;
+
+  color: #64748b;
+  border-top: 1px solid var(--classic-border);
+
+  font-size: 11px;
+  text-align: center;
+}
+
+.classic-footer-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 9px;
+}
+
+/* Thermal Receipt Sizes */
+
+.classic-paper-58mm,
+.classic-paper-80mm {
+  aspect-ratio: auto;
+  padding: 3mm;
+  font-size: 9px;
+}
+
+.classic-paper-58mm {
+  max-width: 58mm;
+}
+
+.classic-paper-80mm {
+  max-width: 80mm;
+}
+
+/* Thermal Receipt Layout */
+
+.classic-paper-58mm .classic-template-header,
+.classic-paper-80mm .classic-template-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.classic-paper-58mm .classic-invoice-info,
+.classic-paper-80mm .classic-invoice-info {
+  text-align: left;
+}
+
+.classic-paper-58mm .classic-invoice-info h1,
+.classic-paper-80mm .classic-invoice-info h1 {
+  font-size: 16px;
+}
+
+.classic-paper-58mm .classic-business h2,
+.classic-paper-80mm .classic-business h2 {
+  font-size: 14px;
+}
+
+.classic-paper-58mm .classic-totals,
+.classic-paper-80mm .classic-totals {
+  width: 100%;
+}
+
+.classic-paper-58mm .classic-rate-column,
+.classic-paper-58mm .classic-tax-column,
+.classic-paper-80mm .classic-rate-column,
+.classic-paper-80mm .classic-tax-column {
+  display: none;
+}
+
+.classic-paper-58mm .classic-thermal-details,
+.classic-paper-80mm .classic-thermal-details {
+  display: block;
+}
+
+.classic-paper-58mm .classic-item-table th,
+.classic-paper-58mm .classic-item-table td,
+.classic-paper-80mm .classic-item-table th,
+.classic-paper-80mm .classic-item-table td {
+  padding: 7px 3px;
+  font-size: 8px;
+}
+
+.classic-paper-58mm .classic-business-fields,
+.classic-paper-80mm .classic-business-fields {
+  grid-template-columns: 1fr;
+}

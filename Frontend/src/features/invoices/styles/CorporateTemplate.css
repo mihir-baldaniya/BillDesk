@@ -1,0 +1,485 @@
+/* Corporate Invoice Theme */
+
+.corporate-template {
+  --corporate-dark: #071e39;
+  --corporate-primary: #7ca9c2;
+  --corporate-text: #475569;
+  --corporate-border: #dce5ec;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 210mm;
+  aspect-ratio: 210 / 297;
+  margin: 0 auto;
+  padding: 5% 6%;
+
+  color: var(--corporate-text);
+  background: #ffffff;
+  border-left: 9px solid var(--corporate-dark);
+
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.corporate-template * {
+  box-sizing: border-box;
+}
+
+.corporate-template p {
+  margin: 0;
+}
+
+/* Corporate Header */
+
+.corporate-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  margin-bottom: 26px;
+}
+
+.corporate-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.corporate-brand img {
+  flex-shrink: 0;
+
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.corporate-brand h2 {
+  margin: 0;
+
+  color: var(--corporate-dark);
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  text-transform: uppercase;
+}
+
+.corporate-brand p {
+  margin-top: 4px;
+  font-size: 10px;
+}
+
+.corporate-header h1 {
+  margin: 0;
+
+  color: var(--corporate-dark);
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+/* Invoice Reference Bar */
+
+.corporate-reference {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 12px;
+
+  padding: 16px;
+  background: var(--corporate-dark);
+}
+
+.corporate-reference div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.corporate-reference span {
+  color: #a8c2d4;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.corporate-reference strong {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Supplier and Customer Information */
+
+.corporate-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+
+  padding: 26px 0;
+}
+
+.corporate-information-column + .corporate-information-column {
+  padding-left: 20px;
+  border-left: 1px solid var(--corporate-border);
+}
+
+.corporate-label {
+  color: #365f7a;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.corporate-information h3 {
+  margin: 8px 0 6px;
+
+  color: var(--corporate-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.corporate-information p {
+  font-size: 10px;
+}
+
+/* Additional Business Fields */
+
+.corporate-additional-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  margin-bottom: 20px;
+  padding: 12px;
+
+  background: #f1f5f8;
+  border-left: 3px solid var(--corporate-primary);
+}
+
+.corporate-additional-fields div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.corporate-additional-fields span {
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.corporate-additional-fields strong {
+  color: var(--corporate-dark);
+  font-weight: 600;
+}
+
+/* Corporate Invoice Table */
+
+.corporate-item-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.corporate-item-table th {
+  padding: 11px 8px;
+
+  color: var(--corporate-dark);
+  background: #dce6ee;
+  border-bottom: 2px solid #7ca9c2;
+
+  font-size: 10px;
+  font-weight: 650;
+  text-align: right;
+}
+
+.corporate-item-table td {
+  padding: 13px 8px;
+
+  border-bottom: 1px solid var(--corporate-border);
+
+  font-size: 10px;
+  text-align: right;
+  vertical-align: top;
+}
+
+.corporate-item-table th:first-child,
+.corporate-item-table td:first-child {
+  width: 6%;
+  text-align: center;
+}
+
+.corporate-item-table th:nth-child(2),
+.corporate-item-table td:nth-child(2) {
+  width: 40%;
+  text-align: left;
+}
+
+.corporate-item-table td strong {
+  color: var(--corporate-dark);
+  font-weight: 600;
+}
+
+.corporate-item-table td small {
+  display: block;
+  margin-top: 4px;
+  font-size: 9px;
+}
+
+.corporate-item-table .corporate-item-amount {
+  color: var(--corporate-dark);
+  font-weight: 700;
+}
+
+.corporate-item-table .corporate-empty {
+  padding: 24px;
+  text-align: center;
+}
+
+/* Payment and Totals Layout */
+
+.corporate-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 25px;
+
+  margin: 28px 0;
+}
+
+/* Payment Information */
+
+.corporate-payment h4,
+.corporate-document-notes h4 {
+  margin: 0 0 10px;
+
+  color: var(--corporate-dark);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.corporate-payment div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  margin-bottom: 10px;
+}
+
+.corporate-payment span {
+  font-size: 9px;
+}
+
+.corporate-payment strong {
+  color: var(--corporate-dark);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Invoice Totals */
+
+.corporate-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.corporate-total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.corporate-total-row strong {
+  color: var(--corporate-dark);
+  font-weight: 600;
+}
+
+.corporate-grand-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  margin-top: 8px;
+  padding: 16px;
+
+  color: #ffffff;
+  background: var(--corporate-dark);
+}
+
+.corporate-grand-total span {
+  color: #a8c2d4;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.corporate-grand-total strong {
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Notes and Signature */
+
+.corporate-document-end {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding-top: 20px;
+  border-top: 1px solid var(--corporate-border);
+}
+
+.corporate-document-notes {
+  flex: 1;
+  min-width: 0;
+}
+
+.corporate-document-notes div {
+  margin-bottom: 15px;
+}
+
+.corporate-document-notes p {
+  font-size: 10px;
+  white-space: pre-wrap;
+}
+
+.corporate-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+
+  width: 130px;
+}
+
+.corporate-signature img {
+  width: 110px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.corporate-signature span {
+  width: 100%;
+  padding-top: 8px;
+
+  border-top: 1px solid var(--corporate-border);
+
+  font-size: 9px;
+  text-align: center;
+}
+
+/* Invoice Footer */
+
+.corporate-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: auto;
+  padding-top: 20px;
+
+  color: var(--corporate-text);
+  border-top: 1px solid var(--corporate-border);
+
+  font-size: 9px;
+}
+
+/* Thermal Receipt Sizes */
+
+.corporate-paper-58mm,
+.corporate-paper-80mm {
+  aspect-ratio: auto;
+  padding: 3mm;
+
+  border-left-width: 3px;
+  font-size: 9px;
+}
+
+.corporate-paper-58mm {
+  max-width: 58mm;
+}
+
+.corporate-paper-80mm {
+  max-width: 80mm;
+}
+
+/* Compact Receipt Layout */
+
+.corporate-paper-58mm .corporate-header,
+.corporate-paper-80mm .corporate-header {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.corporate-paper-58mm .corporate-brand h2,
+.corporate-paper-80mm .corporate-brand h2 {
+  font-size: 13px;
+}
+
+.corporate-paper-58mm .corporate-brand img,
+.corporate-paper-80mm .corporate-brand img {
+  width: 36px;
+  height: 36px;
+}
+
+.corporate-paper-58mm .corporate-header h1,
+.corporate-paper-80mm .corporate-header h1 {
+  font-size: 19px;
+}
+
+.corporate-paper-58mm .corporate-reference,
+.corporate-paper-80mm .corporate-reference,
+.corporate-paper-58mm .corporate-information,
+.corporate-paper-80mm .corporate-information,
+.corporate-paper-58mm .corporate-summary,
+.corporate-paper-80mm .corporate-summary,
+.corporate-paper-58mm .corporate-additional-fields,
+.corporate-paper-80mm .corporate-additional-fields {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.corporate-paper-58mm .corporate-information-column,
+.corporate-paper-80mm .corporate-information-column {
+  padding: 0;
+  border: none;
+}
+
+.corporate-paper-58mm .corporate-item-table th,
+.corporate-paper-58mm .corporate-item-table td,
+.corporate-paper-80mm .corporate-item-table th,
+.corporate-paper-80mm .corporate-item-table td {
+  padding: 8px 3px;
+  font-size: 8px;
+}
+
+.corporate-paper-58mm .corporate-grand-total strong,
+.corporate-paper-80mm .corporate-grand-total strong {
+  font-size: 17px;
+}
+
+.corporate-paper-58mm .corporate-document-end,
+.corporate-paper-80mm .corporate-document-end {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.corporate-paper-58mm .corporate-signature,
+.corporate-paper-80mm .corporate-signature {
+  align-self: flex-end;
+}
+
+.corporate-paper-58mm .corporate-footer,
+.corporate-paper-80mm .corporate-footer {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
