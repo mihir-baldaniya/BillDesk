@@ -1,3 +1,4 @@
+// Imports
 const Details = require("../models/Details");
 const cloudinary = require("../config/cloudinary");
 const { randomUUID } = require("crypto");
@@ -12,6 +13,7 @@ const {
   DEFAULT_DOCUMENT_LABEL,
 } = require("../constants/invoiceOptions");
 
+// Terms and Conditions Version
 const TERMS_VERSION = "1.0";
 
 // Business Fields
@@ -26,6 +28,7 @@ const normalFields = [
   "invoiceLanguage",
 ];
 
+// Private Business Fields
 const privateFields = [
   "phone",
   "email",
@@ -38,9 +41,13 @@ const privateFields = [
   "ifscSwiftCode",
 ];
 
+// Business Image Fields
 const imageFields = ["businessLogo", "signature"];
 
-const privateSelection = privateFields.map((field) => `+${field}`).join(" ");
+// Select Private Fields for Authorized Operations
+const privateSelection = privateFields
+  .map((field) => `+${field}`)
+  .join(" ");
 
 // Validate Business Details
 function validateDetails(body) {
@@ -60,10 +67,12 @@ function validateDetails(body) {
     data[field] = value.trim();
   }
 
+  // Validate Business Name
   if (!data.businessName) {
     return { message: "Business name is required" };
   }
 
+  // Validate Phone Number
   if (!data.phone) {
     return { message: "Phone number is required" };
   }
@@ -78,6 +87,7 @@ function validateDetails(body) {
     return { message: "Invalid phone number" };
   }
 
+  // Validate Email Address
   if (data.email) {
     if (!/^\S+@\S+\.\S+$/.test(data.email)) {
       return { message: "Invalid email address" };
@@ -97,10 +107,12 @@ function validateDetails(body) {
     data.invoiceLanguage = DEFAULT_LANGUAGE;
   }
 
+  // Validate Document Label
   if (!documentLabels.includes(data.documentLabel)) {
     return { message: "Invalid document label" };
   }
 
+  // Validate Custom Document Label
   if (data.documentLabel === "Custom") {
     if (!data.customLabel) {
       return { message: "Custom label is required" };
@@ -109,10 +121,12 @@ function validateDetails(body) {
     data.customLabel = "";
   }
 
+  // Validate Currency
   if (!currencies.some((item) => item.code === data.defaultCurrency)) {
     return { message: "Invalid currency" };
   }
 
+  // Validate Invoice Language
   if (!languages.some((item) => item.code === data.invoiceLanguage)) {
     return { message: "Invalid invoice language" };
   }
@@ -129,7 +143,7 @@ function hasAcceptedTerms(body) {
   return body.termsVersion === TERMS_VERSION;
 }
 
-// Encrypt Private Fields
+// Encrypt Private Business Fields
 function encryptDetails(data) {
   const result = { ...data };
 
@@ -165,32 +179,41 @@ function uploadImage(file, publicId) {
 }
 
 // Upload or Replace Business Images
-async function uploadImages(req, result, newImages, oldImages = []) {
+// Previous images are retained because historical invoices
+// may still reference the original logo or signature.
+async function uploadImages(req, result, newImages) {
   for (const field of imageFields) {
     const file = req.files?.[field]?.[0];
 
     if (file) {
-      const publicId = `billdesk/businesses/${req.user.id}/${field}/${randomUUID()}`;
+      // Generate Unique Cloudinary Public ID
+      const publicId =
+        `billdesk/businesses/${req.user.id}/${field}/${randomUUID()}`;
 
+      // Track Newly Uploaded Images
       newImages.push(publicId);
 
-      if (result[field]) {
-        oldImages.push(result[field]);
-      }
-
+      // Upload Image and Save Public ID
       result[field] = await uploadImage(file, publicId);
     }
   }
 }
 
 // Delete Unused Images
+// Cleans up newly uploaded images when a business
+// profile creation or update operation fails.
 async function removeUnusedImages(images) {
   for (const publicId of images) {
     try {
+      // Check Whether Image is Used by a Business Profile
       const exists = await Details.exists({
-        $or: [{ businessLogo: publicId }, { signature: publicId }],
+        $or: [
+          { businessLogo: publicId },
+          { signature: publicId },
+        ],
       });
 
+      // Delete Image Only If It Is Not Referenced
       if (!exists) {
         await cloudinary.uploader.destroy(publicId, {
           resource_type: "image",
@@ -205,6 +228,7 @@ async function removeUnusedImages(images) {
 }
 
 // Generate Temporary Image URL
+// Authenticated Cloudinary images expire after five minutes.
 function getImageUrl(publicId) {
   if (!publicId) {
     return "";
@@ -219,21 +243,27 @@ function getImageUrl(publicId) {
 }
 
 // Return Business Details
+// Decrypt private information only for the authorized user.
 function getDetailsData(result) {
   const data = {
     _id: result._id,
   };
 
+  // Return Normal Business Fields
   for (const field of normalFields) {
     data[field] = result[field];
   }
 
+  // Decrypt Private Business Fields
   for (const field of privateFields) {
     data[field] = decryptData(result[field]);
   }
 
+  // Generate Temporary Image URLs
   data.businessLogo = getImageUrl(result.businessLogo);
   data.signature = getImageUrl(result.signature);
+
+  // Return Terms and Conditions Information
   data.termsAccepted = result.termsAccepted;
   data.termsAcceptedAt = result.termsAcceptedAt;
   data.termsVersion = result.termsVersion;
@@ -243,6 +273,7 @@ function getDetailsData(result) {
 
 // Common Error Handling
 function handleError(resp, error, message) {
+  // Handle Duplicate Business Profile
   if (error.code === 11000) {
     return resp.status(409).json({
       status: false,
@@ -250,6 +281,7 @@ function handleError(resp, error, message) {
     });
   }
 
+  // Handle Schema Validation Errors
   if (error.name === "ValidationError") {
     return resp.status(400).json({
       status: false,
@@ -257,6 +289,7 @@ function handleError(resp, error, message) {
     });
   }
 
+  // Handle Conflicting Business Profile Updates
   if (error.name === "VersionError") {
     return resp.status(409).json({
       status: false,
@@ -264,6 +297,7 @@ function handleError(resp, error, message) {
     });
   }
 
+  // Handle Unexpected Server Errors
   return resp.status(500).json({
     status: false,
     message,
@@ -271,6 +305,7 @@ function handleError(resp, error, message) {
 }
 
 // POST - Create Business Details
+// Endpoint: /details
 async function handleDetailsInsert(req, resp) {
   const uploadedImages = [];
 
@@ -278,6 +313,7 @@ async function handleDetailsInsert(req, resp) {
     const userId = req.user.id;
     const body = req.body ?? {};
 
+    // Check Existing Business Profile
     const exists = await Details.findOne({ userId });
 
     if (exists) {
@@ -297,6 +333,7 @@ async function handleDetailsInsert(req, resp) {
       });
     }
 
+    // Validate Terms and Conditions
     if (!hasAcceptedTerms(body)) {
       return resp.status(400).json({
         status: false,
@@ -313,8 +350,13 @@ async function handleDetailsInsert(req, resp) {
       termsVersion: TERMS_VERSION,
     });
 
+    // Validate Business Schema
     await result.validate();
+
+    // Upload Business Logo and Signature
     await uploadImages(req, result, uploadedImages);
+
+    // Save Business Profile
     await result.save();
 
     return resp.status(201).json({
@@ -322,17 +364,24 @@ async function handleDetailsInsert(req, resp) {
       message: "Business details saved successfully",
     });
   } catch (error) {
+    // Remove Newly Uploaded Images if Creation Fails
     await removeUnusedImages(uploadedImages);
 
-    return handleError(resp, error, "Unable to save business details");
+    return handleError(
+      resp,
+      error,
+      "Unable to save business details",
+    );
   }
 }
 
 // GET - Business Details
+// Endpoint: /details
 async function handleDetailsGet(req, resp) {
   try {
     const userId = req.user.id;
 
+    // Get Authenticated User's Business Profile
     const result = await Details.findOne({ userId }).select(
       `${privateSelection} +signature`,
     );
@@ -345,27 +394,34 @@ async function handleDetailsGet(req, resp) {
       });
     }
 
+    // Prevent Caching of Private Business Information
     resp.set("Cache-Control", "no-store");
 
+    // Return Decrypted Business Information
     return resp.status(200).json({
       status: true,
       message: "Business details found",
       data: getDetailsData(result),
     });
   } catch (error) {
-    return handleError(resp, error, "Unable to get business details");
+    return handleError(
+      resp,
+      error,
+      "Unable to get business details",
+    );
   }
 }
 
 // PUT - Update Business Details
+// Endpoint: /details
 async function handleDetailsUpdate(req, resp) {
   const uploadedImages = [];
-  const oldImages = [];
 
   try {
     const userId = req.user.id;
     const body = req.body ?? {};
 
+    // Find Existing Business Profile
     const result = await Details.findOne({ userId }).select(
       `${privateSelection} +signature`,
     );
@@ -387,7 +443,7 @@ async function handleDetailsUpdate(req, resp) {
       });
     }
 
-    // Check Updated Terms
+    // Check Updated Terms and Conditions
     if (result.termsVersion !== TERMS_VERSION) {
       if (!hasAcceptedTerms(body)) {
         return resp.status(400).json({
@@ -401,28 +457,40 @@ async function handleDetailsUpdate(req, resp) {
       result.termsVersion = TERMS_VERSION;
     }
 
-    // Update Business Information
+    // Update and Encrypt Business Information
     result.set(encryptDetails(validation.data));
 
+    // Validate Updated Business Profile
     await result.validate();
-    await uploadImages(req, result, uploadedImages, oldImages);
+
+    // Upload Updated Business Logo or Signature
+    await uploadImages(req, result, uploadedImages);
+
+    // Save Updated Business Profile
     await result.save();
 
-    // Delete Replaced Images
-    await removeUnusedImages(oldImages);
+    // Retain Previous Business Images
+    // Historical invoices may still reference old logos and signatures.
+    // Reference-aware image cleanup will be implemented separately.
 
     return resp.status(200).json({
       status: true,
       message: "Business details updated successfully",
     });
   } catch (error) {
+    // Remove Newly Uploaded Images if Update Fails
     await removeUnusedImages(uploadedImages);
 
-    return handleError(resp, error, "Unable to update business details");
+    return handleError(
+      resp,
+      error,
+      "Unable to update business details",
+    );
   }
 }
 
 // GET - Business Setup Status
+// Endpoint: /details/status
 async function handleDetailsStatus(req, resp) {
   try {
     const userId = req.user.id;
@@ -432,13 +500,16 @@ async function handleDetailsStatus(req, resp) {
       "businessName businessLogo defaultCurrency invoiceLanguage documentLabel customLabel -_id",
     );
 
+    // Prevent Caching of Business Information
     resp.set("Cache-Control", "no-store");
 
+    // Return Business Setup Status
     return resp.status(200).json({
       status: true,
       message: result
         ? "Business profile exists"
         : "Business setup required",
+
       data: {
         isSetupComplete: Boolean(result),
         businessName: result?.businessName ?? "",
@@ -458,10 +529,13 @@ async function handleDetailsStatus(req, resp) {
 }
 
 // GET - Invoice Options
+// Endpoint: /details/options
+// Returns available currency, language and document label options.
 async function handleInvoiceOptions(req, resp) {
   return resp.status(200).json({
     status: true,
     message: "Invoice options found",
+
     data: {
       currencies,
       languages,
@@ -474,6 +548,7 @@ async function handleInvoiceOptions(req, resp) {
   });
 }
 
+// Export Controllers
 module.exports = {
   handleDetailsInsert,
   handleDetailsGet,
@@ -481,23 +556,3 @@ module.exports = {
   handleDetailsStatus,
   handleInvoiceOptions,
 };
-
-
-// API	Logic
-// handleDetailsInsert	Check existing profile → Validate → Encrypt → Upload → Save
-// handleDetailsGet	Find business → Decrypt → Return
-// handleDetailsUpdate	Find business → Validate → Encrypt → Update images → Save
-// handleDetailsStatus	Check business exists or not
-// handleInvoiceOptions	Return dropdown options
-
-
-// Function	Purpose
-// validateDetails()	Validate user input
-// hasAcceptedTerms()	Check terms acceptance
-// encryptDetails()	Encrypt private information
-// uploadImage()	Cloudinary upload
-// uploadImages()	Manage logo and signature
-// removeUnusedImages()	Delete unused images
-// getImageUrl()	Generate temporary image URL
-// getDetailsData()	Return authorized business data
-// handleError()	Manage common errors
