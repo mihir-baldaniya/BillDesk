@@ -30,7 +30,7 @@ const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? "—";
 // Quick Navigation Links
 const quickLinks = [
   { name: "Home", path: "/", available: true },
-  { name: "Invoices", path: "/invoices", available: false },
+  { name: "Invoices", path: "/invoices", available: true },
   { name: "Clients", path: "/clients", available: true },
   { name: "Products & Services", path: "/items", available: true },
   { name: "Settings", path: "/settings", available: true },
@@ -283,29 +283,6 @@ function FooterContent({ user, token }) {
             </div>
           </div>
 
-          {/* Large Animated Brand Typography */}
-          <div
-            ref={wordmarkRef}
-            className="footer-wordmark-wrapper"
-            aria-hidden="true"
-          >
-            <motion.div
-              className="footer-wordmark"
-              variants={wordmarkAnimation}
-              initial={reducedMotion ? false : "hidden"}
-              animate={wordmarkState}
-              transition={{
-                duration: reducedMotion
-                  ? 0
-                  : wordmarkInView
-                    ? 1.8
-                    : 0.3,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              BillQuick
-            </motion.div>
-          </div>
         </motion.footer>
       </div>
 

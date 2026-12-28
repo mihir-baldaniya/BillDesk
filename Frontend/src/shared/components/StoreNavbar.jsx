@@ -18,7 +18,7 @@ const navigationLinks = [
     name: "Invoices",
     path: "/invoices",
     icon: "M5 3h14v18l-3-2-4 2-4-2-3 2V3ZM8 7h8M8 11h8M8 15h5",
-    available: false,
+    available: true,
   },
   {
     name: "Clients",

@@ -16,6 +16,12 @@ import DashboardPage from "./features/dashboard/pages/DashboardPage";
 import BusinessSetupPage from "./features/business/pages/BusinessSetupPage";
 import BusinessProfilePage from "./features/business/pages/BusinessProfilePage";
 
+// Invoice Pages
+import InvoicesPage from "./features/invoices/pages/InvoicesPage";
+import InvoiceSetupPage from "./features/invoices/pages/InvoiceSetupPage";
+import InvoiceEditorPage from "./features/invoices/pages/InvoiceEditorPage";
+import InvoiceDetailsPage from "./features/invoices/pages/InvoiceDetailsPage";
+
 // Products and Clients Pages
 import ItemsPage from "./features/items/pages/ItemsPage";
 import ClientsPage from "./features/clients/pages/ClientsPage";
@@ -71,6 +77,56 @@ function App() {
               element={
                 <ProtectedRoute>
                   <BusinessProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Invoice Dashboard Route */}
+            <Route
+              path="/invoices"
+              element={
+                <ProtectedRoute>
+                  <InvoicesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* First-Time Invoice Setup Route */}
+            <Route
+              path="/invoices/setup"
+              element={
+                <ProtectedRoute>
+                  <InvoiceSetupPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Create Invoice Route */}
+            <Route
+              path="/invoices/new"
+              element={
+                <ProtectedRoute>
+                  <InvoiceEditorPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Edit Invoice Route */}
+            <Route
+              path="/invoices/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <InvoiceEditorPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Invoice Details Route */}
+            <Route
+              path="/invoices/:id"
+              element={
+                <ProtectedRoute>
+                  <InvoiceDetailsPage />
                 </ProtectedRoute>
               }
             />

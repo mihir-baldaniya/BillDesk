@@ -1,0 +1,245 @@
+/* Business Selector Theme */
+
+.invoice-business-selector {
+  --business-primary: #7ca9c2;
+  --business-dark: #071e39;
+  --business-text: #64748b;
+  --business-border: #dfe7ed;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.invoice-business-selector * {
+  box-sizing: border-box;
+}
+
+/* Selector Heading */
+
+.invoice-business-selector .invoice-setup-heading {
+  margin: 0 0 8px;
+  padding: 0;
+
+  color: var(--business-dark);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.invoice-business-selector .invoice-setup-description {
+  margin: 0 0 26px;
+
+  color: var(--business-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Business Category Grid */
+
+.invoice-business-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Business Category Card */
+
+.invoice-business-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+
+  min-width: 0;
+  min-height: 130px;
+  margin: 0;
+  padding: 20px;
+
+  color: var(--business-dark);
+  background: #ffffff;
+
+  border: 1px solid var(--business-border);
+  border-radius: 16px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Business Card Hover */
+
+.invoice-business-card:hover {
+  background: #f5f9fc;
+  border-color: var(--business-primary);
+
+  transform: translateY(-3px);
+  box-shadow: 0 5px 16px #071e3908;
+}
+
+/* Selected Business */
+
+.invoice-business-card.selected {
+  background: #eaf3f8;
+  border-color: var(--business-primary);
+  box-shadow: 0 0 0 1px var(--business-primary);
+}
+
+/* Visually Hidden Radio Input */
+
+.invoice-business-radio {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Business Icon */
+
+.invoice-business-icon {
+  display: grid;
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
+
+  color: #365f7a;
+  background: #edf3f7;
+  border-radius: 12px;
+
+  transition:
+    color 0.3s ease,
+    background 0.3s ease;
+}
+
+.invoice-business-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.invoice-business-card.selected .invoice-business-icon {
+  color: #ffffff;
+  background: var(--business-dark);
+}
+
+/* Business Name */
+
+.invoice-business-name {
+  color: var(--business-dark);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Selected Check Icon */
+
+.invoice-business-check {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+
+  display: grid;
+  place-items: center;
+
+  width: 22px;
+  height: 22px;
+
+  color: #ffffff;
+  background: var(--business-dark);
+  border-radius: 50%;
+}
+
+.invoice-business-check svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Keyboard Accessibility */
+
+.invoice-business-card:focus-within {
+  outline: 2px solid var(--business-primary);
+  outline-offset: 3px;
+}
+
+/* Tablet Responsive */
+
+@media (max-width: 1023px) {
+  .invoice-business-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .invoice-business-card {
+    min-height: 120px;
+    padding: 16px;
+  }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .invoice-business-selector .invoice-setup-heading {
+    font-size: 18px;
+  }
+
+  .invoice-business-selector .invoice-setup-description {
+    margin-bottom: 20px;
+    font-size: 12px;
+  }
+
+  .invoice-business-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .invoice-business-card {
+    gap: 12px;
+    min-height: 110px;
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .invoice-business-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  .invoice-business-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .invoice-business-name {
+    font-size: 11px;
+  }
+
+  .invoice-business-check {
+    top: 10px;
+    right: 10px;
+
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-business-selector * {
+    transition: none;
+    transform: none;
+  }
+}
