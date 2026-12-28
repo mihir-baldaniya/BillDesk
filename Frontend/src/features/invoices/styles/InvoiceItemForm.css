@@ -1,5 +1,4 @@
-/* Invoice Item Theme */
-
+/* Invoice Items Section */
 .invoice-item-section {
   --item-primary: #7ca9c2;
   --item-dark: #071e39;
@@ -8,13 +7,11 @@
 
   display: flex;
   flex-direction: column;
-  gap: 18px;
-
-  padding: 24px;
+  gap: 16px;
+  padding: 22px;
   background: #ffffff;
   border: 1px solid var(--item-border);
-  border-radius: 18px;
-
+  border-radius: 14px;
   font-family: "Inter", Arial, sans-serif;
 }
 
@@ -23,38 +20,37 @@
 }
 
 /* Section Header */
-
 .invoice-item-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .invoice-item-header h3 {
   margin: 0;
   color: var(--item-dark);
   font-size: 17px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
-/* Add Item Button */
-
+/* Choose Product Button */
 .invoice-item-add-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-
-  padding: 9px 14px;
+  padding: 10px 13px;
   color: var(--item-dark);
   background: #eaf2f7;
-  border: none;
+  border: 1px solid #dce8ef;
   border-radius: 9px;
-
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .invoice-item-add-btn:hover {
@@ -62,29 +58,30 @@
 }
 
 /* Empty State */
-
 .invoice-item-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-
-  min-height: 130px;
+  gap: 8px;
+  min-height: 135px;
   padding: 20px;
-
-  background: #f7fafc;
+  background: #f8fafc;
   border: 1px dashed var(--item-border);
-  border-radius: 12px;
-
+  border-radius: 10px;
   text-align: center;
+}
+
+.invoice-item-empty svg {
+  margin-bottom: 4px;
+  color: var(--item-primary);
 }
 
 .invoice-item-empty p {
   margin: 0;
   color: var(--item-dark);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .invoice-item-empty span {
@@ -92,97 +89,208 @@
   font-size: 12px;
 }
 
-/* Item Card */
-
+/* Selected Item Card */
 .invoice-item-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 18px;
-
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
   background: #ffffff;
   border: 1px solid var(--item-border);
-  border-radius: 14px;
+  border-radius: 11px;
 }
 
+/* Item Header */
 .invoice-item-card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
 }
 
-.invoice-item-card-header h4 {
-  margin: 0;
+.invoice-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.invoice-item-info h4 {
+  margin: 0 0 5px;
   color: var(--item-dark);
   font-size: 14px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-/* Delete Item Button */
+.invoice-item-info p {
+  margin: 0;
+  color: var(--item-text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
 
+/* Remove Item Button */
 .invoice-item-delete-btn {
-  display: grid;
-  place-items: center;
-
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
-
-  color: #b42318;
-  background: #fff4f2;
-  border: none;
+  padding: 0;
+  color: #b45353;
+  background: transparent;
+  border: 1px solid #e9dede;
   border-radius: 8px;
-
-  font-size: 15px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .invoice-item-delete-btn:hover {
-  background: #ffe5e1;
+  background: #fff1f1;
 }
 
-/* Item Form Grid */
+/* Item Summary */
+.invoice-item-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 
+/* Quantity Controls */
+.invoice-item-quantity {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid #d6e3ec;
+  border-radius: 8px;
+  background: #f5f9fc;
+  overflow: hidden;
+}
+
+.invoice-item-quantity button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 35px;
+  padding: 0;
+  color: #326d88;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.invoice-item-quantity button:hover {
+  background: #e0edf5;
+}
+
+/* Quantity Input */
+.invoice-item-quantity input {
+  width: 65px;
+  height: 35px;
+  padding: 4px;
+  color: var(--item-dark);
+  background: #ffffff;
+  border: none;
+  border-left: 1px solid #d6e3ec;
+  border-right: 1px solid #d6e3ec;
+  outline: none;
+  text-align: center;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.invoice-item-quantity input::-webkit-inner-spin-button,
+.invoice-item-quantity input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.invoice-item-quantity input:focus {
+  box-shadow: inset 0 0 0 2px #7ca9c2;
+}
+
+/* Item Amount */
+.invoice-item-amount {
+  color: var(--item-dark);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Edit Details Button */
+.invoice-item-edit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 0 0;
+  color: #4689b4;
+  background: transparent;
+  border: none;
+  border-top: 1px solid #ebf0f4;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.invoice-item-edit-btn:hover {
+  color: var(--item-dark);
+}
+
+/* Expanded Item Details */
+.invoice-item-edit-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+/* Item Field Grid */
 .invoice-item-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-/* Item Fields */
-
+/* Input Fields */
 .invoice-item-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-
+  gap: 7px;
   min-width: 0;
 }
 
 .invoice-item-field span {
   color: var(--item-dark);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  text-transform: capitalize;
 }
 
 .invoice-item-field input,
 .invoice-item-field select {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 11px 13px;
-
+  min-height: 43px;
+  padding: 11px 12px;
   color: var(--item-dark);
   background: #ffffff;
   border: 1px solid var(--item-border);
-  border-radius: 9px;
+  border-radius: 8px;
   outline: none;
-
   font-family: inherit;
   font-size: 13px;
-
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .invoice-item-field input:focus,
@@ -195,52 +303,41 @@
   color: #94a3b8;
 }
 
-.invoice-item-custom-label {
-  text-transform: capitalize;
+/* Custom Dropdown Appearance */
+.invoice-item-field select {
+  appearance: none;
+  padding-right: 35px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
 }
 
-/* Item Total */
-
-.invoice-item-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  padding: 14px 16px;
-  background: #eaf2f7;
-  border-radius: 10px;
-}
-
-.invoice-item-total span {
-  color: var(--item-text);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.invoice-item-total strong {
+/* Dropdown Values */
+.invoice-item-field select option {
   color: var(--item-dark);
-  font-size: 17px;
-  font-weight: 700;
+  background: #ffffff;
+  font-size: 13px;
 }
 
-/* Add Another Item */
+.invoice-item-field select option:checked {
+  background: #eaf2f7;
+}
 
+/* Add Custom Item Button */
 .invoice-item-more-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-
   width: 100%;
-  min-height: 44px;
-  padding: 12px;
-
-  color: var(--item-dark);
-  background: #f7fafc;
-  border: 1px dashed var(--item-primary);
-  border-radius: 10px;
-
+  min-height: 43px;
+  padding: 11px;
+  color: #326d88;
+  background: #f8fafc;
+  border: 1px dashed #a9c4d7;
+  border-radius: 9px;
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -252,28 +349,31 @@
 }
 
 /* Keyboard Accessibility */
-
 .invoice-item-section button:focus-visible {
   outline: 2px solid var(--item-primary);
   outline-offset: 3px;
 }
 
 /* Mobile Responsive */
-
 @media (max-width: 600px) {
   .invoice-item-section {
-    gap: 14px;
+    gap: 12px;
     padding: 16px;
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
   .invoice-item-header h3 {
     font-size: 15px;
   }
 
+  .invoice-item-add-btn {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+
   .invoice-item-card {
-    gap: 14px;
     padding: 13px;
+    gap: 12px;
   }
 
   .invoice-item-grid {
@@ -281,18 +381,26 @@
   }
 
   .invoice-item-field input,
-  .invoice-item-field select {
-    padding: 10px;
+  .invoice-item-field select,
+  .invoice-item-quantity input {
     font-size: 16px;
   }
 
-  .invoice-item-total strong {
+  .invoice-item-quantity button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .invoice-item-quantity input {
+    height: 38px;
+  }
+
+  .invoice-item-amount {
     font-size: 15px;
   }
 }
 
 /* Reduced Motion */
-
 @media (prefers-reduced-motion: reduce) {
   .invoice-item-section * {
     transition: none;
