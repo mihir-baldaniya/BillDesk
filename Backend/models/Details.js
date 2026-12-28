@@ -1,6 +1,5 @@
 // Imports
 const mongoose = require("mongoose");
-
 const {
   currencies,
   languages,
@@ -9,74 +8,55 @@ const {
   DEFAULT_LANGUAGE,
   DEFAULT_DOCUMENT_LABEL,
 } = require("../constants/invoiceOptions");
-
-const {
-  businessTypes,
-} = require("../constants/businessTypes");
-
+const { businessTypes } = require("../constants/businessTypes");
 const {
   invoiceTemplateKeys,
   defaultInvoiceTemplate,
 } = require("../constants/invoiceTemplates");
 
+// Common Text Field
+const textField = {
+  type: String,
+  trim: true,
+  default: "",
+};
+
+// Private Field Hidden from Default Queries
+const privateField = {
+  type: String,
+  default: "",
+  select: false,
+};
+
 // Business Details Schema
 const detailsSchema = new mongoose.Schema(
   {
-    // User Relationship
+    // Account Owner
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "users",
       required: true,
       unique: true,
+      immutable: true,
     },
 
     // Business Information
-    businessLogo: {
-      type: String,
-      default: "",
-    },
-
+    businessLogo: textField,
     businessName: {
       type: String,
       required: [true, "Business name is required"],
       trim: true,
     },
-
     phone: {
       type: String,
       required: [true, "Phone number is required"],
       select: false,
     },
-
-    email: {
-      type: String,
-      default: "",
-      select: false,
-    },
-
-    address: {
-      type: String,
-      default: "",
-      select: false,
-    },
-
-    city: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-
-    state: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-
-    country: {
-      type: String,
-      trim: true,
-      default: "",
-    },
+    email: privateField,
+    address: privateField,
+    city: textField,
+    state: textField,
+    country: textField,
 
     // Business Category
     businessType: {
@@ -89,85 +69,52 @@ const detailsSchema = new mongoose.Schema(
     },
 
     // Tax Information
-    taxLabel: {
-      type: String,
-      default: "",
-      select: false,
-    },
-
-    taxNumber: {
-      type: String,
-      default: "",
-      select: false,
-    },
+    taxLabel: privateField,
+    taxNumber: privateField,
 
     // Payment Information
-    upiId: {
-      type: String,
-      default: "",
-      select: false,
-    },
+    upiId: privateField,
+    bankName: privateField,
+    accountNumber: privateField,
+    ifscSwiftCode: privateField,
 
-    bankName: {
-      type: String,
-      default: "",
-      select: false,
-    },
-
-    accountNumber: {
-      type: String,
-      default: "",
-      select: false,
-    },
-
-    ifscSwiftCode: {
-      type: String,
-      default: "",
-      select: false,
-    },
-
-    // Invoice Preferences
+    // Document Label
     documentLabel: {
       type: String,
       enum: documentLabels,
       default: DEFAULT_DOCUMENT_LABEL,
     },
-
     customLabel: {
-      type: String,
-      trim: true,
-      default: "",
+      ...textField,
       required: function () {
         return this.documentLabel === "Custom";
       },
     },
 
+    // Default Currency and Language
     defaultCurrency: {
       type: String,
       enum: currencies.map((currency) => currency.code),
       default: DEFAULT_CURRENCY,
     },
-
     invoiceLanguage: {
       type: String,
       enum: languages.map((language) => language.code),
       default: DEFAULT_LANGUAGE,
     },
 
-    signature: {
-      type: String,
-      default: "",
-      select: false,
-    },
+    // Business Signature
+    signature: privateField,
 
     // Invoice Template
+    // Includes Legacy Templates for Existing Profiles
     invoiceTemplate: {
       type: String,
       enum: invoiceTemplateKeys,
       default: defaultInvoiceTemplate,
     },
 
-    // Invoice Numbering
+    // Automatic Invoice Numbering
     invoicePrefix: {
       type: String,
       trim: true,
@@ -182,21 +129,19 @@ const detailsSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Invoice Paper Format
+    // Default Invoice Paper Size
     invoicePaperSize: {
       type: String,
       enum: ["A4", "58mm", "80mm"],
       default: "A4",
     },
 
-    // Default Tax Mode
+    // Default Tax Settings
     defaultTaxMode: {
       type: String,
       enum: ["none", "cgst-sgst", "igst"],
       default: "none",
     },
-
-    // Default Tax Pricing
     defaultTaxPricing: {
       type: String,
       enum: ["inclusive", "exclusive"],
@@ -208,7 +153,6 @@ const detailsSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-
     invoiceSetupCompletedAt: {
       type: Date,
       default: null,
@@ -228,12 +172,10 @@ const detailsSchema = new mongoose.Schema(
         message: "Please accept the terms and conditions",
       },
     },
-
     termsAcceptedAt: {
       type: Date,
       required: true,
     },
-
     termsVersion: {
       type: String,
       required: true,
@@ -245,7 +187,7 @@ const detailsSchema = new mongoose.Schema(
   },
 );
 
-// Business Details Model
+// Export Business Details Model
 const Details = mongoose.model("details", detailsSchema);
 
 module.exports = Details;
