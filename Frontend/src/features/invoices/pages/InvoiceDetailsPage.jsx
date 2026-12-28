@@ -10,13 +10,8 @@ import {
 
 // Invoice Components
 import InvoiceTotals from "../components/InvoiceTotals";
-
-// Invoice Templates
-import ClassicTemplate from "../templates/ClassicTemplate";
-import ModernTemplate from "../templates/ModernTemplate";
-import MinimalTemplate from "../templates/MinimalTemplate";
-import CorporateTemplate from "../templates/CorporateTemplate";
-import ElegantTemplate from "../templates/ElegantTemplate";
+import InvoicePreview from "../components/InvoicePreview";
+import InvoicePrint from "../components/InvoicePrint";
 
 // Invoice APIs
 import {
@@ -33,15 +28,6 @@ import "../styles/InvoiceDetailsPage.css";
 
 // Environment Variables
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY;
-
-// Available Templates
-const templates = {
-  classic: ClassicTemplate,
-  modern: ModernTemplate,
-  minimal: MinimalTemplate,
-  corporate: CorporateTemplate,
-  elegant: ElegantTemplate,
-};
 
 // Format Invoice Date
 function formatDate(date) {
@@ -62,27 +48,29 @@ function formatAmount(amount, currency) {
   return formatCurrency(amount, currency);
 }
 
-// Format Tax Mode
-function getTaxMode(mode) {
-  const modes = {
-    none: "Non-GST",
-    "cgst-sgst": "CGST + SGST",
-    igst: "IGST",
-  };
+// Tax Mode Labels
+const taxModes = {
+  none: "Non-GST",
+  "cgst-sgst": "CGST + SGST",
+  igst: "IGST",
+};
 
-  return modes[mode] ?? "—";
-}
+// Document Layout Labels
+const documentLayouts = {
+  full: "Full",
+  a4: "A4",
+  mobile: "Mobile",
+  long: "Long",
+};
 
 // Prepare Saved Invoice Totals
 function prepareTotals(totals) {
   return {
-    subtotal: totals.subtotal,
+    ...totals,
     discount: totals.discountAmount,
-    taxableAmount: totals.taxableAmount,
     cgst: totals.cgstAmount,
     sgst: totals.sgstAmount,
     igst: totals.igstAmount,
-    totalTax: totals.totalTax,
     total: totals.totalAmount,
   };
 }
@@ -142,7 +130,7 @@ function InvoiceDetailsPage() {
     if (processing) return;
 
     const confirmed = window.confirm(
-      "Issue this invoice? Once issued, it can no longer be edited as a draft.",
+      "Issue this invoice? You cannot edit it after issuing.",
     );
 
     if (confirmed === false) return;
@@ -162,14 +150,23 @@ function InvoiceDetailsPage() {
         return;
       }
 
-      setInvoice((previous) => ({
-        ...previous,
-        status: "issued",
-      }));
+      const updatedInvoice = await getInvoice(id, token);
+
+      if (updatedInvoice.status === false) {
+        setInvoice((previous) => ({
+          ...previous,
+          status: "issued",
+        }));
+
+        setError("Invoice issued. Refresh to load updated details.");
+        return;
+      }
+
+      setInvoice(updatedInvoice.data);
     } catch (error) {
       setError(
         error.response?.data?.message ??
-          "Unable to issue invoice",
+          "Unable to complete the request. Please refresh.",
       );
     } finally {
       setProcessing(false);
@@ -218,7 +215,7 @@ function InvoiceDetailsPage() {
     );
   }
 
-  // Invoice Not Available
+  // Invoice Not Found
   if (!invoice) {
     return (
       <div className="invoice-details-state">
@@ -242,6 +239,10 @@ function InvoiceDetailsPage() {
   const items = invoice.items ?? [];
   const totals = prepareTotals(invoice.totals ?? {});
 
+  const customerName = client.isWalkIn
+    ? "Walk-in Customer"
+    : client.name ?? "—";
+
   // Saved Business Snapshot
   const businessSnapshot =
     invoice.businessInfo ?? invoice.businessSnapshot;
@@ -249,15 +250,26 @@ function InvoiceDetailsPage() {
   const business = {
     ...businessSnapshot,
     ...invoice.paymentInfo,
+    signature: invoice.signature,
+    documentLabel: invoice.documentLabel,
   };
 
-  // Prepare Items for Selected Template
+  // Prepare Items for Invoice Templates
   const templateItems = items.map((item) => ({
     ...item,
     lineTotal: item.totalAmount,
   }));
 
-  const Template = templates[invoice.template] ?? ClassicTemplate;
+  // Support Existing Invoices Without Document Layout
+  const fallbackLayout = invoice.paperSize === "A4" ? "a4" : "long";
+  const documentLayout = invoice.documentLayout ?? fallbackLayout;
+
+  // Prepare Saved Invoice for Preview and Printing
+  const savedInvoice = {
+    ...invoice,
+    businessInfo: businessSnapshot,
+    documentLayout,
+  };
 
   // Invoice Details
   const invoiceInformation = [
@@ -267,17 +279,15 @@ function InvoiceDetailsPage() {
     { label: "Currency", value: currency },
     { label: "Language", value: invoice.language },
     { label: "Template", value: invoice.template },
+    { label: "Layout", value: documentLayouts[documentLayout] },
     { label: "Paper Size", value: invoice.paperSize },
-    { label: "Tax Mode", value: getTaxMode(invoice.taxMode) },
+    { label: "Tax Mode", value: taxModes[invoice.taxMode] },
     { label: "Tax Pricing", value: invoice.taxPricing },
   ];
 
-  // Customer Details
+  // Customer Information
   const customerInformation = [
-    {
-      label: "Name",
-      value: client.isWalkIn ? "Walk-in Customer" : client.name,
-    },
+    { label: "Name", value: customerName },
     { label: "Phone", value: client.phone },
     { label: "Email", value: client.email },
     { label: "Address", value: client.address },
@@ -310,66 +320,63 @@ function InvoiceDetailsPage() {
 
       {/* Main Layout */}
       <div className="invoice-details-layout">
-        {/* Invoice Information */}
         <div className="invoice-details-content">
           {/* Invoice Amount */}
           <section className="invoice-details-amount-card">
             <span>Total Invoice Amount</span>
-
             <h2>{formatAmount(totals.total, currency)}</h2>
-
-            <p>
-              {client.isWalkIn
-                ? "Walk-in Customer"
-                : client.name ?? "—"}
-            </p>
+            <p>{customerName}</p>
 
             <div className="invoice-details-amount-dates">
               <span>
                 Issued: {invoice.status === "draft"
                   ? "Not issued"
-                  : formatDate(invoice.invoiceDate)}
+                  : formatDate(invoice.issuedAt)}
               </span>
 
-              <span>
-                Due: {formatDate(invoice.dueDate)}
-              </span>
+              <span>Due: {formatDate(invoice.dueDate)}</span>
             </div>
           </section>
 
-          {/* Draft Actions */}
-          {invoice.status === "draft" ? (
-            <div className="invoice-details-actions">
-              <button
-                type="button"
-                disabled={processing}
-                onClick={() => navigate(`/invoices/${id}/edit`)}
-              >
-                <FiEdit2 />
-                Edit Draft
-              </button>
+          {/* Invoice Actions */}
+          <div className="invoice-details-actions">
+            {businessSnapshot ? (
+              <InvoicePrint invoice={savedInvoice} />
+            ) : null}
 
-              <button
-                type="button"
-                className="issue"
-                disabled={processing}
-                onClick={handleIssueInvoice}
-              >
-                <FiCheckCircle />
-                Issue Invoice
-              </button>
+            {invoice.status === "draft" ? (
+              <>
+                <button
+                  type="button"
+                  disabled={processing}
+                  onClick={() => navigate(`/invoices/${id}/edit`)}
+                >
+                  <FiEdit2 />
+                  Edit Draft
+                </button>
 
-              <button
-                type="button"
-                className="delete"
-                disabled={processing}
-                onClick={handleDelete}
-              >
-                <FiTrash2 />
-                Delete Draft
-              </button>
-            </div>
-          ) : null}
+                <button
+                  type="button"
+                  className="issue"
+                  disabled={processing}
+                  onClick={handleIssueInvoice}
+                >
+                  <FiCheckCircle />
+                  Issue Invoice
+                </button>
+
+                <button
+                  type="button"
+                  className="delete"
+                  disabled={processing}
+                  onClick={handleDelete}
+                >
+                  <FiTrash2 />
+                  Delete Draft
+                </button>
+              </>
+            ) : null}
+          </div>
 
           {/* Error Message */}
           {error ? (
@@ -397,18 +404,18 @@ function InvoiceDetailsPage() {
             <h3>Bill To</h3>
 
             <dl className="invoice-details-list">
-              {customerInformation.map((field) =>
-                field.value ? (
+              {customerInformation
+                .filter((field) => field.value)
+                .map((field) => (
                   <div key={field.label}>
                     <dt>{field.label}</dt>
                     <dd>{field.value}</dd>
                   </div>
-                ) : null,
-              )}
+                ))}
             </dl>
           </section>
 
-          {/* Business-Specific Invoice Fields */}
+          {/* Business-Specific Information */}
           {Object.keys(invoice.additionalFields ?? {}).length > 0 ? (
             <section className="invoice-details-card">
               <h3>Additional Information</h3>
@@ -433,9 +440,7 @@ function InvoiceDetailsPage() {
             <h3>Items & Services</h3>
 
             {items.length === 0 ? (
-              <p className="invoice-details-empty">
-                No items added
-              </p>
+              <p className="invoice-details-empty">No items added</p>
             ) : (
               <div className="invoice-details-items">
                 {items.map((item, index) => (
@@ -459,9 +464,7 @@ function InvoiceDetailsPage() {
                       ) : null}
 
                       {item.taxRate > 0 ? (
-                        <small>
-                          Tax: {item.taxRate / 100}%
-                        </small>
+                        <small>Tax: {item.taxRate / 100}%</small>
                       ) : null}
 
                       {item.hsnSacCode ? (
@@ -506,7 +509,6 @@ function InvoiceDetailsPage() {
           {invoice.termsAndConditions ? (
             <section className="invoice-details-card">
               <h3>Terms and Conditions</h3>
-
               <p className="invoice-details-note">
                 {invoice.termsAndConditions}
               </p>
@@ -516,25 +518,19 @@ function InvoiceDetailsPage() {
 
         {/* Saved Invoice Document */}
         <aside className="invoice-details-document">
-          <header>
-            <h3>Invoice Document</h3>
-            <span>{invoice.paperSize}</span>
-          </header>
-
-          <div className="invoice-details-paper">
-            {businessSnapshot ? (
-              <Template
-                invoice={invoice}
-                business={business}
-                items={templateItems}
-                totals={totals}
-              />
-            ) : (
-              <p className="invoice-details-empty">
-                Saved business information is unavailable.
-              </p>
-            )}
-          </div>
+          {businessSnapshot ? (
+            <InvoicePreview
+              invoice={savedInvoice}
+              business={business}
+              items={templateItems}
+              totals={totals}
+              desktopOnly={false}
+            />
+          ) : (
+            <p className="invoice-details-empty">
+              Saved business information is unavailable.
+            </p>
+          )}
         </aside>
       </div>
     </main>

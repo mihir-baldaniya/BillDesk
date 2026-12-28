@@ -551,3 +551,57 @@
     animation: none;
   }
 }
+
+
+/* Invoice Action Buttons */
+.invoice-details-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Print Invoice Button */
+.invoice-details-actions .invoice-print-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  background: #071e39;
+  color: #ffffff;
+  border: 1px solid #071e39;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invoice-details-actions .invoice-print-btn:hover {
+  background: #326d88;
+  border-color: #326d88;
+}
+
+.invoice-details-actions .invoice-print-btn svg {
+  font-size: 16px;
+}
+
+/* Saved Invoice Document */
+.invoice-details-document {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Mobile Responsive Actions */
+@media screen and (max-width: 600px) {
+  .invoice-details-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .invoice-details-actions button {
+    width: 100%;
+  }
+}
