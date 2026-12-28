@@ -1,489 +1,30 @@
 // Imports
 const Invoice = require("../models/Invoice");
 const Details = require("../models/Details");
-const Client = require("../models/Client");
-const Item = require("../models/Item");
-const cloudinary = require("../config/cloudinary");
-
-const { businessTypes } = require("../constants/businessTypes");
-const { encryptData, decryptData } = require("../utils/encryption");
 const { generateInvoiceNumber } = require("../services/invoiceNumberService");
-const { calculateInvoice } = require("../services/invoiceCalculationService");
+const { defaultInvoiceTemplate } = require("../constants/invoiceTemplates");
 
-// Allowed Invoice Update Fields
-const invoiceFields = [
-  "invoiceDate",
-  "dueDate",
-  "template",
-  "paperSize",
-  "currency",
-  "language",
-  "taxMode",
-  "taxPricing",
-  "placeOfSupply",
-  "clientInfo",
-  "items",
-  "additionalFields",
-  "notes",
-  "termsAndConditions",
-];
+// Invoice Validation
+const {
+  validateObject,
+  validateInvoiceBody,
+  validateDate,
+  validateText,
+  validatePageNumber,
+  getInvoiceId,
+  InvoiceInputError,
+} = require("../utils/invoiceValidation");
 
-// Private Invoice Fields
-const privateSelection =
-  "+businessInfo.phone +businessInfo.email " +
-  "+businessInfo.address +businessInfo.taxLabel " +
-  "+businessInfo.taxNumber +clientInfo.phone " +
-  "+clientInfo.email +clientInfo.address +clientInfo.taxNumber " +
-  "+paymentInfo.upiId +paymentInfo.bankName " +
-  "+paymentInfo.accountNumber +paymentInfo.ifscSwiftCode +signature";
-
-// Input Error
-class InvoiceInputError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = "InvoiceInputError";
-  }
-}
-
-// Validate Object
-function validateObject(value, message) {
-  if (value === null) {
-    throw new InvoiceInputError(message);
-  }
-  if (typeof value !== "object") {
-    throw new InvoiceInputError(message);
-  }
-  if (Array.isArray(value)) {
-    throw new InvoiceInputError(message);
-  }
-}
-
-// Validate Invoice Request
-function validateInvoiceBody(body) {
-  validateObject(body, "Invalid invoice information");
-  if (Object.keys(body).length === 0) {
-    throw new InvoiceInputError("Provide invoice information");
-  }
-  for (const field of Object.keys(body)) {
-    if (invoiceFields.includes(field) === false) {
-      throw new InvoiceInputError(`Invalid invoice field: ${field}`);
-    }
-  }
-}
-
-// Validate MongoDB ID
-function validateId(id, field) {
-  if (id == null) return null;
-  if (id === "") return null;
-  if (typeof id !== "string") {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  if (/^[a-fA-F0-9]{24}$/.test(id) === false) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  return id.toLowerCase();
-}
-
-// Get Required Invoice ID
-function getInvoiceId(req) {
-  const id = validateId(req.params.id, "invoice ID");
-  if (id === null) {
-    throw new InvoiceInputError("Invoice ID is required");
-  }
-  return id;
-}
-
-// Validate Text
-function validateText(value, field, maxLength = 500) {
-  const text = value ?? "";
-  if (typeof text !== "string") {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  if (text.length > maxLength) {
-    throw new InvoiceInputError(`${field} is too long`);
-  }
-  return text.trim();
-}
-
-// Validate Date
-function validateDate(value, field) {
-  if (typeof value !== "string") {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value) === false) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  const date = new Date(`${value}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime())) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  if (date.toISOString().slice(0, 10) !== value) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  return date;
-}
-
-// Validate Additional Business Fields
-function validateAdditionalFields(fields, allowedFields) {
-  if (fields == null) return {};
-  validateObject(fields, "Invalid additional fields");
-  const result = {};
-  for (const [name, value] of Object.entries(fields)) {
-    const exists = allowedFields.some((field) => field.name === name);
-    if (exists === false) {
-      throw new InvoiceInputError(`Invalid business field: ${name}`);
-    }
-    result[name] = validateText(value, name);
-  }
-  return result;
-}
-
-// Get Business Configuration
-function getBusinessType(key) {
-  const business = businessTypes.find((item) => item.key === key);
-  if (business === undefined) {
-    throw new InvoiceInputError("Invalid business category");
-  }
-  return business;
-}
-
-// Generate Temporary Image URL
-function getImageUrl(publicId) {
-  if (publicId == null) return "";
-  if (publicId === "") return "";
-
-  return cloudinary.utils.private_download_url(publicId, "webp", {
-    resource_type: "image",
-    type: "authenticated",
-    expires_at: Math.floor(Date.now() / 1000) + 300,
-    attachment: false,
-  });
-}
-
-// Business Information Snapshot
-function getBusinessInfo(details) {
-  return {
-    businessName: details.businessName,
-    businessLogo: details.businessLogo,
-    phone: details.phone,
-    email: details.email,
-    address: details.address,
-    city: details.city,
-    state: details.state,
-    country: details.country,
-    taxLabel: details.taxLabel,
-    taxNumber: details.taxNumber,
-  };
-}
-
-// Payment Information Snapshot
-function getPaymentInfo(details) {
-  return {
-    upiId: details.upiId,
-    bankName: details.bankName,
-    accountNumber: details.accountNumber,
-    ifscSwiftCode: details.ifscSwiftCode,
-  };
-}
-
-// Prepare Client Information
-async function getClientInfo(client, userId, business) {
-  validateObject(client, "Invalid client information");
-
-  // Validate Customer Type
-  const clientId = validateId(client.clientId, "client ID");
-  const isWalkIn = client.isWalkIn ?? false;
-
-  if (typeof isWalkIn !== "boolean") {
-    throw new InvoiceInputError("Invalid customer type");
-  }
-
-  if (isWalkIn) {
-    if (business.allowWalkIn === false) {
-      throw new InvoiceInputError("Walk-in customers are not supported");
-    }
-    if (clientId !== null) {
-      throw new InvoiceInputError("Invalid walk-in customer");
-    }
-  }
-
-  // Validate Customer Fields
-  let name = validateText(client.name, "client name");
-  const phone = validateText(client.phone, "client phone");
-  const email = validateText(client.email, "client email");
-
-  // Verify Saved Client Ownership
-  if (clientId !== null) {
-    const exists = await Client.exists({ _id: clientId, userId });
-    if (exists === null) {
-      throw new InvoiceInputError("Client not found");
-    }
-    if (name === "") {
-      throw new InvoiceInputError("Client name is required");
-    }
-  }
-
-  // Validate Phone Number
-  if (phone !== "") {
-    if (/^\+?[\d\s()-]+$/.test(phone) === false) {
-      throw new InvoiceInputError("Invalid client phone number");
-    }
-    const digits = phone.replace(/\D/g, "");
-    if (/^\d{7,15}$/.test(digits) === false) {
-      throw new InvoiceInputError("Invalid client phone number");
-    }
-  }
-
-  // Validate Email
-  if (email !== "") {
-    if (/^\S+@\S+\.\S+$/.test(email) === false) {
-      throw new InvoiceInputError("Invalid client email");
-    }
-  }
-
-  // Set Walk-In Customer Name
-  if (isWalkIn) {
-    if (name === "") name = "Walk-in Customer";
-  }
-
-  // Encrypt Private Customer Information
-  return {
-    clientId,
-    name,
-    phone: encryptData(phone),
-    email: encryptData(email),
-    address: encryptData(validateText(client.address, "client address")),
-    state: validateText(client.state, "client state"),
-    taxNumber: encryptData(validateText(client.taxNumber, "tax number")),
-    isWalkIn,
-  };
-}
-
-// Prepare Invoice Items
-async function prepareItems(items, userId, business) {
-  if (Array.isArray(items) === false) {
-    throw new InvoiceInputError("Invalid invoice items");
-  }
-  if (items.length > 500) {
-    throw new InvoiceInputError("Too many invoice items");
-  }
-
-  const result = [];
-  const itemIds = [];
-
-  // Validate Each Item
-  for (const item of items) {
-    validateObject(item, "Invalid invoice item");
-
-    const itemId = validateId(item.itemId, "item ID");
-    const description = validateText(item.description, "description");
-    let unit = validateText(item.unit, "unit", 30);
-
-    if (description === "") {
-      throw new InvoiceInputError("Item description is required");
-    }
-
-    if (unit === "") unit = business.defaultUnit;
-
-    if (itemId !== null) {
-      if (itemIds.includes(itemId) === false) {
-        itemIds.push(itemId);
-      }
-    }
-
-    result.push({
-      itemId,
-      description,
-      quantity: item.quantity ?? 1,
-      rate: item.rate,
-      unit,
-      discountRate: item.discountRate ?? 0,
-      taxRate: item.taxRate ?? 0,
-      hsnSacCode: validateText(item.hsnSacCode, "HSN/SAC code", 20),
-      additionalFields: validateAdditionalFields(
-        item.additionalFields,
-        business.itemFields,
-      ),
-    });
-  }
-
-  // Verify Catalogue Item Ownership
-  if (itemIds.length > 0) {
-    const count = await Item.countDocuments({
-      _id: { $in: itemIds },
-      userId,
-      isActive: true,
-    });
-
-    if (count !== itemIds.length) {
-      throw new InvoiceInputError("One or more items are unavailable");
-    }
-  }
-
-  return result;
-}
-
-// Apply Invoice Changes
-// Reused by the create and update APIs.
-async function applyInvoiceChanges(result, body, business, userId) {
-  // Update Invoice Date
-  if (Object.hasOwn(body, "invoiceDate")) {
-    const date = validateDate(body.invoiceDate, "invoice date");
-
-    if (result.invoiceYear != null) {
-      if (date.getUTCFullYear() !== result.invoiceYear) {
-        throw new InvoiceInputError("Invoice year cannot be changed");
-      }
-    }
-
-    result.invoiceDate = date;
-  }
-
-  // Update Due Date
-  if (Object.hasOwn(body, "dueDate")) {
-    result.dueDate = null;
-
-    if (body.dueDate != null) {
-      if (body.dueDate !== "") {
-        result.dueDate = validateDate(body.dueDate, "due date");
-      }
-    }
-  }
-
-  if (result.dueDate != null) {
-    if (result.dueDate < result.invoiceDate) {
-      throw new InvoiceInputError("Due date cannot be before invoice date");
-    }
-  }
-
-  // Update Invoice Preferences
-  const preferenceFields = [
-    "template",
-    "paperSize",
-    "currency",
-    "language",
-    "taxMode",
-    "taxPricing",
-  ];
-
-  for (const field of preferenceFields) {
-    if (Object.hasOwn(body, field)) {
-      const value = validateText(body[field], field);
-      if (value === "") {
-        throw new InvoiceInputError(`Invalid ${field}`);
-      }
-      result[field] = value;
-    }
-  }
-
-  // Update Customer Information
-  if (Object.hasOwn(body, "clientInfo")) {
-    result.clientInfo = await getClientInfo(
-      body.clientInfo,
-      userId,
-      business,
-    );
-  }
-
-  // Update Business-Specific Fields
-  if (Object.hasOwn(body, "additionalFields")) {
-    result.additionalFields = validateAdditionalFields(
-      body.additionalFields,
-      business.invoiceFields,
-    );
-  }
-
-  // Update Invoice Text Fields
-  if (Object.hasOwn(body, "placeOfSupply")) {
-    result.placeOfSupply = validateText(
-      body.placeOfSupply,
-      "place of supply",
-    );
-  }
-
-  if (Object.hasOwn(body, "notes")) {
-    result.notes = validateText(body.notes, "notes", 3000);
-  }
-
-  if (Object.hasOwn(body, "termsAndConditions")) {
-    result.termsAndConditions = validateText(
-      body.termsAndConditions,
-      "terms and conditions",
-      3000,
-    );
-  }
-
-  // Check Whether Recalculation Is Required
-  const calculationFields = ["items", "taxMode", "taxPricing"];
-
-  const recalculate = calculationFields.some(
-    (field) => Object.hasOwn(body, field),
-  );
-
-  if (recalculate) {
-    let items = result.items;
-
-    if (Object.hasOwn(body, "items")) {
-      items = await prepareItems(body.items, userId, business);
-    } else {
-      items = result.items.map((item) =>
-        item.toObject({ flattenMaps: true }),
-      );
-    }
-
-    // Calculate Updated Invoice Totals
-    const calculation = calculateInvoice(
-      items,
-      result.taxMode,
-      result.taxPricing,
-    );
-
-    // Preserve Item IDs When Only Tax Settings Change
-    if (Object.hasOwn(body, "items") === false) {
-      calculation.items.forEach((item, index) => {
-        item._id = result.items[index]._id;
-      });
-    }
-
-    result.items = calculation.items;
-    result.totals = calculation.totals;
-  }
-}
-
-// Return Invoice Summary
-function getInvoiceSummary(result) {
-  return {
-    _id: result._id,
-    invoiceNumber: result.invoiceNumber,
-    invoiceDate: result.invoiceDate,
-    dueDate: result.dueDate,
-    status: result.status,
-    currency: result.currency,
-    template: result.template,
-    totals: result.totals,
-  };
-}
-
-// Validate Pagination Number
-function validatePageNumber(value, field) {
-  if (typeof value !== "string") {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  if (/^\d+$/.test(value) === false) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-
-  const number = Number(value);
-
-  if (Number.isSafeInteger(number) === false) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-  if (number < 1) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-
-  return number;
-}
+// Invoice Data Service
+const {
+  privateSelection,
+  getBusinessType,
+  getBusinessInfo,
+  getPaymentInfo,
+  applyInvoiceChanges,
+  getInvoiceData,
+  getInvoiceSummary,
+} = require("../services/invoiceDataService");
 
 // Common Error Handling
 function handleError(resp, error, message) {
@@ -551,12 +92,14 @@ function handleError(resp, error, message) {
 
 // POST - Create Invoice
 async function handleInvoiceInsert(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = req.user.id;
-    const body = req.body;
 
     // Validate Request
-    validateInvoiceBody(body);
+    validateInvoiceBody(req.body);
+    const body = { ...req.body };
     const invoiceDate = validateDate(body.invoiceDate, "invoice date");
 
     // Find Business Profile
@@ -565,15 +108,14 @@ async function handleInvoiceInsert(req, resp) {
         "+upiId +bankName +accountNumber +ifscSwiftCode +signature",
     );
 
-    if (details === null) {
+    if (!details) {
       return resp.status(404).json({
         status: false,
         message: "Please complete your business profile first",
       });
     }
 
-    // Check Invoice Setup
-    if (details.invoiceSetupCompleted !== true) {
+    if (!details.invoiceSetupCompleted) {
       return resp.status(409).json({
         status: false,
         message: "Please complete invoice setup first",
@@ -583,19 +125,31 @@ async function handleInvoiceInsert(req, resp) {
     const business = getBusinessType(details.businessType);
 
     // Get Document Label
-    let documentLabel = details.documentLabel;
-    if (documentLabel === "Custom") {
-      documentLabel = details.customLabel;
+    const documentLabel =
+      details.documentLabel === "Custom"
+        ? details.customLabel
+        : details.documentLabel;
+
+    // Get Default Invoice Template
+    let template = details.invoiceTemplate ?? defaultInvoiceTemplate;
+
+    // Use Plain for Old Elegant Preferences
+    if (template === "elegant") {
+      template = "plain";
+
+      if (body.template === "elegant") {
+        body.template = "plain";
+      }
     }
 
-    // Prepare Invoice Document
+    // Prepare Invoice Using Business Profile Settings
     const result = new Invoice({
       userId,
       businessType: details.businessType,
       invoiceDate,
       status: "draft",
       documentLabel,
-      template: details.invoiceTemplate,
+      template,
       paperSize: details.invoicePaperSize,
       currency: details.defaultCurrency,
       language: details.invoiceLanguage,
@@ -606,7 +160,7 @@ async function handleInvoiceInsert(req, resp) {
       signature: details.signature,
     });
 
-    // Apply Invoice Information and Calculate Totals
+    // Prepare Client, Items and Invoice Totals
     await applyInvoiceChanges(result, body, business, userId);
 
     // Validate Before Generating Invoice Number
@@ -626,8 +180,6 @@ async function handleInvoiceInsert(req, resp) {
     );
 
     result.set(invoiceIdentity);
-
-    // Save Invoice
     await result.save();
 
     return resp.status(201).json({
@@ -642,6 +194,8 @@ async function handleInvoiceInsert(req, resp) {
 
 // GET - All Invoices
 async function handleInvoiceGetAll(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = req.user.id;
     const {
@@ -653,23 +207,12 @@ async function handleInvoiceGetAll(req, resp) {
     } = req.query;
 
     // Validate Search
-    if (typeof search !== "string") {
-      throw new InvoiceInputError("Invalid search value");
-    }
-    if (search.length > 100) {
-      throw new InvoiceInputError("Search value is too long");
-    }
+    const searchText = validateText(search, "search", 100);
 
-    // Validate Status
-    const allowedStatuses = [
-      "all",
-      "draft",
-      "issued",
-      "sent",
-      "cancelled",
-    ];
+    // Validate Invoice Status
+    const statuses = ["all", "draft", "issued", "sent", "cancelled"];
 
-    if (allowedStatuses.includes(status) === false) {
+    if (!statuses.includes(status)) {
       throw new InvoiceInputError("Invalid invoice status");
     }
 
@@ -692,11 +235,12 @@ async function handleInvoiceGetAll(req, resp) {
     if (typeof sort !== "string") {
       throw new InvoiceInputError("Invalid sorting option");
     }
-    if (Object.hasOwn(sortingOptions, sort) === false) {
+
+    if (!Object.hasOwn(sortingOptions, sort)) {
       throw new InvoiceInputError("Invalid sorting option");
     }
 
-    // Apply User and Status Filters
+    // Get Authenticated User Invoices Only
     const filter = { userId };
 
     if (status !== "all") {
@@ -704,14 +248,15 @@ async function handleInvoiceGetAll(req, resp) {
     }
 
     // Search Invoice Number or Client Name
-    if (search.trim() !== "") {
-      const searchText = search
-        .trim()
-        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (searchText !== "") {
+      const escapedSearch = searchText.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&",
+      );
 
       filter.$or = [
-        { invoiceNumber: { $regex: searchText, $options: "i" } },
-        { "clientInfo.name": { $regex: searchText, $options: "i" } },
+        { invoiceNumber: { $regex: escapedSearch, $options: "i" } },
+        { "clientInfo.name": { $regex: escapedSearch, $options: "i" } },
       ];
     }
 
@@ -728,9 +273,6 @@ async function handleInvoiceGetAll(req, resp) {
       hasPreviousPage: currentPage > 1 ? totalPages > 0 : false,
     };
 
-    resp.set("Cache-Control", "no-store");
-
-    // Check Empty Invoice List
     if (currentPage > totalPages) {
       return resp.status(200).json({
         status: true,
@@ -740,7 +282,7 @@ async function handleInvoiceGetAll(req, resp) {
       });
     }
 
-    // Fetch Invoice List
+    // Fetch Invoice Summary Information
     const result = await Invoice.find(filter)
       .select(
         "invoiceNumber invoiceDate dueDate status currency " +
@@ -765,11 +307,13 @@ async function handleInvoiceGetAll(req, resp) {
 
 // GET - Single Invoice
 async function handleInvoiceGet(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = req.user.id;
     const invoiceId = getInvoiceId(req);
 
-    // Find Invoice with Private Fields
+    // Find Invoice and Verify Ownership
     const result = await Invoice.findOne({
       _id: invoiceId,
       userId,
@@ -777,49 +321,20 @@ async function handleInvoiceGet(req, resp) {
       .select(privateSelection)
       .lean();
 
-    if (result === null) {
+    if (!result) {
       return resp.status(404).json({
         status: false,
         message: "Invoice not found",
       });
     }
 
-    // Decrypt Business Information
-    const business = result.businessInfo;
-    business.phone = decryptData(business.phone);
-    business.email = decryptData(business.email);
-    business.address = decryptData(business.address);
-    business.taxLabel = decryptData(business.taxLabel);
-    business.taxNumber = decryptData(business.taxNumber);
-    business.businessLogo = getImageUrl(business.businessLogo);
-
-    // Decrypt Customer Information
-    const client = result.clientInfo;
-    client.phone = decryptData(client.phone);
-    client.email = decryptData(client.email);
-    client.address = decryptData(client.address);
-    client.taxNumber = decryptData(client.taxNumber);
-
-    // Decrypt Payment Information
-    const payment = result.paymentInfo;
-    payment.upiId = decryptData(payment.upiId);
-    payment.bankName = decryptData(payment.bankName);
-    payment.accountNumber = decryptData(payment.accountNumber);
-    payment.ifscSwiftCode = decryptData(payment.ifscSwiftCode);
-
-    // Generate Signature URL
-    result.signature = getImageUrl(result.signature);
-
-    // Remove Internal Fields
-    delete result.userId;
-    delete result.__v;
-
-    resp.set("Cache-Control", "no-store");
+    // Decrypt Authorized Invoice Information
+    const data = getInvoiceData(result);
 
     return resp.status(200).json({
       status: true,
       message: "Invoice found successfully",
-      data: result,
+      data,
     });
   } catch (error) {
     return handleError(resp, error, "Failed to fetch invoice");
@@ -828,21 +343,21 @@ async function handleInvoiceGet(req, resp) {
 
 // PUT - Update Invoice
 async function handleInvoiceUpdate(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = req.user.id;
     const invoiceId = getInvoiceId(req);
-    const body = req.body;
 
-    // Validate Update Information
-    validateInvoiceBody(body);
+    validateInvoiceBody(req.body);
 
-    // Find Invoice
+    // Find Invoice and Verify Ownership
     const result = await Invoice.findOne({
       _id: invoiceId,
       userId,
     });
 
-    if (result === null) {
+    if (!result) {
       return resp.status(404).json({
         status: false,
         message: "Invoice not found",
@@ -857,13 +372,11 @@ async function handleInvoiceUpdate(req, resp) {
       });
     }
 
-    // Use Original Invoice Business Configuration
+    // Use Original Business Category
     const business = getBusinessType(result.businessType);
 
-    // Update Invoice and Recalculate Totals
-    await applyInvoiceChanges(result, body, business, userId);
-
-    // Save Updated Invoice
+    // Validate and Update Invoice Information
+    await applyInvoiceChanges(result, req.body, business, userId);
     await result.save();
 
     return resp.status(200).json({
@@ -878,39 +391,38 @@ async function handleInvoiceUpdate(req, resp) {
 
 // PATCH - Update Invoice Status
 async function handleInvoiceStatusUpdate(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = req.user.id;
     const invoiceId = getInvoiceId(req);
 
-    // Validate Request Body
     validateObject(req.body, "Invoice status is required");
 
     const { status, cancellationReason = "" } = req.body;
-
-    // Validate Status
     const allowedStatuses = ["issued", "sent", "cancelled"];
 
-    if (allowedStatuses.includes(status) === false) {
+    if (!allowedStatuses.includes(status)) {
       return resp.status(400).json({
         status: false,
         message: "Invalid invoice status",
       });
     }
 
-    // Find Invoice
+    // Find Invoice and Verify Ownership
     const result = await Invoice.findOne({
       _id: invoiceId,
       userId,
     });
 
-    if (result === null) {
+    if (!result) {
       return resp.status(404).json({
         status: false,
         message: "Invoice not found",
       });
     }
 
-    // Return Existing Status If Already Updated
+    // Return Existing Status
     if (result.status === status) {
       return resp.status(200).json({
         status: true,
@@ -927,14 +439,14 @@ async function handleInvoiceStatusUpdate(req, resp) {
       cancelled: [],
     };
 
-    if (statusChanges[result.status].includes(status) === false) {
+    if (!statusChanges[result.status].includes(status)) {
       return resp.status(409).json({
         status: false,
         message: "Invoice status cannot be changed",
       });
     }
 
-    // Validate Invoice Before Finalizing
+    // Validate Invoice Before Issuing or Sending
     if (["issued", "sent"].includes(status)) {
       if (result.items.length === 0) {
         return resp.status(400).json({
@@ -943,7 +455,7 @@ async function handleInvoiceStatusUpdate(req, resp) {
         });
       }
 
-      if (result.clientInfo.isWalkIn === false) {
+      if (!result.clientInfo.isWalkIn) {
         if (result.clientInfo.name.trim() === "") {
           return resp.status(400).json({
             status: false,
@@ -971,9 +483,8 @@ async function handleInvoiceStatusUpdate(req, resp) {
       );
     }
 
-    // Update Invoice Status
+    // Save Updated Status
     result.status = status;
-
     await result.save();
 
     return resp.status(200).json({
@@ -988,25 +499,26 @@ async function handleInvoiceStatusUpdate(req, resp) {
 
 // DELETE - Draft Invoice
 async function handleInvoiceDelete(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = req.user.id;
     const invoiceId = getInvoiceId(req);
 
-    // Delete Only Draft Invoices
+    // Delete User-Owned Draft Invoice Only
     const result = await Invoice.findOneAndDelete({
       _id: invoiceId,
       userId,
       status: "draft",
     });
 
-    if (result === null) {
-      // Check Whether Invoice Exists
+    if (!result) {
       const exists = await Invoice.exists({
         _id: invoiceId,
         userId,
       });
 
-      if (exists === null) {
+      if (!exists) {
         return resp.status(404).json({
           status: false,
           message: "Invoice not found",
@@ -1019,7 +531,6 @@ async function handleInvoiceDelete(req, resp) {
       });
     }
 
-    // Invoice Counter Remains Unchanged
     return resp.status(200).json({
       status: true,
       message: "Invoice deleted successfully",
@@ -1032,7 +543,7 @@ async function handleInvoiceDelete(req, resp) {
   }
 }
 
-// Export Controllers
+// Export Invoice Controllers
 module.exports = {
   handleInvoiceInsert,
   handleInvoiceGetAll,

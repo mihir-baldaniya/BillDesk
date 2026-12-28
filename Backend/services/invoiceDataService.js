@@ -1,4 +1,4 @@
-// invoice preparation, encryption, decryption and calculation logic from the controller into a separate service file. 
+// Imports
 const Client = require("../models/Client");
 const Item = require("../models/Item");
 const cloudinary = require("../config/cloudinary");
