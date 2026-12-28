@@ -1,0 +1,259 @@
+/* Product Selection Modal */
+.invoice-product-modal .modal-dialog {
+  max-width: 580px;
+}
+
+.invoice-product-modal .modal-content {
+  border: 1px solid #dce5ed;
+  border-radius: 20px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+/* Modal Header */
+.invoice-product-modal .modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #e6edf3;
+}
+
+.invoice-product-modal .modal-title {
+  color: #071e39;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.invoice-product-modal .modal-body {
+  padding: 20px 24px;
+}
+
+/* Product Search */
+.invoice-product-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  border: 1px solid #dce5ed;
+  border-radius: 10px;
+  color: #76879b;
+  background: #f8fafc;
+}
+
+.invoice-product-search:focus-within {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px #7ca9c220;
+}
+
+.invoice-product-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #071e39;
+  font-size: 14px;
+}
+
+.invoice-product-search input::placeholder {
+  color: #8492a4;
+}
+
+/* Product List */
+.invoice-product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Product Card */
+.invoice-product-card {
+  padding: 14px;
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: border-color 0.2s;
+}
+
+.invoice-product-card:hover {
+  border-color: #7ca9c2;
+}
+
+/* Product Information */
+.invoice-product-details {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.invoice-product-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #eaf2f7;
+  color: #4689b4;
+}
+
+.invoice-product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.invoice-product-info h3 {
+  margin: 0 0 4px;
+  color: #071e39;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.invoice-product-info p {
+  margin: 0;
+  color: #76879b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.invoice-product-rate {
+  color: #071e39;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Product Bottom Section */
+.invoice-product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.invoice-product-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #76879b;
+  font-size: 12px;
+}
+
+/* Quantity Controls */
+.invoice-product-quantity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invoice-product-quantity button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #cadce7;
+  border-radius: 8px;
+  background: #f0f6fa;
+  color: #326d88;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.invoice-product-quantity button:hover:not(:disabled) {
+  background: #dcecf5;
+  border-color: #7ca9c2;
+}
+
+.invoice-product-quantity button:focus-visible {
+  outline: 2px solid #4689b4;
+  outline-offset: 2px;
+}
+
+.invoice-product-quantity button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.invoice-product-quantity span {
+  min-width: 24px;
+  color: #071e39;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Empty Product List */
+.invoice-product-empty {
+  padding: 35px 20px;
+  text-align: center;
+  color: #8b9bac;
+}
+
+.invoice-product-empty p {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+/* Modal Footer */
+.invoice-product-modal .modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e6edf3;
+}
+
+/* Done Button */
+.invoice-product-done {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #071e39;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invoice-product-done:hover {
+  background: #173853;
+}
+
+/* Mobile */
+@media (max-width: 575px) {
+  .invoice-product-modal .modal-dialog {
+    margin: 12px;
+  }
+
+  .invoice-product-modal .modal-header,
+  .invoice-product-modal .modal-body,
+  .invoice-product-modal .modal-footer {
+    padding: 16px;
+  }
+
+  .invoice-product-card {
+    padding: 12px;
+  }
+
+  .invoice-product-search input {
+    font-size: 16px;
+  }
+
+  .invoice-product-quantity button {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .invoice-product-card,
+  .invoice-product-quantity button {
+    transition: none;
+  }
+}
