@@ -426,8 +426,12 @@ function decryptFields(data, fields) {
 // Prepare Complete Invoice Response
 // Call Only After Verifying Invoice Ownership
 function getInvoiceData(result) {
-  // Get Invoice Document Layout
+  // Prepare Saved Document Layout
   result.documentLayout = getDocumentLayout(result);
+
+  // Prepare Optional Invoice Information
+  result.clientInfo = result.clientInfo ?? {};
+  result.paymentInfo = result.paymentInfo ?? {};
 
   // Decrypt Business Information
   decryptFields(result.businessInfo, [
@@ -461,7 +465,7 @@ function getInvoiceData(result) {
 
   result.signature = getImageUrl(result.signature);
 
-  // Remove Internal Database Fields
+  // Remove Internal Database Information
   delete result.userId;
   delete result.__v;
 
