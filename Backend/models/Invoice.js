@@ -1,24 +1,32 @@
 // Imports
 const mongoose = require("mongoose");
-
 const {
   currencies,
   languages,
   DEFAULT_CURRENCY,
   DEFAULT_LANGUAGE,
 } = require("../constants/invoiceOptions");
-
-const {
-  businessTypes,
-} = require("../constants/businessTypes");
-
+const { businessTypes } = require("../constants/businessTypes");
 const {
   invoiceTemplateKeys,
   defaultInvoiceTemplate,
 } = require("../constants/invoiceTemplates");
 
-// Common Monetary Field
-// Store money in the smallest currency unit to avoid decimal errors.
+// Common Schema Fields
+const textField = {
+  type: String,
+  trim: true,
+  default: "",
+};
+
+// Private Fields Hidden from Default Queries
+const privateField = {
+  type: String,
+  default: "",
+  select: false,
+};
+
+// Money Stored in Smallest Currency Unit
 const moneyField = {
   type: Number,
   min: 0,
@@ -26,79 +34,68 @@ const moneyField = {
   validate: Number.isSafeInteger,
 };
 
-// Business Information Schema
-// Stores business details at the time of invoice creation.
+// Percentage Stored in Basis Points (18% = 1800)
+const percentageField = {
+  type: Number,
+  min: 0,
+  max: 10000,
+  default: 0,
+  validate: Number.isInteger,
+};
+
+// Business Information Snapshot
 const businessInfoSchema = new mongoose.Schema(
   {
     businessName: {
       type: String,
-      required: true,
       trim: true,
+      required: true,
     },
-
-    businessLogo: { type: String, default: "" },
-
-    phone: { type: String, default: "", select: false },
-
-    email: { type: String, default: "", select: false },
-
-    address: { type: String, default: "", select: false },
-
-    city: { type: String, default: "", trim: true },
-
-    state: { type: String, default: "", trim: true },
-
-    country: { type: String, default: "", trim: true },
-
-    taxLabel: { type: String, default: "", select: false },
-
-    taxNumber: { type: String, default: "", select: false },
+    businessLogo: textField,
+    phone: privateField,
+    email: privateField,
+    address: privateField,
+    city: textField,
+    state: textField,
+    country: textField,
+    taxLabel: privateField,
+    taxNumber: privateField,
   },
   { _id: false },
 );
 
-// Client Information Schema
-// Stores customer details and supports walk-in customers.
+// Client Information Snapshot
 const clientInfoSchema = new mongoose.Schema(
   {
     clientId: {
       type: mongoose.Schema.Types.ObjectId,
       default: null,
     },
-
-    name: { type: String, default: "", trim: true },
-
-    phone: { type: String, default: "", select: false },
-
-    email: { type: String, default: "", select: false },
-
-    address: { type: String, default: "", select: false },
-
-    state: { type: String, default: "", trim: true },
-
-    taxNumber: { type: String, default: "", select: false },
-
-    isWalkIn: { type: Boolean, default: false },
+    name: textField,
+    phone: privateField,
+    email: privateField,
+    address: privateField,
+    state: textField,
+    taxNumber: privateField,
+    isWalkIn: {
+      type: Boolean,
+      default: false,
+    },
   },
   { _id: false },
 );
 
 // Invoice Item Schema
-// Stores individual products or services added to an invoice.
 const invoiceItemSchema = new mongoose.Schema({
-  // Product or Service Reference
   itemId: {
     type: mongoose.Schema.Types.ObjectId,
     default: null,
   },
-
-  // Item Information
   description: {
     type: String,
-    required: [true, "Item description is required"],
     trim: true,
+    required: [true, "Item description is required"],
   },
-
   quantity: {
     type: Number,
     required: true,
@@ -106,61 +103,33 @@ const invoiceItemSchema = new mongoose.Schema({
     default: 1,
     validate: Number.isFinite,
   },
-
   unit: {
     type: String,
     trim: true,
     default: "pcs",
   },
-
   rate: {
     ...moneyField,
     required: true,
     default: undefined,
   },
-
-  hsnSacCode: {
-    type: String,
-    trim: true,
-    default: "",
-  },
+  hsnSacCode: textField,
 
   // Discount and Tax Rates
-  // Percentages are stored in basis points (18% = 1800).
-  discountRate: {
-    type: Number,
-    min: 0,
-    max: 10000,
-    default: 0,
-    validate: Number.isInteger,
-  },
-
-  taxRate: {
-    type: Number,
-    min: 0,
-    max: 10000,
-    default: 0,
-    validate: Number.isInteger,
-  },
+  discountRate: percentageField,
+  taxRate: percentageField,
 
   // Calculated Item Amounts
   subtotal: moneyField,
-
   discountAmount: moneyField,
-
   taxableAmount: moneyField,
-
   cgstAmount: moneyField,
-
   sgstAmount: moneyField,
-
   igstAmount: moneyField,
-
   taxAmount: moneyField,
-
   totalAmount: moneyField,
 
-  // Fields Based on Business Category
+  // Business-Specific Item Fields
   additionalFields: {
     type: Map,
     of: String,
@@ -168,39 +137,27 @@ const invoiceItemSchema = new mongoose.Schema({
   },
 });
 
-// Payment Information Schema
-// Stores business UPI and bank details for invoice payments.
+// Payment Information Snapshot
 const paymentInfoSchema = new mongoose.Schema(
   {
-    upiId: { type: String, default: "", select: false },
-
-    bankName: { type: String, default: "", select: false },
-
-    accountNumber: { type: String, default: "", select: false },
-
-    ifscSwiftCode: { type: String, default: "", select: false },
+    upiId: privateField,
+    bankName: privateField,
+    accountNumber: privateField,
+    ifscSwiftCode: privateField,
   },
   { _id: false },
 );
 
 // Invoice Totals Schema
-// Stores the final calculated amounts of all invoice items.
 const invoiceTotalsSchema = new mongoose.Schema(
   {
     subtotal: moneyField,
-
     discountAmount: moneyField,
-
     taxableAmount: moneyField,
-
     cgstAmount: moneyField,
-
     sgstAmount: moneyField,
-
     igstAmount: moneyField,
-
     totalTax: moneyField,
-
     totalAmount: moneyField,
   },
   { _id: false },
@@ -209,7 +166,7 @@ const invoiceTotalsSchema = new mongoose.Schema(
 // Main Invoice Schema
 const invoiceSchema = new mongoose.Schema(
   {
-    // User Relationship
+    // Account Owner
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "users",
@@ -217,8 +174,7 @@ const invoiceSchema = new mongoose.Schema(
       immutable: true,
     },
 
-    // Invoice Identification
-    // Example: INVOICE-2026-000001
+    // Automatic Invoice Number
     invoiceNumber: {
       type: String,
       required: true,
@@ -226,7 +182,6 @@ const invoiceSchema = new mongoose.Schema(
       immutable: true,
       trim: true,
     },
-
     invoicePrefix: {
       type: String,
       required: true,
@@ -234,14 +189,12 @@ const invoiceSchema = new mongoose.Schema(
       immutable: true,
       match: /^[A-Z0-9]{1,12}$/,
     },
-
     invoiceYear: {
       type: Number,
       required: true,
       immutable: true,
       validate: Number.isInteger,
     },
-
     invoiceSequence: {
       type: Number,
       required: true,
@@ -263,7 +216,6 @@ const invoiceSchema = new mongoose.Schema(
       required: true,
       default: Date.now,
     },
-
     dueDate: {
       type: Date,
       default: null,
@@ -276,51 +228,48 @@ const invoiceSchema = new mongoose.Schema(
       default: "draft",
     },
 
-    // Invoice Appearance and Preferences
+    // Invoice Appearance
     documentLabel: {
       type: String,
       trim: true,
       default: "Invoice",
     },
-
     template: {
       type: String,
       enum: invoiceTemplateKeys,
       default: defaultInvoiceTemplate,
     },
-
     templateVersion: {
       type: Number,
       default: 1,
       min: 1,
       validate: Number.isInteger,
     },
-
     paperSize: {
       type: String,
       enum: ["A4", "58mm", "80mm"],
       default: "A4",
     },
 
+    // Business Profile Preferences
     currency: {
       type: String,
       enum: currencies.map((currency) => currency.code),
       default: DEFAULT_CURRENCY,
+      immutable: true,
     },
-
     language: {
       type: String,
       enum: languages.map((language) => language.code),
       default: DEFAULT_LANGUAGE,
+      immutable: true,
     },
 
-    // Business Information
+    // Business and Customer Details
     businessInfo: {
       type: businessInfoSchema,
       required: true,
     },
-
-    // Customer Information
     clientInfo: {
       type: clientInfoSchema,
       default: () => ({}),
@@ -332,38 +281,30 @@ const invoiceSchema = new mongoose.Schema(
       enum: ["none", "cgst-sgst", "igst"],
       default: "none",
     },
-
     taxPricing: {
       type: String,
       enum: ["inclusive", "exclusive"],
       default: "exclusive",
     },
+    placeOfSupply: textField,
 
-    placeOfSupply: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-
-    // Products and Services
+    // Invoice Items and Totals
     items: {
       type: [invoiceItemSchema],
       default: [],
     },
-
-    // Final Invoice Calculation
     totals: {
       type: invoiceTotalsSchema,
       default: () => ({}),
     },
 
-    // UPI and Bank Information
+    // Payment Details
     paymentInfo: {
       type: paymentInfoSchema,
       default: () => ({}),
     },
 
-    // Business-Specific Invoice Fields
+    // Business-Specific Fields
     additionalFields: {
       type: Map,
       of: String,
@@ -372,44 +313,28 @@ const invoiceSchema = new mongoose.Schema(
 
     // Notes and Terms
     notes: {
-      type: String,
-      trim: true,
+      ...textField,
       maxlength: 3000,
-      default: "",
     },
-
     termsAndConditions: {
-      type: String,
-      trim: true,
+      ...textField,
       maxlength: 3000,
-      default: "",
     },
 
-    // Business Signature
-    signature: {
-      type: String,
-      default: "",
-      select: false,
-    },
+    // Business Signature Reference
+    signature: privateField,
 
-    // Recurring Invoice Relationship
+    // Recurring Invoice Reference
     recurringInvoiceId: {
       type: mongoose.Schema.Types.ObjectId,
       default: null,
     },
 
-    // Invoice Activity Dates
+    // Invoice Activity
     issuedAt: { type: Date, default: null },
-
     sentAt: { type: Date, default: null },
-
     cancelledAt: { type: Date, default: null },
-
-    cancellationReason: {
-      type: String,
-      trim: true,
-      default: "",
-    },
+    cancellationReason: textField,
   },
   {
     timestamps: true,
@@ -418,29 +343,18 @@ const invoiceSchema = new mongoose.Schema(
 );
 
 // Database Indexes
-// Improve invoice searching and filtering.
 invoiceSchema.index({ userId: 1, createdAt: -1 });
-
-invoiceSchema.index({
-  userId: 1,
-  status: 1,
-  createdAt: -1,
-});
-
-invoiceSchema.index({
-  userId: 1,
-  "clientInfo.clientId": 1,
-});
-
+invoiceSchema.index({ userId: 1, status: 1, createdAt: -1 });
+invoiceSchema.index({ userId: 1, "clientInfo.clientId": 1 });
 invoiceSchema.index({ userId: 1, dueDate: 1 });
 
-// Prevent duplicate annual invoice sequences.
+// Prevent Duplicate Annual Invoice Sequences
 invoiceSchema.index(
   { invoiceYear: 1, invoiceSequence: 1 },
   { unique: true },
 );
 
-// Create and Export Invoice Model
+// Export Invoice Model
 const Invoice = mongoose.model("invoices", invoiceSchema);
 
 module.exports = Invoice;

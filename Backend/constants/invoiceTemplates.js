@@ -1,31 +1,56 @@
 // Invoice Template Configuration
-
 const invoiceTemplates = [
-  // Classic Template
+  // Classic - Traditional Business Invoice
   {
     key: "classic",
     name: "Classic",
-    description: "Traditional and professional invoice layout.",
-
+    description: "Traditional business invoice with simple horizontal borders.",
     layout: {
       header: "split",
       businessDetails: "left",
       clientDetails: "stacked",
-      itemTable: "striped",
+      itemTable: "horizontal",
       totals: "right",
       payment: "bottom",
     },
-
     theme: {
-      primary: "#071E39",
-      secondary: "#7CA9C2",
+      primary: "#111111",
+      secondary: "#444444",
       background: "#FFFFFF",
-      text: "#101B36",
-      muted: "#64748B",
-      border: "#DCE6ED",
-      tableBackground: "#F1F5F9",
+      text: "#111111",
+      muted: "#666666",
+      border: "#CCCCCC",
+      tableBackground: "#FFFFFF",
     },
+    typography: {
+      fontFamily: "Arial",
+      headingWeight: 700,
+      bodyWeight: 400,
+    },
+  },
 
+  // Modern - Professional Business Invoice
+  {
+    key: "modern",
+    name: "Modern",
+    description: "Professional invoice with bold headings and clean spacing.",
+    layout: {
+      header: "large-title",
+      businessDetails: "left",
+      clientDetails: "side-by-side",
+      itemTable: "horizontal",
+      totals: "right",
+      payment: "bottom",
+    },
+    theme: {
+      primary: "#111111",
+      secondary: "#333333",
+      background: "#FFFFFF",
+      text: "#111111",
+      muted: "#666666",
+      border: "#BBBBBB",
+      tableBackground: "#F5F5F5",
+    },
     typography: {
       fontFamily: "Inter",
       headingWeight: 700,
@@ -33,44 +58,11 @@ const invoiceTemplates = [
     },
   },
 
-  // Modern Template
-  {
-    key: "modern",
-    name: "Modern",
-    description: "Modern layout with cards and bold typography.",
-
-    layout: {
-      header: "banner",
-      businessDetails: "right",
-      clientDetails: "cards",
-      itemTable: "rounded",
-      totals: "full-width",
-      payment: "card",
-    },
-
-    theme: {
-      primary: "#326D88",
-      secondary: "#7CA9C2",
-      background: "#FFFFFF",
-      text: "#071E39",
-      muted: "#64748B",
-      border: "#DCE6ED",
-      tableBackground: "#EAF2F7",
-    },
-
-    typography: {
-      fontFamily: "Inter",
-      headingWeight: 800,
-      bodyWeight: 400,
-    },
-  },
-
-  // Minimal Template
+  // Minimal - Simple Print-Friendly Invoice
   {
     key: "minimal",
     name: "Minimal",
-    description: "Clean typography with a minimal document layout.",
-
+    description: "Minimal invoice with clean typography and generous spacing.",
     layout: {
       header: "simple",
       businessDetails: "left",
@@ -79,30 +71,27 @@ const invoiceTemplates = [
       totals: "plain",
       payment: "inline",
     },
-
     theme: {
-      primary: "#101B36",
-      secondary: "#64748B",
+      primary: "#111111",
+      secondary: "#333333",
       background: "#FFFFFF",
-      text: "#101B36",
-      muted: "#94A3B8",
-      border: "#E2E8F0",
+      text: "#111111",
+      muted: "#666666",
+      border: "#DDDDDD",
       tableBackground: "#FFFFFF",
     },
-
     typography: {
-      fontFamily: "Inter",
+      fontFamily: "Arial",
       headingWeight: 500,
       bodyWeight: 400,
     },
   },
 
-  // Corporate Template
+  // Corporate - Structured Commercial Invoice
   {
     key: "corporate",
     name: "Corporate",
-    description: "Structured invoice for professional businesses.",
-
+    description: "Structured commercial invoice with bordered information sections.",
     layout: {
       header: "formal",
       businessDetails: "structured",
@@ -111,71 +100,70 @@ const invoiceTemplates = [
       totals: "boxed",
       payment: "structured",
     },
-
     theme: {
-      primary: "#071E39",
-      secondary: "#426A87",
+      primary: "#000000",
+      secondary: "#333333",
       background: "#FFFFFF",
-      text: "#101B36",
-      muted: "#64748B",
-      border: "#B8CAD7",
-      tableBackground: "#F0F4F8",
+      text: "#111111",
+      muted: "#555555",
+      border: "#999999",
+      tableBackground: "#F5F5F5",
     },
-
     typography: {
-      fontFamily: "Inter",
+      fontFamily: "Arial",
       headingWeight: 700,
       bodyWeight: 400,
     },
   },
 
-  // Elegant Template
+  // Plain - Traditional Text-Based Invoice
   {
-    key: "elegant",
-    name: "Elegant",
-    description: "Premium centered layout with refined typography.",
-
+    key: "plain",
+    name: "Plain",
+    description: "Simple text-based invoice with aligned numbers and thin separators.",
     layout: {
-      header: "centered",
-      businessDetails: "centered",
-      clientDetails: "editorial",
-      itemTable: "fine-lines",
-      totals: "signature",
-      payment: "footer",
+      header: "split",
+      businessDetails: "left",
+      clientDetails: "stacked",
+      itemTable: "text",
+      totals: "right",
+      payment: "bottom",
     },
-
     theme: {
-      primary: "#294861",
-      secondary: "#7CA9C2",
+      primary: "#000000",
+      secondary: "#333333",
       background: "#FFFFFF",
-      text: "#071E39",
-      muted: "#64748B",
-      border: "#CFDDE6",
+      text: "#111111",
+      muted: "#555555",
+      border: "#999999",
       tableBackground: "#FFFFFF",
     },
-
     typography: {
-      fontFamily: "Georgia",
+      fontFamily: "Courier New",
       headingWeight: 600,
       bodyWeight: 400,
     },
   },
 ];
 
-// Default Invoice Template
-
+// Default Template
 const defaultInvoiceTemplate = "classic";
 
-// Available Template Keys
-
-const invoiceTemplateKeys = invoiceTemplates.map(
+// Templates Available for New Invoices
+const selectableInvoiceTemplateKeys = invoiceTemplates.map(
   (template) => template.key,
 );
 
-// Export Invoice Template Configuration
+// Supported Templates Including Previously Saved Invoices
+const invoiceTemplateKeys = [
+  ...selectableInvoiceTemplateKeys,
+  "elegant",
+];
 
+// Export Configuration
 module.exports = {
   invoiceTemplates,
   invoiceTemplateKeys,
+  selectableInvoiceTemplateKeys,
   defaultInvoiceTemplate,
 };
