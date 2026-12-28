@@ -1,0 +1,290 @@
+/* Invoice Size Section */
+.invoice-size-section {
+  width: 100%;
+  margin-top: 20px;
+}
+
+/* Section Heading */
+.invoice-size-heading {
+  margin: 0 0 12px;
+  color: #071e39;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Size Options Grid */
+.invoice-size-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Size Selection Card */
+.invoice-size-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 96px;
+  padding: 15px 8px;
+  border: 1px solid #dce5ed;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #64748b;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+/* Hover State */
+.invoice-size-card:hover {
+  background: #f5f9fc;
+  border-color: #7ca9c2;
+}
+
+/* Selected Size */
+.invoice-size-card.selected {
+  background: #eaf3f8;
+  border-color: #4689b4;
+  color: #326d88;
+  box-shadow: inset 0 0 0 1px #4689b4;
+}
+
+/* Size Icon */
+.invoice-size-icon {
+  width: 29px;
+  height: 29px;
+  stroke-width: 1.5;
+}
+
+/* Size Name */
+.invoice-size-name {
+  color: #071e39;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Selection Check Icon */
+.invoice-size-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 13px;
+  height: 13px;
+  color: #4689b4;
+}
+
+/* Thermal Width Section */
+.invoice-size-thermal {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.invoice-size-thermal label {
+  color: #34465d;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Receipt Width Options */
+.invoice-size-width-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.invoice-size-width-btn {
+  padding: 11px;
+  background: #ffffff;
+  color: #64748b;
+  border: 1px solid #dce5ed;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.invoice-size-width-btn.selected {
+  background: #eaf3f8;
+  border-color: #4689b4;
+  color: #071e39;
+}
+
+/* Keyboard Accessibility */
+.invoice-size-section button:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .invoice-size-grid {
+    gap: 7px;
+  }
+
+  .invoice-size-card {
+    min-height: 85px;
+    padding: 12px 5px;
+  }
+
+  .invoice-size-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .invoice-size-name {
+    font-size: 11px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .invoice-size-card {
+    transition: none;
+  }
+}
+
+/* Invoice Size Section */
+.invoice-size-section {
+  width: 100%;
+  margin-top: 18px;
+}
+
+/* Section Heading */
+.invoice-size-heading {
+  margin: 0 0 10px;
+  color: #071e39;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Compact Size Options */
+.invoice-size-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Size Selection Button */
+.invoice-size-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 12px;
+  background: #ffffff;
+  border: 1px solid #dce5ed;
+  border-radius: 7px;
+  color: #64748b;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+/* Hover State */
+.invoice-size-card:hover {
+  background: #f5f9fc;
+  border-color: #7ca9c2;
+}
+
+/* Selected Size */
+.invoice-size-card.selected {
+  background: #eaf3f8;
+  border-color: #4689b4;
+  color: #326d88;
+}
+
+/* Small Icon */
+.invoice-size-icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+  flex-shrink: 0;
+}
+
+/* Size Name */
+.invoice-size-name {
+  color: #071e39;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Hide Additional Check Icon */
+.invoice-size-check {
+  display: none;
+}
+
+/* Thermal Width Section */
+.invoice-size-thermal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.invoice-size-thermal label {
+  color: #34465d;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Receipt Width Options */
+.invoice-size-width-options {
+  display: flex;
+  gap: 8px;
+}
+
+/* Receipt Width Button */
+.invoice-size-width-btn {
+  padding: 7px 15px;
+  background: #ffffff;
+  border: 1px solid #dce5ed;
+  border-radius: 7px;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.invoice-size-width-btn.selected {
+  background: #eaf3f8;
+  border-color: #4689b4;
+  color: #071e39;
+}
+
+/* Keyboard Accessibility */
+.invoice-size-section button:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .invoice-size-grid {
+    gap: 6px;
+  }
+
+  .invoice-size-card {
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+
+  .invoice-size-icon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .invoice-size-card {
+    transition: none;
+  }
+}

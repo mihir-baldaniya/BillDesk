@@ -4,14 +4,14 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FiArrowLeft, FiSave } from "react-icons/fi";
 import axios from "axios";
 
-// Invoice Components
+// Components
 import InvoiceForm from "../components/InvoiceForm";
 import InvoiceClientSelector from "../components/InvoiceClientSelector";
 import InvoiceItemForm from "../components/InvoiceItemForm";
 import InvoiceTotals from "../components/InvoiceTotals";
 import InvoicePreview from "../components/InvoicePreview";
 
-// Invoice APIs
+// API Services
 import {
   getInvoiceOptions,
   getInvoicePreferences,
@@ -20,7 +20,6 @@ import {
   updateInvoice,
 } from "../services/invoiceApi";
 
-// Existing APIs
 import { getAllClients } from "../../clients/services/clientApi";
 import { getAllItems } from "../../items/services/itemApi";
 
@@ -38,20 +37,8 @@ import "../styles/InvoiceEditorPage.css";
 const API_URL = import.meta.env.VITE_API_URL;
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY;
 
-// Default Client Information
-const emptyClient = {
-  clientId: null,
-  name: "",
-  phone: "",
-  email: "",
-  address: "",
-  state: "",
-  taxNumber: "",
-  isWalkIn: false,
-};
-
 // Get Current Local Date
-function getToday() {
+function getCurrentDate() {
   const date = new Date();
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -60,20 +47,47 @@ function getToday() {
   return `${year}-${month}-${day}`;
 }
 
-// Create Initial Invoice
-function getInitialInvoice(preferences) {
+// Format Saved Invoice Date
+function formatDate(value) {
+  if (!value) return "";
+  return String(value).slice(0, 10);
+}
+
+// Return Empty Client Information
+function getEmptyClient() {
+  return {
+    clientId: null,
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+    state: "",
+    taxNumber: "",
+    isWalkIn: false,
+  };
+}
+
+// Prepare New Invoice Using Account Preferences
+function getInitialInvoice(preferences, business) {
+  const documentLabel =
+    business.documentLabel === "Custom"
+      ? business.customLabel
+      : business.documentLabel;
+
   return {
     invoiceNumber: "",
-    invoiceDate: getToday(),
+    invoiceDate: getCurrentDate(),
     dueDate: "",
-    template: preferences.invoiceTemplate ?? "classic",
-    paperSize: preferences.invoicePaperSize ?? "A4",
-    currency: preferences.defaultCurrency ?? "INR",
-    language: preferences.invoiceLanguage ?? "en",
-    taxMode: preferences.defaultTaxMode ?? "none",
-    taxPricing: preferences.defaultTaxPricing ?? "exclusive",
+    businessType: preferences.businessType,
+    documentLabel: documentLabel ?? "Invoice",
+    template: preferences.invoiceTemplate,
+    paperSize: preferences.invoicePaperSize,
+    currency: preferences.defaultCurrency,
+    language: preferences.invoiceLanguage,
+    taxMode: preferences.defaultTaxMode,
+    taxPricing: preferences.defaultTaxPricing,
     placeOfSupply: "",
-    clientInfo: { ...emptyClient },
+    clientInfo: getEmptyClient(),
     items: [],
     additionalFields: {},
     notes: "",
@@ -81,30 +95,17 @@ function getInitialInvoice(preferences) {
   };
 }
 
-// Prepare Existing Invoice for Editing
-function prepareEditInvoice(result, preferences) {
+// Prepare Previously Saved Invoice
+function getEditableInvoice(result) {
   return {
-    ...getInitialInvoice(preferences),
-    invoiceNumber: result.invoiceNumber,
-    invoiceDate: result.invoiceDate?.slice(0, 10) ?? "",
-    dueDate: result.dueDate?.slice(0, 10) ?? "",
-    template: result.template,
-    paperSize: result.paperSize,
-    currency: result.currency,
-    language: result.language,
-    taxMode: result.taxMode,
-    taxPricing: result.taxPricing,
-    placeOfSupply: result.placeOfSupply ?? "",
-    clientInfo: {
-      ...emptyClient,
-      ...result.clientInfo,
-    },
+    ...result,
+    invoiceDate: formatDate(result.invoiceDate),
+    dueDate: formatDate(result.dueDate),
+    clientInfo: result.clientInfo ?? getEmptyClient(),
     additionalFields: result.additionalFields ?? {},
-    notes: result.notes ?? "",
-    termsAndConditions: result.termsAndConditions ?? "",
 
-    // Convert Stored Item Values for Form
-    items: result.items.map((item) => ({
+    // Convert Stored Monetary Values for Form Inputs
+    items: (result.items ?? []).map((item) => ({
       localId: crypto.randomUUID(),
       itemId: item.itemId ?? null,
       description: item.description,
@@ -119,230 +120,234 @@ function prepareEditInvoice(result, preferences) {
   };
 }
 
-// Normalize Calculation Fields for Templates
-function preparePreview(result) {
-  return {
-    items: result.items.map((item) => ({
+// Get Successful Invoice API Data
+function getResponseData(response) {
+  if (!response.status) {
+    throw new Error(response.message);
+  }
+
+  return response.data;
+}
+
+// Get Records from Client or Item API
+function getRecords(response, field) {
+  const data = getResponseData(response.data);
+
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (Array.isArray(data?.[field])) {
+    return data[field];
+  }
+
+  throw new Error(`Unable to load ${field}`);
+}
+
+// Prepare Calculated Preview Data
+function getPreviewData(invoice) {
+  if (!invoice) {
+    return {
+      items: [],
+      totals: {},
+      error: "",
+    };
+  }
+
+  try {
+    const result = calculateInvoicePreview(
+      invoice.items,
+      invoice.taxMode,
+      invoice.taxPricing,
+      invoice.currency,
+    );
+
+    // Support Existing Invoice Templates
+    const items = result.items.map((item) => ({
       ...item,
       lineTotal: item.totalAmount,
-    })),
-    totals: {
-      subtotal: result.totals.subtotal,
+    }));
+
+    const totals = {
+      ...result.totals,
       discount: result.totals.discountAmount,
-      taxableAmount: result.totals.taxableAmount,
       cgst: result.totals.cgstAmount,
       sgst: result.totals.sgstAmount,
       igst: result.totals.igstAmount,
-      totalTax: result.totals.totalTax,
       total: result.totals.totalAmount,
-    },
-    error: "",
-  };
-}
+    };
 
-// Read Existing API List
-function getRecords(response, key) {
-  const data = response.data.data;
-  const records = Array.isArray(data) ? data : data?.[key];
-
-  if (Array.isArray(records) === false) {
-    throw new Error(`Unable to load ${key}`);
+    return {
+      items,
+      totals,
+      error: "",
+    };
+  } catch {
+    return {
+      items: [],
+      totals: {},
+      error: "Please enter valid item quantities, rates and tax values.",
+    };
   }
-
-  return records;
 }
 
+// Invoice Editor Page
 function InvoiceEditorPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const token = localStorage.getItem(TOKEN_KEY);
+  const isEdit = Boolean(id);
 
   // Invoice Information
   const [invoice, setInvoice] = useState(null);
-  const [business, setBusiness] = useState({});
-  const [businessType, setBusinessType] = useState(null);
-
-  // Dropdown Options
-  const [currencies, setCurrencies] = useState([]);
-  const [languages, setLanguages] = useState([]);
-  const [invoiceTemplates, setInvoiceTemplates] = useState([]);
-
-  // Existing Clients and Items
+  const [business, setBusiness] = useState(null);
+  const [businessTypes, setBusinessTypes] = useState([]);
   const [clients, setClients] = useState([]);
   const [catalogue, setCatalogue] = useState([]);
+  const [accountCurrency, setAccountCurrency] = useState("");
 
   // Page States
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
-  // Load Invoice Editor Information
+  // Load Invoice Information
   useEffect(() => {
     let active = true;
 
-    async function loadEditor() {
+    async function loadInvoice() {
       setLoading(true);
       setLoadError("");
+      setError("");
 
       try {
-        const preferencesResponse =
-          await getInvoicePreferences(token);
+        // Get Invoice Preferences
+        const preferences = getResponseData(
+          await getInvoicePreferences(token),
+        );
 
-        if (active === false) return;
+        if (!active) return;
 
-        const preferences = preferencesResponse.data;
-
-        // Check Invoice Setup
-        if (preferences.invoiceSetupCompleted === false) {
+        if (!preferences.invoiceSetupCompleted) {
           navigate("/invoices/setup", { replace: true });
           return;
         }
 
-        const headers = {
-          Authorization: `Bearer ${token}`,
-        };
-
-        // Load Required Information
+        // Load Business, Clients and Products
         const [
           optionsResponse,
           businessResponse,
-          detailsOptionsResponse,
           clientsResponse,
           itemsResponse,
         ] = await Promise.all([
           getInvoiceOptions(token),
-          axios.get(`${API_URL}/details`, { headers }),
-          axios.get(`${API_URL}/details/options`, { headers }),
+
+          axios.get(`${API_URL}/details`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
+
           getAllClients(token, 1, 50),
           getAllItems(token, 1, 50),
         ]);
 
-        if (active === false) return;
+        if (!active) return;
 
-        const options = optionsResponse.data;
-        const businessDetails = businessResponse.data.data;
-        const detailsOptions = detailsOptionsResponse.data.data;
+        const options = getResponseData(optionsResponse);
+        const businessDetails = getResponseData(
+          businessResponse.data,
+        );
 
-        let initialInvoice = getInitialInvoice(preferences);
-        let selectedBusiness = preferences.businessType;
-        let invoiceBusiness = businessDetails;
+        setBusinessTypes(options.businessTypes);
+        setClients(getRecords(clientsResponse, "clients"));
+        setCatalogue(getRecords(itemsResponse, "items"));
+        setAccountCurrency(preferences.defaultCurrency);
 
         // Load Existing Draft Invoice
-        if (id) {
-          const response = await getInvoice(id, token);
+        if (isEdit) {
+          const result = getResponseData(
+            await getInvoice(id, token),
+          );
 
-          if (active === false) return;
-
-          const result = response.data;
+          if (!active) return;
 
           if (result.status !== "draft") {
-            throw new Error("Only draft invoices can be edited");
+            navigate(`/invoices/${id}`, { replace: true });
+            return;
           }
 
-          initialInvoice = prepareEditInvoice(result, preferences);
+          if (!result.businessInfo) {
+            throw new Error("Saved business information is unavailable");
+          }
 
-          selectedBusiness =
-            result.businessType ?? preferences.businessType;
+          setInvoice(getEditableInvoice(result));
 
-          invoiceBusiness = {
-            ...(result.businessInfo ??
-              result.businessSnapshot ??
-              businessDetails),
+          // Use Original Saved Business Information
+          setBusiness({
+            ...result.businessInfo,
             ...result.paymentInfo,
-          };
+            signature: result.signature,
+            documentLabel: result.documentLabel,
+          });
+        } else {
+          // Prepare New Invoice
+          setInvoice(
+            getInitialInvoice(preferences, businessDetails),
+          );
+
+          setBusiness(businessDetails);
         }
-
-        // Get Selected Business Configuration
-        const selectedBusinessType = options.businessTypes.find(
-          (type) => type.key === selectedBusiness,
-        );
-
-        if (!selectedBusinessType) {
-          throw new Error("Invalid business type");
-        }
-
-        // Store Editor Information
-        setInvoice(initialInvoice);
-        setBusiness(invoiceBusiness);
-        setBusinessType(selectedBusinessType);
-        setCurrencies(detailsOptions.currencies);
-        setLanguages(detailsOptions.languages);
-        setInvoiceTemplates(options.invoiceTemplates);
-        setClients(getRecords(clientsResponse, "clients"));
-
-        setCatalogue(
-          getRecords(itemsResponse, "items").filter(
-            (item) => item.isActive !== false,
-          ),
-        );
       } catch (error) {
-        if (active === false) return;
+        if (!active) return;
 
         setLoadError(
           error.response?.data?.message ??
             error.message ??
-            "Unable to load invoice editor",
+            "Unable to load invoice information",
         );
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
-    loadEditor();
+    loadInvoice();
 
     return () => {
       active = false;
     };
-  }, [token, id, navigate]);
+  }, [id, isEdit, token, navigate]);
 
-  // Calculate Live Invoice Preview
-  const calculation = useMemo(() => {
-    if (!invoice) {
-      return {
-        items: [],
-        totals: {},
-        error: "",
-      };
-    }
+  // Selected Business Configuration
+  const businessConfig = businessTypes.find(
+    (item) => item.key === invoice?.businessType,
+  );
 
-    try {
-      const result = calculateInvoicePreview(
-        invoice.items,
-        invoice.taxMode,
-        invoice.taxPricing,
-        invoice.currency,
-      );
+  // Reuse Live Calculation Results
+  const preview = useMemo(
+    () => getPreviewData(invoice),
+    [invoice],
+  );
 
-      return preparePreview(result);
-    } catch (error) {
-      return {
-        items: [],
-        totals: {},
-        error: error.message,
-      };
-    }
-  }, [invoice]);
-
-  // Update Invoice Information
-  function handleInvoiceChange(name, value) {
-    // Confirm Currency Changes
-    if (name === "currency") {
-      if (invoice.items.length > 0) {
-        const confirmed = window.confirm(
-          "Changing currency does not convert existing item rates. Continue?",
-        );
-
-        if (confirmed === false) return;
-      }
-    }
-
+  // Update Invoice Field
+  function handleChange(name, value) {
     setInvoice((previous) => ({
       ...previous,
       [name]: value,
     }));
+  }
 
-    setError("");
+  // Update Client Information
+  function handleClientChange(clientInfo) {
+    handleChange("clientInfo", clientInfo);
+  }
+
+  // Update Invoice Items
+  function handleItemsChange(items) {
+    handleChange("items", items);
   }
 
   // Update Business-Specific Invoice Fields
@@ -357,22 +362,22 @@ function InvoiceEditorPage() {
   }
 
   // Save Invoice
-  async function handleSave(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
 
     if (saving) return;
 
-    setError("");
-
-    if (calculation.error) {
-      setError(calculation.error);
+    // Validate Invoice Calculations
+    if (preview.error) {
+      setError(preview.error);
       return;
     }
 
-    // Validate Item Description
+    // Validate Item Descriptions
     for (const item of invoice.items) {
-      if (item.description.trim() === "") {
-        setError("Please enter a description for every item");
+      if (!item.description.trim()) {
+        setError("Please enter a description for each item.");
         return;
       }
     }
@@ -380,41 +385,34 @@ function InvoiceEditorPage() {
     setSaving(true);
 
     try {
-      // Prepare Items for Backend
-      const items = prepareInvoiceItems(
-        invoice.items,
-        invoice.currency,
-      );
-
-      // Prepare Invoice Data
+      // Prepare Invoice Request
+      // Currency, Language and Number Are Managed by Backend
       const data = {
         invoiceDate: invoice.invoiceDate,
-        dueDate: invoice.dueDate ? invoice.dueDate : null,
-        template: invoice.template,
-        paperSize: invoice.paperSize,
-        currency: invoice.currency,
-        language: invoice.language,
+        dueDate: invoice.dueDate,
         taxMode: invoice.taxMode,
         taxPricing: invoice.taxPricing,
         placeOfSupply: invoice.placeOfSupply,
         clientInfo: invoice.clientInfo,
-        items,
+        items: prepareInvoiceItems(
+          invoice.items,
+          invoice.currency,
+        ),
         additionalFields: invoice.additionalFields,
         notes: invoice.notes,
         termsAndConditions: invoice.termsAndConditions,
       };
 
       // Create or Update Invoice
-      const result = id
+      const response = isEdit
         ? await updateInvoice(id, data, token)
         : await createInvoice(data, token);
 
-      if (result.status === false) {
-        setError(result.message);
-        return;
-      }
+      const result = getResponseData(response);
 
-      navigate("/invoices", { replace: true });
+      navigate(`/invoices/${result._id}`, {
+        replace: true,
+      });
     } catch (error) {
       setError(
         error.response?.data?.message ??
@@ -429,205 +427,185 @@ function InvoiceEditorPage() {
   // Loading State
   if (loading) {
     return (
-      <div className="invoice-editor-state">
-        <span className="invoice-editor-spinner" />
-        <p>Loading invoice editor...</p>
-      </div>
+      <main className="invoice-editor-page">
+        <div className="invoice-editor-state">
+          <div className="invoice-editor-spinner" />
+          <p>Loading invoice information...</p>
+        </div>
+      </main>
     );
   }
 
-  // Loading Error
+  // Error State
   if (loadError) {
     return (
-      <div className="invoice-editor-state">
-        <p role="alert">{loadError}</p>
+      <main className="invoice-editor-page">
+        <div className="invoice-editor-state">
+          <p role="alert">{loadError}</p>
 
-        <button
-          type="button"
-          className="invoice-editor-back-btn"
-          onClick={() => navigate("/invoices")}
-        >
-          <FiArrowLeft />
-          Back to Invoices
-        </button>
-      </div>
+          <button
+            type="button"
+            className="invoice-editor-primary-btn"
+            onClick={() => navigate("/invoices")}
+          >
+            Back to Invoices
+          </button>
+        </div>
+      </main>
     );
   }
 
-  // Check Invoice Information
   if (!invoice) return null;
-
-  // Business-Specific Fields
-  const invoiceFields = businessType?.invoiceFields ?? [];
-  const itemFields = businessType?.itemFields ?? [];
-
-  // Catalogue Uses Business Default Currency
-  const sameCurrency =
-    invoice.currency === business.defaultCurrency;
+  if (!business) return null;
 
   return (
     <main className="invoice-editor-page">
-      {/* Page Header */}
-      <header className="invoice-editor-header">
-        <div className="invoice-editor-heading">
-          <button
-            type="button"
-            className="invoice-editor-back-btn"
-            aria-label="Back to invoices"
-            onClick={() => navigate("/invoices")}
-          >
-            <FiArrowLeft />
-          </button>
-
-          <div>
-            <h1>{id ? "Edit Invoice" : "Create Invoice"}</h1>
-            <p>{businessType?.name}</p>
-          </div>
-        </div>
-
-        <span className="invoice-editor-status">Draft</span>
-      </header>
-
-      {/* Main Editor Layout */}
-      <form
-        className="invoice-editor-layout"
-        onSubmit={handleSave}
-      >
-        {/* Left-Side Invoice Form */}
-        <fieldset
-          className="invoice-editor-form"
-          aria-label="Invoice form"
-          disabled={saving}
-        >
-          {/* Basic Invoice Information */}
-          <InvoiceForm
-            invoice={invoice}
-            currencies={currencies}
-            languages={languages}
-            invoiceTemplates={invoiceTemplates}
-            onChange={handleInvoiceChange}
-          />
-
-          {/* Business-Specific Information */}
-          {invoiceFields.length > 0 ? (
-            <section className="invoice-editor-custom-fields">
-              <h3>{businessType.name} Information</h3>
-
-              <div className="invoice-editor-fields-grid">
-                {invoiceFields.map((field) => {
-                  const key =
-                    typeof field === "string" ? field : field.key;
-
-                  const label =
-                    typeof field === "string"
-                      ? field.replace(/([A-Z])/g, " $1")
-                      : field.label ?? key;
-
-                  return (
-                    <label
-                      key={key}
-                      className="invoice-editor-field"
-                    >
-                      <span>{label}</span>
-
-                      <input
-                        type={field.type === "date" ? "date" : "text"}
-                        value={invoice.additionalFields[key] ?? ""}
-                        placeholder={`Enter ${label.toLowerCase()}`}
-                        onChange={(event) =>
-                          handleAdditionalField(
-                            key,
-                            event.target.value,
-                          )
-                        }
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-            </section>
-          ) : null}
-
-          {/* Customer Information */}
-          <InvoiceClientSelector
-            clients={clients}
-            clientInfo={invoice.clientInfo}
-            allowWalkIn={businessType?.allowWalkIn}
-            onChange={(clientInfo) =>
-              handleInvoiceChange("clientInfo", clientInfo)
-            }
-          />
-
-          {/* Product and Service Information */}
-          {sameCurrency === false ? (
-            <p className="invoice-editor-currency-notice">
-              Enter item rates manually in {invoice.currency}.
-              Catalogue prices use your business default currency.
-            </p>
-          ) : null}
-
-          <InvoiceItemForm
-            items={invoice.items}
-            catalogue={sameCurrency ? catalogue : []}
-            itemFields={itemFields}
-            defaultUnit={businessType?.defaultUnit ?? "pcs"}
-            currency={invoice.currency}
-            taxMode={invoice.taxMode}
-            taxPricing={invoice.taxPricing}
-            onChange={(items) =>
-              handleInvoiceChange("items", items)
-            }
-          />
-
-          {/* Invoice Totals */}
-          <InvoiceTotals
-            totals={calculation.totals}
-            currency={invoice.currency}
-            taxMode={invoice.taxMode}
-            taxPricing={invoice.taxPricing}
-          />
-
-          {/* Error Message */}
-          {error ? (
-            <p className="invoice-editor-error" role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          {/* Save Invoice */}
-          <div className="invoice-editor-actions">
+      <div className="invoice-editor-container">
+        {/* Page Header */}
+        <header className="invoice-editor-header">
+          <div className="invoice-editor-heading">
             <button
               type="button"
-              className="invoice-editor-cancel-btn"
+              className="invoice-editor-back-btn"
+              aria-label="Back to invoices"
               onClick={() => navigate("/invoices")}
             >
-              Cancel
+              <FiArrowLeft size={21} />
             </button>
 
+            <h1>{isEdit ? "Edit Invoice" : "Create Invoice"}</h1>
+          </div>
+        </header>
+
+        <div className="invoice-editor-layout">
+          {/* Invoice Creation Form */}
+          <form
+            className="invoice-editor-form"
+            onSubmit={handleSubmit}
+            id="invoice-editor-form"
+          >
+            {/* Invoice Information */}
+            <InvoiceForm
+              invoice={invoice}
+              onChange={handleChange}
+            />
+
+            {/* Client Selection */}
+            <InvoiceClientSelector
+              clients={clients}
+              clientInfo={invoice.clientInfo}
+              allowWalkIn={businessConfig?.allowWalkIn ?? false}
+              onChange={handleClientChange}
+            />
+
+            {/* Product Selection */}
+            <InvoiceItemForm
+              items={invoice.items}
+              catalogue={
+                invoice.currency === accountCurrency
+                  ? catalogue
+                  : []
+              }
+              itemFields={businessConfig?.itemFields ?? []}
+              defaultUnit={businessConfig?.defaultUnit ?? "pcs"}
+              currency={invoice.currency}
+              taxMode={invoice.taxMode}
+              taxPricing={invoice.taxPricing}
+              onChange={handleItemsChange}
+            />
+
+            {/* Business-Specific Fields */}
+            {businessConfig?.invoiceFields?.length > 0 ? (
+              <section className="invoice-editor-extra-fields">
+                <h2>Additional Information</h2>
+
+                <div className="invoice-editor-field-grid">
+                  {businessConfig.invoiceFields.map((field) => {
+                    const key =
+                      typeof field === "string"
+                        ? field
+                        : field.name ?? field.key;
+
+                    if (!key) return null;
+
+                    const label =
+                      typeof field === "string"
+                        ? field
+                        : field.label ?? key;
+
+                    return (
+                      <label
+                        key={key}
+                        className="invoice-editor-field"
+                      >
+                        <span>{label}</span>
+
+                        <input
+                          type="text"
+                          value={
+                            invoice.additionalFields?.[key] ?? ""
+                          }
+                          maxLength={500}
+                          onChange={(event) =>
+                            handleAdditionalField(
+                              key,
+                              event.target.value,
+                            )
+                          }
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Invoice Totals */}
+            <InvoiceTotals
+              totals={preview.totals}
+              currency={invoice.currency}
+              taxMode={invoice.taxMode}
+              taxPricing={invoice.taxPricing}
+            />
+
+            {/* Save Error */}
+            {error ? (
+              <div
+                className="invoice-editor-error"
+                role="alert"
+              >
+                {error}
+              </div>
+            ) : null}
+
+            {/* Save Invoice */}
             <button
               type="submit"
               className="invoice-editor-save-btn"
               disabled={saving}
             >
-              <FiSave />
+              <FiSave size={18} />
+
               {saving
                 ? "Saving..."
-                : id
-                  ? "Update Draft"
-                  : "Save Draft"}
+                : isEdit
+                  ? "Update Invoice"
+                  : "Save Invoice"}
             </button>
-          </div>
-        </fieldset>
+          </form>
 
-        {/* Desktop-Only Live Preview */}
-        <InvoicePreview
-          invoice={invoice}
-          business={business}
-          items={calculation.items}
-          totals={calculation.totals}
-          calculationError={calculation.error}
-        />
-      </form>
+          {/* Desktop-Only Live Preview */}
+          <div className="invoice-editor-preview">
+            <InvoicePreview
+              invoice={invoice}
+              business={business}
+              items={preview.items}
+              totals={preview.totals}
+              error={preview.error}
+            />
+          </div>
+        </div>
+      </div>
     </main>
   );
 }
