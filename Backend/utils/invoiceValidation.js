@@ -4,10 +4,12 @@ const {
 } = require("../constants/invoiceTemplates");
 
 // Allowed Invoice Request Fields
+// Allowed Invoice Fields
 const invoiceFields = [
   "invoiceDate",
   "dueDate",
   "template",
+  "documentLayout",
   "paperSize",
   "currency",
   "language",
@@ -20,7 +22,6 @@ const invoiceFields = [
   "notes",
   "termsAndConditions",
 ];
-
 // Custom Validation Error
 class InvoiceInputError extends Error {
   constructor(message) {

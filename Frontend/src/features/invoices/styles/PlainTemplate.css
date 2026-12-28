@@ -1,0 +1,194 @@
+/* Plain Invoice Document */
+.plain-invoice {
+  width: 100%;
+  padding: 24px;
+  background: #ffffff;
+  color: #111111;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.plain-invoice * {
+  box-sizing: border-box;
+}
+
+.plain-invoice p {
+  margin: 2px 0;
+}
+
+/* Business Information */
+.plain-invoice-header {
+  padding-bottom: 16px;
+  text-align: center;
+}
+
+.plain-invoice-logo {
+  display: block;
+  max-width: 80px;
+  max-height: 60px;
+  margin: 0 auto 12px;
+  object-fit: contain;
+}
+
+.plain-invoice-header h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+/* Invoice Information */
+.plain-invoice-information {
+  padding: 12px 0;
+  border-top: 1px solid #222222;
+  border-bottom: 1px solid #222222;
+}
+
+.plain-invoice-information h1 {
+  margin: 0 0 12px;
+  font-size: 19px;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Common Information Row */
+.plain-invoice-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.plain-invoice-row > :last-child {
+  flex-shrink: 0;
+  max-width: 60%;
+  text-align: right;
+}
+
+/* Client Information */
+.plain-invoice-client {
+  padding: 14px 0;
+}
+
+.plain-invoice h3 {
+  margin: 0 0 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Items Table */
+.plain-invoice-table-header {
+  padding: 8px 0;
+  border-top: 1px solid #222222;
+  border-bottom: 1px solid #222222;
+}
+
+.plain-invoice-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #dddddd;
+}
+
+.plain-invoice-item p {
+  font-size: 11px;
+  color: #444444;
+}
+
+.plain-invoice-empty {
+  padding: 16px 0;
+  text-align: center;
+  color: #666666;
+}
+
+/* Invoice Totals */
+.plain-invoice-totals {
+  padding-top: 12px;
+}
+
+.plain-invoice-grand-total {
+  margin-top: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #222222;
+  border-bottom: 1px solid #222222;
+  font-size: 15px;
+}
+
+/* Additional Information */
+.plain-invoice-extra {
+  margin-top: 8px;
+}
+
+/* Payment Information */
+.plain-invoice-payment:not(:empty) {
+  margin-top: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #cccccc;
+}
+
+.plain-invoice-payment:empty {
+  display: none;
+}
+
+/* Notes and Terms */
+.plain-invoice-notes {
+  padding-top: 12px;
+}
+
+.plain-invoice-notes p {
+  white-space: pre-wrap;
+}
+
+/* Signature */
+.plain-invoice-signature {
+  margin-top: 24px;
+  text-align: right;
+}
+
+.plain-invoice-signature img {
+  max-width: 100px;
+  max-height: 50px;
+  object-fit: contain;
+}
+
+/* Mobile Layout */
+.plain-invoice-mobile {
+  padding: 16px;
+  font-size: 12px;
+}
+
+/* Long Thermal Layout */
+.plain-invoice-long {
+  padding: 10px;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.plain-invoice-long .plain-invoice-header h2 {
+  font-size: 15px;
+}
+
+.plain-invoice-long .plain-invoice-information h1 {
+  font-size: 13px;
+}
+
+.plain-invoice-long .plain-invoice-row {
+  gap: 6px;
+}
+
+.plain-invoice-long .plain-invoice-item p {
+  font-size: 10px;
+}
+
+.plain-invoice-long .plain-invoice-grand-total {
+  font-size: 12px;
+}
+
+.plain-invoice-long .plain-invoice-table-header,
+.plain-invoice-long .plain-invoice-information,
+.plain-invoice-long .plain-invoice-grand-total {
+  border-style: dashed;
+}

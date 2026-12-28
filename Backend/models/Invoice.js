@@ -175,6 +175,7 @@ const invoiceSchema = new mongoose.Schema(
     },
 
     // Automatic Invoice Number
+    // Example: INVOICE-2026-000001
     invoiceNumber: {
       type: String,
       required: true,
@@ -245,6 +246,14 @@ const invoiceSchema = new mongoose.Schema(
       min: 1,
       validate: Number.isInteger,
     },
+
+    // Invoice Document Layout
+    documentLayout: {
+      type: String,
+      enum: ["full", "a4", "mobile", "long"],
+    },
+
+    // Physical Printing Size
     paperSize: {
       type: String,
       enum: ["A4", "58mm", "80mm"],

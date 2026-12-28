@@ -47,6 +47,22 @@ function getBusinessType(key) {
   return business;
 }
 
+// Get Document Layout from Paper Size
+function getLayoutFromPaperSize(paperSize) {
+  if (["58mm", "80mm"].includes(paperSize)) {
+    return "long";
+  }
+
+  return "a4";
+}
+
+// Get Saved Invoice Layout
+// Supports Existing Invoices Without documentLayout
+function getDocumentLayout(invoice) {
+  return invoice.documentLayout ??
+    getLayoutFromPaperSize(invoice.paperSize);
+}
+
 // Generate Temporary Private Image URL
 function getImageUrl(publicId) {
   if (!publicId) return "";
@@ -165,7 +181,7 @@ async function prepareItems(items, userId, business) {
   const result = [];
   const itemIds = new Set();
 
-  // Validate and Prepare Each Item
+  // Validate Each Invoice Item
   for (const item of items) {
     validateObject(item, "Invalid invoice item");
 
@@ -251,20 +267,46 @@ function updateInvoiceDates(result, body) {
   }
 }
 
-// Update Invoice Preferences
-function updateInvoicePreferences(result, body) {
-  // Currency and Language Cannot Be Changed
-  validateLockedPreferences(body, result);
+// Validate Invoice Layout and Paper Size
+function validateDocumentLayout(layout, paperSize) {
+  const layouts = ["full", "a4", "mobile", "long"];
+  const paperSizes = ["A4", "58mm", "80mm"];
 
-  // Validate Selected Template
-  if (Object.hasOwn(body, "template")) {
-    result.template = validateTemplate(
-      body.template,
-      result.template,
-    );
+  if (!layouts.includes(layout)) {
+    throw new InvoiceInputError("Invalid invoice layout");
   }
 
-  const fields = ["paperSize", "taxMode", "taxPricing"];
+  if (!paperSizes.includes(paperSize)) {
+    throw new InvoiceInputError("Invalid invoice paper size");
+  }
+
+  if (layout === "long") {
+    if (paperSize === "A4") {
+      throw new InvoiceInputError("Select 58mm or 80mm paper size");
+    }
+  } else if (paperSize !== "A4") {
+    throw new InvoiceInputError("Select A4 paper size");
+  }
+}
+
+// Update Invoice Preferences
+function updateInvoicePreferences(result, body) {
+  validateLockedPreferences(body, result);
+
+  // Update Invoice Template
+  if (Object.hasOwn(body, "template")) {
+    result.template = validateTemplate(body.template, result.template);
+  }
+
+  const previousPaperSize = result.paperSize;
+
+  // Update Layout, Paper Size and Tax Settings
+  const fields = [
+    "documentLayout",
+    "paperSize",
+    "taxMode",
+    "taxPricing",
+  ];
 
   for (const field of fields) {
     if (Object.hasOwn(body, field)) {
@@ -277,6 +319,18 @@ function updateInvoicePreferences(result, body) {
       result[field] = value;
     }
   }
+
+  // Support Existing Invoices and Older API Requests
+  if (!Object.hasOwn(body, "documentLayout")) {
+    if (previousPaperSize !== result.paperSize) {
+      result.documentLayout = getLayoutFromPaperSize(result.paperSize);
+    } else {
+      result.documentLayout = getDocumentLayout(result);
+    }
+  }
+
+  // Validate Selected Invoice Size
+  validateDocumentLayout(result.documentLayout, result.paperSize);
 }
 
 // Update Invoice Notes and Text Fields
@@ -289,11 +343,7 @@ function updateInvoiceText(result, body) {
 
   for (const [field, maxLength] of Object.entries(fields)) {
     if (Object.hasOwn(body, field)) {
-      result[field] = validateText(
-        body[field],
-        field,
-        maxLength,
-      );
+      result[field] = validateText(body[field], field, maxLength);
     }
   }
 }
@@ -376,6 +426,9 @@ function decryptFields(data, fields) {
 // Prepare Complete Invoice Response
 // Call Only After Verifying Invoice Ownership
 function getInvoiceData(result) {
+  // Get Invoice Document Layout
+  result.documentLayout = getDocumentLayout(result);
+
   // Decrypt Business Information
   decryptFields(result.businessInfo, [
     "phone",
@@ -425,6 +478,8 @@ function getInvoiceSummary(result) {
     status: result.status,
     currency: result.currency,
     template: result.template,
+    documentLayout: getDocumentLayout(result),
+    paperSize: result.paperSize,
     totals: result.totals,
   };
 }

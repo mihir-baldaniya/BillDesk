@@ -99,6 +99,7 @@ async function handleInvoiceInsert(req, resp) {
 
     // Validate Request
     validateInvoiceBody(req.body);
+
     const body = { ...req.body };
     const invoiceDate = validateDate(body.invoiceDate, "invoice date");
 
@@ -122,6 +123,7 @@ async function handleInvoiceInsert(req, resp) {
       });
     }
 
+    // Get Business Category
     const business = getBusinessType(details.businessType);
 
     // Get Document Label
@@ -133,7 +135,7 @@ async function handleInvoiceInsert(req, resp) {
     // Get Default Invoice Template
     let template = details.invoiceTemplate ?? defaultInvoiceTemplate;
 
-    // Use Plain for Old Elegant Preferences
+    // Support Old Elegant Preferences
     if (template === "elegant") {
       template = "plain";
 
@@ -150,7 +152,7 @@ async function handleInvoiceInsert(req, resp) {
       status: "draft",
       documentLabel,
       template,
-      paperSize: details.invoicePaperSize,
+      paperSize: details.invoicePaperSize ?? "A4",
       currency: details.defaultCurrency,
       language: details.invoiceLanguage,
       taxMode: details.defaultTaxMode,
@@ -160,7 +162,7 @@ async function handleInvoiceInsert(req, resp) {
       signature: details.signature,
     });
 
-    // Prepare Client, Items and Invoice Totals
+    // Prepare Layout, Client, Items and Invoice Totals
     await applyInvoiceChanges(result, body, business, userId);
 
     // Validate Before Generating Invoice Number
@@ -179,6 +181,7 @@ async function handleInvoiceInsert(req, resp) {
       details.invoicePrefix,
     );
 
+    // Save Invoice
     result.set(invoiceIdentity);
     await result.save();
 
@@ -286,13 +289,25 @@ async function handleInvoiceGetAll(req, resp) {
     const result = await Invoice.find(filter)
       .select(
         "invoiceNumber invoiceDate dueDate status currency " +
-          "template paperSize businessType createdAt updatedAt " +
-          "clientInfo.name clientInfo.isWalkIn totals.totalAmount",
+          "template documentLayout paperSize businessType " +
+          "createdAt updatedAt clientInfo.name " +
+          "clientInfo.isWalkIn totals.totalAmount",
       )
       .sort(sortingOptions[sort])
       .skip((currentPage - 1) * pageLimit)
       .limit(pageLimit)
       .lean();
+
+    // Support Existing Invoices Without Document Layout
+    for (const invoice of result) {
+      if (!invoice.documentLayout) {
+        invoice.documentLayout = ["58mm", "80mm"].includes(
+          invoice.paperSize,
+        )
+          ? "long"
+          : "a4";
+      }
+    }
 
     return resp.status(200).json({
       status: true,
@@ -328,7 +343,7 @@ async function handleInvoiceGet(req, resp) {
       });
     }
 
-    // Decrypt Authorized Invoice Information
+    // Prepare Layout and Decrypt Invoice Information
     const data = getInvoiceData(result);
 
     return resp.status(200).json({
@@ -377,6 +392,7 @@ async function handleInvoiceUpdate(req, resp) {
 
     // Validate and Update Invoice Information
     await applyInvoiceChanges(result, req.body, business, userId);
+
     await result.save();
 
     return resp.status(200).json({

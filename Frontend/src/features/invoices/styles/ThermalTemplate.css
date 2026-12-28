@@ -1,0 +1,225 @@
+/* Thermal Receipt Document */
+.thermal-invoice {
+  width: 100%;
+  padding: 12px;
+  background: #ffffff;
+  color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.thermal-invoice * {
+  box-sizing: border-box;
+}
+
+.thermal-invoice p {
+  margin: 2px 0;
+}
+
+.thermal-invoice p:empty {
+  display: none;
+}
+
+/* Business Header */
+.thermal-header {
+  padding-bottom: 10px;
+  text-align: center;
+}
+
+/* Small Business Logo */
+.thermal-logo {
+  display: block;
+  width: auto;
+  max-width: 55px;
+  max-height: 40px;
+  margin: 0 auto 6px;
+  object-fit: contain;
+  filter: grayscale(100%);
+}
+
+/* Business Name */
+.thermal-header h2 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.thermal-header p {
+  font-size: 11px;
+}
+
+/* Invoice Information */
+.thermal-information {
+  padding: 8px 0;
+  border-top: 1px dashed #000000;
+  border-bottom: 1px dashed #000000;
+}
+
+/* Invoice Title */
+.thermal-information h1 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Common Information Row */
+.thermal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.thermal-row > :last-child {
+  max-width: 160px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Client Information */
+.thermal-client {
+  padding: 8px 0;
+  font-size: 11px;
+}
+
+/* Item Table Header */
+.thermal-table-header {
+  padding: 6px 0;
+  border-top: 1px dashed #000000;
+  border-bottom: 1px dashed #000000;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Invoice Items */
+.thermal-item {
+  padding: 7px 0;
+  break-inside: avoid;
+}
+
+.thermal-item strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.thermal-item p {
+  margin: 2px 0;
+  font-size: 11px;
+}
+
+/* Empty Items */
+.thermal-empty {
+  padding: 10px 0;
+  text-align: center;
+}
+
+/* Invoice Summary */
+.thermal-summary {
+  padding: 7px 0;
+  border-top: 1px dashed #000000;
+}
+
+.thermal-summary .thermal-row {
+  padding: 3px 0;
+}
+
+.thermal-tax-pricing {
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+/* Grand Total */
+.thermal-grand-total {
+  padding: 9px 0;
+  border-top: 1px solid #000000;
+  border-bottom: 1px solid #000000;
+  font-size: 15px;
+  font-weight: 700;
+  break-inside: avoid;
+}
+
+/* Additional Fields */
+.thermal-extra {
+  font-size: 11px;
+}
+
+/* Payment and Notes */
+.thermal-payment,
+.thermal-notes {
+  padding-top: 10px;
+  font-size: 11px;
+}
+
+.thermal-invoice h3 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.thermal-notes p {
+  white-space: pre-wrap;
+}
+
+/* Signature */
+.thermal-signature {
+  margin-top: 14px;
+  text-align: right;
+  font-size: 10px;
+}
+
+.thermal-signature img {
+  max-width: 75px;
+  max-height: 40px;
+  object-fit: contain;
+  filter: grayscale(100%);
+}
+
+/* Receipt Footer */
+.thermal-footer {
+  padding-top: 10px;
+  text-align: center;
+  font-size: 11px;
+}
+
+/* 58mm Compact Receipt */
+.thermal-invoice-58mm {
+  padding: 8px;
+  font-size: 11px;
+}
+
+.thermal-invoice-58mm .thermal-header h2 {
+  font-size: 17px;
+}
+
+.thermal-invoice-58mm .thermal-row {
+  gap: 5px;
+}
+
+.thermal-invoice-58mm .thermal-row > :last-child {
+  max-width: 110px;
+}
+
+.thermal-invoice-58mm .thermal-item strong {
+  font-size: 11px;
+}
+
+.thermal-invoice-58mm .thermal-item p {
+  font-size: 10px;
+}
+
+.thermal-invoice-58mm .thermal-grand-total {
+  font-size: 13px;
+}
+
+/* 80mm Standard Receipt */
+.thermal-invoice-80mm {
+  padding: 12px;
+}
