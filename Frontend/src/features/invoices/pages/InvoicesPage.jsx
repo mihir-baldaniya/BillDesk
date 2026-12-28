@@ -6,7 +6,7 @@ import { FiPlus, FiSearch, FiFileText } from "react-icons/fi";
 // Components
 import InvoiceTable from "../components/InvoiceTable";
 
-// APIs
+// Invoice APIs
 import {
   getInvoicePreferences,
   getInvoices,
@@ -70,8 +70,10 @@ function InvoicesPage() {
         }
 
         setError(
-          error.response?.data?.message ?? "Unable to load invoice setup",
+          error.response?.data?.message ??
+            "Unable to load invoice setup",
         );
+
         setLoading(false);
       }
     }
@@ -108,14 +110,16 @@ function InvoicesPage() {
 
         if (active === false) return;
 
+        // Save Invoices and Pagination
         setInvoices(result.data);
         setTotalPages(result.pagination.totalPages);
-        setTotalInvoices(result.pagination.total);
+        setTotalInvoices(result.pagination.totalInvoices);
       } catch (error) {
         if (active === false) return;
 
         setError(
-          error.response?.data?.message ?? "Unable to load invoices",
+          error.response?.data?.message ??
+            "Unable to load invoices",
         );
       } finally {
         if (active) setLoading(false);
@@ -136,7 +140,7 @@ function InvoicesPage() {
     setSearchQuery(search.trim());
   }
 
-  // Filter Invoices
+  // Filter Invoices by Status
   function handleStatus(value) {
     setPage(1);
     setStatus(value);
@@ -156,6 +160,7 @@ function InvoicesPage() {
     try {
       await deleteInvoice(id, token);
 
+      // Return to Previous Page if Required
       if (invoices.length === 1) {
         if (page > 1) {
           setPage(page - 1);
@@ -166,7 +171,8 @@ function InvoicesPage() {
       setRefresh((value) => value + 1);
     } catch (error) {
       setError(
-        error.response?.data?.message ?? "Unable to delete invoice",
+        error.response?.data?.message ??
+          "Unable to delete invoice",
       );
     } finally {
       setDeleting("");
@@ -192,6 +198,7 @@ function InvoicesPage() {
         </div>
 
         <button
+          type="button"
           className="invoices-create-btn"
           disabled={setupComplete === false}
           onClick={() => navigate("/invoices/new")}
@@ -224,6 +231,7 @@ function InvoicesPage() {
 
       {/* Invoice Controls */}
       <section className="invoices-list-section">
+        {/* Search Invoices */}
         <form className="invoices-search" onSubmit={handleSearch}>
           <FiSearch />
 
@@ -285,6 +293,7 @@ function InvoicesPage() {
         {totalPages > 1 ? (
           <div className="invoices-pagination">
             <button
+              type="button"
               disabled={page === 1}
               onClick={() => setPage(page - 1)}
             >
@@ -296,6 +305,7 @@ function InvoicesPage() {
             </span>
 
             <button
+              type="button"
               disabled={page >= totalPages}
               onClick={() => setPage(page + 1)}
             >

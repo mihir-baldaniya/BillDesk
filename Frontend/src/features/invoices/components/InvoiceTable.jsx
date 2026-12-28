@@ -19,6 +19,20 @@ function formatDate(date) {
   });
 }
 
+// Format Invoice Amount
+function formatAmount(amount, currency) {
+  if (!Number.isSafeInteger(amount)) return "—";
+
+  return formatCurrency(amount, currency);
+}
+
+// Get Client Name
+function getClientName(client) {
+  if (client?.isWalkIn) return "Walk-in Customer";
+
+  return client?.name ? client.name : "—";
+}
+
 function InvoiceTable({
   invoices,
   onView,
@@ -49,17 +63,19 @@ function InvoiceTable({
                 {invoice.invoiceNumber}
               </td>
 
-              <td>{invoice.clientName ?? "—"}</td>
+              {/* Client Name */}
+              <td>{getClientName(invoice.clientInfo)}</td>
 
+              {/* Invoice Dates */}
               <td>{formatDate(invoice.invoiceDate)}</td>
 
               <td>{formatDate(invoice.dueDate)}</td>
 
               {/* Invoice Amount */}
               <td className="invoice-table-amount">
-                {formatCurrency(
-                  invoice.totals?.total ?? invoice.total ?? 0,
-                  invoice.currency,
+                {formatAmount(
+                  invoice.totals?.totalAmount,
+                  invoice.currency ?? "INR",
                 )}
               </td>
 
@@ -73,7 +89,9 @@ function InvoiceTable({
               {/* Invoice Actions */}
               <td>
                 <div className="invoice-table-actions">
+                  {/* View Invoice */}
                   <button
+                    type="button"
                     title="View Invoice"
                     aria-label="View invoice"
                     onClick={() => onView(invoice._id)}
@@ -81,9 +99,11 @@ function InvoiceTable({
                     <FiEye />
                   </button>
 
+                  {/* Draft Invoice Actions */}
                   {invoice.status === "draft" ? (
                     <>
                       <button
+                        type="button"
                         title="Edit Invoice"
                         aria-label="Edit invoice"
                         disabled={deleting === invoice._id}
@@ -93,6 +113,7 @@ function InvoiceTable({
                       </button>
 
                       <button
+                        type="button"
                         className="delete"
                         title="Delete Invoice"
                         aria-label="Delete invoice"
