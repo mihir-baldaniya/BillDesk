@@ -1,0 +1,379 @@
+/* Client Selector Theme */
+
+.invoice-client-section {
+  --client-primary: #7ca9c2;
+  --client-dark: #071e39;
+  --client-text: #64748b;
+  --client-border: #dfe7ed;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--client-border);
+  border-radius: 18px;
+
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.invoice-client-section * {
+  box-sizing: border-box;
+}
+
+/* Section Header */
+
+.invoice-client-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.invoice-client-header h3 {
+  margin: 0;
+  color: var(--client-dark);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+/* Choose Client Button */
+
+.invoice-client-select-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 8px 12px;
+  color: var(--client-dark);
+  background: #eaf2f7;
+  border: none;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Client Selection Container */
+
+.invoice-client-picker {
+  padding: 12px;
+  background: #f7fafc;
+  border: 1px solid var(--client-border);
+  border-radius: 12px;
+}
+
+/* Client Search */
+
+.invoice-client-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid var(--client-border);
+  border-radius: 8px;
+}
+
+.invoice-client-search svg {
+  flex-shrink: 0;
+  color: var(--client-text);
+}
+
+.invoice-client-search input {
+  width: 100%;
+  min-width: 0;
+
+  color: var(--client-dark);
+  background: transparent;
+  border: none;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.invoice-client-search:focus-within {
+  border-color: var(--client-primary);
+}
+
+/* Client List */
+
+.invoice-client-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  max-height: 240px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+
+.invoice-client-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.invoice-client-list-item:hover {
+  background: #eaf2f7;
+  border-color: var(--client-primary);
+}
+
+/* Client Avatar */
+
+.invoice-client-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 38px;
+  height: 38px;
+
+  color: var(--client-dark);
+  background: #dcebf5;
+  border-radius: 50%;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.invoice-client-list-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.invoice-client-list-info strong {
+  color: var(--client-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.invoice-client-list-info small {
+  color: var(--client-text);
+  font-size: 11px;
+}
+
+.invoice-client-empty {
+  margin: 0;
+  padding: 20px;
+  color: var(--client-text);
+  text-align: center;
+  font-size: 12px;
+}
+
+/* Customer Type */
+
+.invoice-client-types {
+  display: flex;
+  gap: 10px;
+}
+
+.invoice-client-types button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 7px;
+
+  min-height: 42px;
+  padding: 10px;
+
+  color: var(--client-text);
+  background: #ffffff;
+  border: 1px solid var(--client-border);
+  border-radius: 10px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.invoice-client-types button.selected {
+  color: var(--client-dark);
+  background: #eaf2f7;
+  border-color: var(--client-primary);
+}
+
+/* Saved Client Notification */
+
+.invoice-client-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 12px;
+  background: #f0f6fa;
+  border-radius: 8px;
+
+  color: var(--client-dark);
+  font-size: 12px;
+}
+
+.invoice-client-selected button {
+  padding: 0;
+  color: var(--client-dark);
+  background: transparent;
+  border: none;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Client Form Grid */
+
+.invoice-client-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+/* Client Form Fields */
+
+.invoice-client-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.invoice-client-field span {
+  color: var(--client-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.invoice-client-field input,
+.invoice-client-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px;
+
+  color: var(--client-dark);
+  background: #ffffff;
+  border: 1px solid var(--client-border);
+  border-radius: 10px;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.invoice-client-field input:focus,
+.invoice-client-field textarea:focus {
+  border-color: var(--client-primary);
+  box-shadow: 0 0 0 3px #7ca9c220;
+}
+
+.invoice-client-field input::placeholder,
+.invoice-client-field textarea::placeholder {
+  color: #94a3b8;
+}
+
+.invoice-client-field input[readonly],
+.invoice-client-field textarea[readonly] {
+  background: #f5f7fa;
+}
+
+.invoice-client-field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Walk-In Customer */
+
+.invoice-client-walkin {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  padding: 20px;
+  color: var(--client-dark);
+  background: #f0f6fa;
+  border-radius: 12px;
+}
+
+.invoice-client-walkin strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.invoice-client-walkin p {
+  margin: 6px 0 0;
+  color: var(--client-text);
+  font-size: 12px;
+}
+
+/* Keyboard Accessibility */
+
+.invoice-client-section button:focus-visible {
+  outline: 2px solid var(--client-primary);
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .invoice-client-section {
+    gap: 15px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .invoice-client-header h3 {
+    font-size: 15px;
+  }
+
+  .invoice-client-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .invoice-client-field input,
+  .invoice-client-field textarea,
+  .invoice-client-search input {
+    font-size: 16px;
+  }
+
+  .invoice-client-types button {
+    font-size: 11px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-client-section * {
+    transition: none;
+  }
+}

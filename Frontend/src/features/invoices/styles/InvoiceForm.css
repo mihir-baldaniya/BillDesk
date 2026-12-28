@@ -1,0 +1,237 @@
+/* Invoice Form Theme */
+
+.invoice-form {
+  --form-primary: #7ca9c2;
+  --form-dark: #071e39;
+  --form-text: #64748b;
+  --form-border: #dfe7ed;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.invoice-form * {
+  box-sizing: border-box;
+}
+
+/* Form Sections */
+
+.invoice-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+
+  background: #ffffff;
+  border: 1px solid var(--form-border);
+  border-radius: 18px;
+}
+
+.invoice-form-section h3 {
+  margin: 0;
+
+  color: var(--form-dark);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+/* Two Column Form Grid */
+
+.invoice-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Form Fields */
+
+.invoice-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.invoice-form-field span,
+.invoice-form-options legend {
+  color: var(--form-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.invoice-form-field input,
+.invoice-form-field select,
+.invoice-form-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px;
+
+  color: var(--form-dark);
+  background: #ffffff;
+  border: 1px solid var(--form-border);
+  border-radius: 10px;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.invoice-form-field input:focus,
+.invoice-form-field select:focus,
+.invoice-form-field textarea:focus {
+  border-color: var(--form-primary);
+  box-shadow: 0 0 0 3px #7ca9c220;
+}
+
+.invoice-form-field input::placeholder,
+.invoice-form-field textarea::placeholder {
+  color: #94a3b8;
+}
+
+.invoice-form-field input[readonly] {
+  color: var(--form-text);
+  background: #f1f5f9;
+  cursor: default;
+}
+
+.invoice-form-field textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Radio Option Groups */
+
+.invoice-form-options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.invoice-form-options legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.invoice-form-option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.invoice-form-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+
+  min-height: 42px;
+  padding: 10px 14px;
+
+  color: var(--form-text);
+  background: #ffffff;
+  border: 1px solid var(--form-border);
+  border-radius: 10px;
+
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    color 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.invoice-form-option:hover {
+  background: #f1f6f9;
+}
+
+.invoice-form-option.selected {
+  color: var(--form-dark);
+  background: #eaf2f7;
+  border-color: var(--form-primary);
+}
+
+.invoice-form-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.invoice-form-option:focus-within {
+  outline: 2px solid var(--form-primary);
+  outline-offset: 3px;
+}
+
+/* Tablet Responsive */
+
+@media (max-width: 1023px) {
+  .invoice-form-section {
+    padding: 20px;
+  }
+
+  .invoice-form-grid {
+    gap: 14px;
+  }
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .invoice-form {
+    gap: 14px;
+  }
+
+  .invoice-form-section {
+    gap: 15px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .invoice-form-section h3 {
+    font-size: 15px;
+  }
+
+  .invoice-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .invoice-form-field input,
+  .invoice-form-field select,
+  .invoice-form-field textarea {
+    font-size: 16px;
+  }
+
+  .invoice-form-option-group {
+    gap: 8px;
+  }
+
+  .invoice-form-option {
+    padding: 10px 8px;
+    font-size: 11px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-form * {
+    transition: none;
+  }
+}

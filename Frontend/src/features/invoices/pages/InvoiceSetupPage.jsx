@@ -15,7 +15,7 @@ import {
 } from "../services/invoiceApi";
 
 // Styles
-import "../styles/InvoiceSetup.css";
+import "../styles/InvoiceSetupPage.css";
 
 function InvoiceSetupPage() {
   const navigate = useNavigate();

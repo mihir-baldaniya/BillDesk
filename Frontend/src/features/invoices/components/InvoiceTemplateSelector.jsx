@@ -1,7 +1,6 @@
 // Imports
 import { FiCheck } from "react-icons/fi";
-import "../styles/InvoiceSetup.css";
-
+import "../styles/InvoiceTemplateSelector.css";
 // Invoice Template Thumbnail
 function TemplateThumbnail({ template }) {
   return (

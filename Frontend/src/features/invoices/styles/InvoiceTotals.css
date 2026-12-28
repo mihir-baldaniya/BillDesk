@@ -1,0 +1,129 @@
+/* Invoice Totals Theme */
+
+.invoice-totals-section {
+  --totals-primary: #7ca9c2;
+  --totals-dark: #071e39;
+  --totals-text: #64748b;
+  --totals-border: #dfe7ed;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--totals-border);
+  border-radius: 18px;
+
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.invoice-totals-section * {
+  box-sizing: border-box;
+}
+
+/* Section Header */
+
+.invoice-totals-section h3 {
+  margin: 0;
+  color: var(--totals-dark);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+/* Calculation List */
+
+.invoice-totals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--totals-border);
+}
+
+/* Calculation Rows */
+
+.invoice-totals-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.invoice-totals-row span {
+  color: var(--totals-text);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.invoice-totals-row strong {
+  color: var(--totals-dark);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Final Invoice Amount */
+
+.invoice-totals-final {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 22px;
+  color: #ffffff;
+  background: var(--totals-dark);
+  border-radius: 14px;
+}
+
+.invoice-totals-final span {
+  color: #a8c2d4;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.invoice-totals-final strong {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.invoice-totals-final small {
+  color: #a8c2d4;
+  font-size: 11px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .invoice-totals-section {
+    gap: 16px;
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .invoice-totals-section h3 {
+    font-size: 15px;
+  }
+
+  .invoice-totals-list {
+    gap: 13px;
+    padding-bottom: 16px;
+  }
+
+  .invoice-totals-row span {
+    font-size: 12px;
+  }
+
+  .invoice-totals-row strong {
+    font-size: 13px;
+  }
+
+  .invoice-totals-final {
+    padding: 18px;
+    border-radius: 12px;
+  }
+}

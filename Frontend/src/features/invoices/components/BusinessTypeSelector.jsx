@@ -15,7 +15,7 @@ import {
   FiCheck,
 } from "react-icons/fi";
 
-import "../styles/InvoiceSetup.css";
+import "../styles/BusinessTypeSelector.css";
 
 // Business Category Icons
 const businessIcons = {
