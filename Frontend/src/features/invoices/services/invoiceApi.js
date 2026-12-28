@@ -101,3 +101,35 @@ export async function deleteInvoice(id, token) {
 
   return response.data;
 }
+
+// GET - Download Invoice PDF
+export async function downloadInvoicePdf(id, token) {
+  const response = await axios.get(`${API_URL}/invoice/${id}/pdf`, {
+    headers: getHeaders(token),
+    responseType: "blob",
+    validateStatus: () => true,
+  });
+
+  // Handle API Errors
+  if (response.status !== 200) {
+    let message = "Unable to download invoice";
+
+    if (response.data.type.includes("application/json")) {
+      const result = await response.data
+        .text()
+        .then(JSON.parse)
+        .catch(() => null);
+
+      message = result?.message ?? message;
+    }
+
+    throw new Error(message);
+  }
+
+  // Verify PDF Response
+  if (!response.data.type.includes("application/pdf")) {
+    throw new Error("Invalid PDF response");
+  }
+
+  return response.data;
+}

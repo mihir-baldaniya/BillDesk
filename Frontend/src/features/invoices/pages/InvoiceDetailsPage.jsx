@@ -1,17 +1,13 @@
 // Imports
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import {
-  FiArrowLeft,
-  FiEdit2,
-  FiCheckCircle,
-  FiTrash2,
-} from "react-icons/fi";
+import { FiArrowLeft, FiEdit2, FiCheckCircle, FiTrash2 } from "react-icons/fi";
 
 // Invoice Components
 import InvoiceTotals from "../components/InvoiceTotals";
 import InvoicePreview from "../components/InvoicePreview";
 import InvoicePrint from "../components/InvoicePrint";
+import InvoiceDownload from "../components/InvoiceDownload";
 
 // Invoice APIs
 import {
@@ -109,10 +105,7 @@ function InvoiceDetailsPage() {
       } catch (error) {
         if (active === false) return;
 
-        setError(
-          error.response?.data?.message ??
-            "Unable to load invoice",
-        );
+        setError(error.response?.data?.message ?? "Unable to load invoice");
       } finally {
         if (active) setLoading(false);
       }
@@ -139,11 +132,7 @@ function InvoiceDetailsPage() {
     setError("");
 
     try {
-      const result = await updateInvoiceStatus(
-        id,
-        { status: "issued" },
-        token,
-      );
+      const result = await updateInvoiceStatus(id, { status: "issued" }, token);
 
       if (result.status === false) {
         setError(result.message);
@@ -196,10 +185,7 @@ function InvoiceDetailsPage() {
 
       navigate("/invoices", { replace: true });
     } catch (error) {
-      setError(
-        error.response?.data?.message ??
-          "Unable to delete invoice",
-      );
+      setError(error.response?.data?.message ?? "Unable to delete invoice");
     } finally {
       setProcessing(false);
     }
@@ -241,11 +227,10 @@ function InvoiceDetailsPage() {
 
   const customerName = client.isWalkIn
     ? "Walk-in Customer"
-    : client.name ?? "—";
+    : (client.name ?? "—");
 
   // Saved Business Snapshot
-  const businessSnapshot =
-    invoice.businessInfo ?? invoice.businessSnapshot;
+  const businessSnapshot = invoice.businessInfo ?? invoice.businessSnapshot;
 
   const business = {
     ...businessSnapshot,
@@ -329,7 +314,8 @@ function InvoiceDetailsPage() {
 
             <div className="invoice-details-amount-dates">
               <span>
-                Issued: {invoice.status === "draft"
+                Issued:{" "}
+                {invoice.status === "draft"
                   ? "Not issued"
                   : formatDate(invoice.issuedAt)}
               </span>
@@ -339,13 +325,26 @@ function InvoiceDetailsPage() {
           </section>
 
           {/* Invoice Actions */}
+          {/* Invoice Actions */}
           <div className="invoice-details-actions">
+            {/* Print and Download Invoice */}
             {businessSnapshot ? (
-              <InvoicePrint invoice={savedInvoice} />
+              <>
+                <InvoicePrint invoice={savedInvoice} />
+
+                <InvoiceDownload
+                  invoice={savedInvoice}
+                  token={token}
+                  disabled={processing}
+                  onError={setError}
+                />
+              </>
             ) : null}
 
+            {/* Draft Invoice Actions */}
             {invoice.status === "draft" ? (
               <>
+                {/* Edit Draft */}
                 <button
                   type="button"
                   disabled={processing}
@@ -355,6 +354,7 @@ function InvoiceDetailsPage() {
                   Edit Draft
                 </button>
 
+                {/* Issue Invoice */}
                 <button
                   type="button"
                   className="issue"
@@ -365,6 +365,7 @@ function InvoiceDetailsPage() {
                   Issue Invoice
                 </button>
 
+                {/* Delete Draft */}
                 <button
                   type="button"
                   className="delete"
@@ -444,10 +445,7 @@ function InvoiceDetailsPage() {
             ) : (
               <div className="invoice-details-items">
                 {items.map((item, index) => (
-                  <div
-                    className="invoice-details-item"
-                    key={item._id ?? index}
-                  >
+                  <div className="invoice-details-item" key={item._id ?? index}>
                     <div className="invoice-details-item-info">
                       <h4>{item.description}</h4>
 
@@ -458,9 +456,7 @@ function InvoiceDetailsPage() {
                       </p>
 
                       {item.discountRate > 0 ? (
-                        <small>
-                          Discount: {item.discountRate / 100}%
-                        </small>
+                        <small>Discount: {item.discountRate / 100}%</small>
                       ) : null}
 
                       {item.taxRate > 0 ? (
@@ -480,9 +476,7 @@ function InvoiceDetailsPage() {
                       )}
                     </div>
 
-                    <strong>
-                      {formatAmount(item.totalAmount, currency)}
-                    </strong>
+                    <strong>{formatAmount(item.totalAmount, currency)}</strong>
                   </div>
                 ))}
               </div>

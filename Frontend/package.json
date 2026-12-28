@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:invoice": "esbuild src/features/invoices/pdf/renderInvoice.jsx --bundle --platform=node --format=cjs --jsx=automatic --outfile=../Backend/generated/invoiceRenderer.cjs --loader:.png=dataurl --loader:.jpg=dataurl --loader:.jpeg=dataurl --loader:.webp=dataurl --loader:.svg=dataurl --loader:.woff2=dataurl"
   },
   "dependencies": {
     "axios": "^1.22.0",
@@ -24,6 +25,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
     "oxlint": "^1.97.0",
     "vite": "^8.4.3"
   }

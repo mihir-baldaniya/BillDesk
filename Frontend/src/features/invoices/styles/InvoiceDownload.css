@@ -1,0 +1,31 @@
+/* Download Invoice Button */
+.invoice-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  color: #071e39;
+  background: #eaf2f7;
+  border: 1px solid #dce6ed;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invoice-download-btn:hover:not(:disabled) {
+  background: #dcebf5;
+}
+
+.invoice-download-btn svg {
+  font-size: 16px;
+}
+
+/* Disabled State */
+.invoice-download-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

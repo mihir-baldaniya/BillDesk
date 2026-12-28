@@ -313,7 +313,6 @@ const invoiceTotalsSchema = new mongoose.Schema(
 // PDF Information Schema
 const pdfInfoSchema = new mongoose.Schema(
   {
-    // Cloudinary PDF Reference
     publicId: {
       type: String,
       required: true,
