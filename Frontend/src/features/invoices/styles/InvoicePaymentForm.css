@@ -1,0 +1,171 @@
+/* Payment Form */
+.invoice-payment-form {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 16px;
+}
+
+/* Payment Header */
+.invoice-payment-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.invoice-payment-header h3 {
+  margin: 0 0 8px;
+  color: #071e39;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.invoice-payment-header span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.invoice-payment-header strong {
+  color: #071e39;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Payment Form Layout */
+.invoice-payment-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.invoice-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Form Fields */
+.invoice-payment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.invoice-payment-field span {
+  color: #071e39;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.invoice-payment-field input,
+.invoice-payment-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 12px 14px;
+  color: #071e39;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 9px;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Field Focus */
+.invoice-payment-field input:focus,
+.invoice-payment-field select:focus {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px #7ca9c220;
+}
+
+.invoice-payment-field input::placeholder {
+  color: #94a3b8;
+}
+
+/* Payment Method Dropdown */
+.invoice-payment-field select {
+  cursor: pointer;
+}
+
+.invoice-payment-field select option {
+  color: #071e39;
+  background: #ffffff;
+}
+
+/* Submit Button */
+.invoice-payment-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  color: #ffffff;
+  background: #071e39;
+  border: none;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.invoice-payment-submit:hover {
+  background: #326d88;
+}
+
+.invoice-payment-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.invoice-payment-submit:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Error Message */
+.invoice-payment-error {
+  margin: 0;
+  padding: 12px 14px;
+  color: #b42318;
+  background: #fff4f2;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .invoice-payment-form {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .invoice-payment-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .invoice-payment-header strong {
+    font-size: 24px;
+  }
+
+  .invoice-payment-field input,
+  .invoice-payment-field select {
+    font-size: 16px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .invoice-payment-form * {
+    transition: none;
+  }
+}

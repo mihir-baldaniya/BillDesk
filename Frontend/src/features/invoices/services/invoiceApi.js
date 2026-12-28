@@ -126,10 +126,54 @@ export async function downloadInvoicePdf(id, token) {
     throw new Error(message);
   }
 
-  // Verify PDF Response
-  if (!response.data.type.includes("application/pdf")) {
+  // Validate PDF Response
+  if (response.data.type.includes("application/pdf") === false) {
     throw new Error("Invalid PDF response");
   }
+
+  return response.data;
+}
+
+// POST - Share Invoice by Email
+export async function shareInvoiceEmail(id, token) {
+  const response = await axios.post(
+    `${API_URL}/invoice/${id}/share/email`,
+    {},
+    {
+      headers: getHeaders(token),
+    },
+  );
+
+  return response.data;
+}
+
+// POST - Record Invoice Payment
+export async function recordInvoicePayment(id, data, token) {
+  const response = await axios.post(`${API_URL}/invoice/${id}/payments`, data, {
+    headers: getHeaders(token),
+  });
+
+  return response.data;
+}
+
+// GET - Invoice Payment History
+export async function getInvoicePayments(id, token) {
+  const response = await axios.get(`${API_URL}/invoice/${id}/payments`, {
+    headers: getHeaders(token),
+  });
+
+  return response.data;
+}
+
+// PATCH - Reverse Invoice Payment
+export async function voidInvoicePayment(id, paymentId, token) {
+  const response = await axios.patch(
+    `${API_URL}/invoice/${id}/payments/${paymentId}/void`,
+    {},
+    {
+      headers: getHeaders(token),
+    },
+  );
 
   return response.data;
 }

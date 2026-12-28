@@ -8,12 +8,16 @@ import InvoiceTotals from "../components/InvoiceTotals";
 import InvoicePreview from "../components/InvoicePreview";
 import InvoicePrint from "../components/InvoicePrint";
 import InvoiceDownload from "../components/InvoiceDownload";
+import InvoiceShare from "../components/InvoiceShare";
+import InvoicePaymentForm from "../components/InvoicePaymentForm";
+import InvoicePaymentHistory from "../components/InvoicePaymentHistory";
 
 // Invoice APIs
 import {
   getInvoice,
   updateInvoiceStatus,
   deleteInvoice,
+  getInvoicePayments,
 } from "../services/invoiceApi";
 
 // Utilities
@@ -24,6 +28,21 @@ import "../styles/InvoiceDetailsPage.css";
 
 // Environment Variables
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY;
+
+// Tax Mode Labels
+const taxModes = {
+  none: "Non-GST",
+  "cgst-sgst": "CGST + SGST",
+  igst: "IGST",
+};
+
+// Document Layout Labels
+const documentLayouts = {
+  full: "Full",
+  a4: "A4",
+  mobile: "Mobile",
+  long: "Long",
+};
 
 // Format Invoice Date
 function formatDate(date) {
@@ -44,43 +63,31 @@ function formatAmount(amount, currency) {
   return formatCurrency(amount, currency);
 }
 
-// Tax Mode Labels
-const taxModes = {
-  none: "Non-GST",
-  "cgst-sgst": "CGST + SGST",
-  igst: "IGST",
-};
-
-// Document Layout Labels
-const documentLayouts = {
-  full: "Full",
-  a4: "A4",
-  mobile: "Mobile",
-  long: "Long",
-};
-
-// Prepare Saved Invoice Totals
-function prepareTotals(totals) {
-  return {
-    ...totals,
-    discount: totals.discountAmount,
-    cgst: totals.cgstAmount,
-    sgst: totals.sgstAmount,
-    igst: totals.igstAmount,
-    total: totals.totalAmount,
-  };
-}
-
 function InvoiceDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams();
   const token = localStorage.getItem(TOKEN_KEY);
 
-  // Page States
+  // Invoice States
   const [invoice, setInvoice] = useState(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
+
+  // Payment States
+  const [paymentData, setPaymentData] = useState(null);
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
+
+  // Invoice Status
+  const invoiceStatus = invoice?.status;
+  const loadedInvoiceId = invoice?._id;
+
+  const canShare = ["issued", "sent"].includes(invoiceStatus);
+
+  const canViewPayments = ["issued", "sent", "cancelled"].includes(
+    invoiceStatus,
+  );
 
   // Get Saved Invoice
   useEffect(() => {
@@ -118,6 +125,49 @@ function InvoiceDetailsPage() {
     };
   }, [id, token]);
 
+  // Get Invoice Payments
+  useEffect(() => {
+    setPaymentData(null);
+    setPaymentError("");
+    setPaymentLoading(false);
+
+    if (loadedInvoiceId !== id) return;
+    if (canViewPayments === false) return;
+
+    let active = true;
+
+    async function loadPayments() {
+      setPaymentLoading(true);
+
+      try {
+        const result = await getInvoicePayments(id, token);
+
+        if (active === false) return;
+
+        if (result.status === false) {
+          setPaymentError(result.message);
+          return;
+        }
+
+        setPaymentData(result.data);
+      } catch (error) {
+        if (active === false) return;
+
+        setPaymentError(
+          error.response?.data?.message ?? "Unable to load payments",
+        );
+      } finally {
+        if (active) setPaymentLoading(false);
+      }
+    }
+
+    loadPayments();
+
+    return () => {
+      active = false;
+    };
+  }, [id, token, loadedInvoiceId, canViewPayments]);
+
   // Issue Draft Invoice
   async function handleIssueInvoice() {
     if (processing) return;
@@ -139,15 +189,16 @@ function InvoiceDetailsPage() {
         return;
       }
 
+      setInvoice((previous) => ({
+        ...previous,
+        status: "issued",
+      }));
+
+      // Refresh Saved Invoice
       const updatedInvoice = await getInvoice(id, token);
 
       if (updatedInvoice.status === false) {
-        setInvoice((previous) => ({
-          ...previous,
-          status: "issued",
-        }));
-
-        setError("Invoice issued. Refresh to load updated details.");
+        setError("Invoice issued. Please refresh to load updated details.");
         return;
       }
 
@@ -155,7 +206,7 @@ function InvoiceDetailsPage() {
     } catch (error) {
       setError(
         error.response?.data?.message ??
-          "Unable to complete the request. Please refresh.",
+          "Unable to complete request. Please refresh.",
       );
     } finally {
       setProcessing(false);
@@ -202,7 +253,7 @@ function InvoiceDetailsPage() {
   }
 
   // Invoice Not Found
-  if (!invoice) {
+  if (invoice === null) {
     return (
       <div className="invoice-details-state">
         <p role="alert">{error ? error : "Invoice not found"}</p>
@@ -223,13 +274,23 @@ function InvoiceDetailsPage() {
   const currency = invoice.currency ?? "INR";
   const client = invoice.clientInfo ?? {};
   const items = invoice.items ?? [];
-  const totals = prepareTotals(invoice.totals ?? {});
+  const savedTotals = invoice.totals ?? {};
 
   const customerName = client.isWalkIn
     ? "Walk-in Customer"
     : (client.name ?? "—");
 
-  // Saved Business Snapshot
+  // Invoice Totals
+  const totals = {
+    ...savedTotals,
+    discount: savedTotals.discountAmount,
+    cgst: savedTotals.cgstAmount,
+    sgst: savedTotals.sgstAmount,
+    igst: savedTotals.igstAmount,
+    total: savedTotals.totalAmount,
+  };
+
+  // Business Information
   const businessSnapshot = invoice.businessInfo ?? invoice.businessSnapshot;
 
   const business = {
@@ -239,17 +300,20 @@ function InvoiceDetailsPage() {
     documentLabel: invoice.documentLabel,
   };
 
-  // Prepare Items for Invoice Templates
+  // Invoice Items for Template
   const templateItems = items.map((item) => ({
     ...item,
     lineTotal: item.totalAmount,
   }));
 
-  // Support Existing Invoices Without Document Layout
-  const fallbackLayout = invoice.paperSize === "A4" ? "a4" : "long";
+  // Invoice Document Layout
+  const fallbackLayout = ["58mm", "80mm"].includes(invoice.paperSize)
+    ? "long"
+    : "a4";
+
   const documentLayout = invoice.documentLayout ?? fallbackLayout;
 
-  // Prepare Saved Invoice for Preview and Printing
+  // Invoice Preview, Print and Share Data
   const savedInvoice = {
     ...invoice,
     businessInfo: businessSnapshot,
@@ -270,7 +334,7 @@ function InvoiceDetailsPage() {
     { label: "Tax Pricing", value: invoice.taxPricing },
   ];
 
-  // Customer Information
+  // Customer Details
   const customerInformation = [
     { label: "Name", value: customerName },
     { label: "Phone", value: client.phone },
@@ -325,9 +389,7 @@ function InvoiceDetailsPage() {
           </section>
 
           {/* Invoice Actions */}
-          {/* Invoice Actions */}
           <div className="invoice-details-actions">
-            {/* Print and Download Invoice */}
             {businessSnapshot ? (
               <>
                 <InvoicePrint invoice={savedInvoice} />
@@ -338,13 +400,21 @@ function InvoiceDetailsPage() {
                   disabled={processing}
                   onError={setError}
                 />
+
+                {canShare ? (
+                  <InvoiceShare
+                    key={invoice._id}
+                    invoice={savedInvoice}
+                    token={token}
+                    disabled={processing}
+                  />
+                ) : null}
               </>
             ) : null}
 
             {/* Draft Invoice Actions */}
             {invoice.status === "draft" ? (
               <>
-                {/* Edit Draft */}
                 <button
                   type="button"
                   disabled={processing}
@@ -354,7 +424,6 @@ function InvoiceDetailsPage() {
                   Edit Draft
                 </button>
 
-                {/* Issue Invoice */}
                 <button
                   type="button"
                   className="issue"
@@ -365,7 +434,6 @@ function InvoiceDetailsPage() {
                   Issue Invoice
                 </button>
 
-                {/* Delete Draft */}
                 <button
                   type="button"
                   className="delete"
@@ -416,7 +484,7 @@ function InvoiceDetailsPage() {
             </dl>
           </section>
 
-          {/* Business-Specific Information */}
+          {/* Additional Business Information */}
           {Object.keys(invoice.additionalFields ?? {}).length > 0 ? (
             <section className="invoice-details-card">
               <h3>Additional Information</h3>
@@ -436,7 +504,7 @@ function InvoiceDetailsPage() {
             </section>
           ) : null}
 
-          {/* Invoice Items */}
+          {/* Items and Services */}
           <section className="invoice-details-card">
             <h3>Items & Services</h3>
 
@@ -491,7 +559,44 @@ function InvoiceDetailsPage() {
             taxPricing={invoice.taxPricing}
           />
 
-          {/* Notes */}
+          {/* Payment Management */}
+          {canViewPayments ? (
+            <div className="invoice-details-payments">
+              {paymentLoading ? <p>Loading payments...</p> : null}
+
+              {paymentError ? (
+                <p className="invoice-details-payment-error" role="alert">
+                  {paymentError}
+                </p>
+              ) : null}
+
+              {paymentData ? (
+                <>
+                  {/* Record Payment */}
+                  {canShare ? (
+                    <InvoicePaymentForm
+                      key={id}
+                      invoiceId={id}
+                      paymentData={paymentData}
+                      token={token}
+                      onPaymentRecorded={setPaymentData}
+                    />
+                  ) : null}
+
+                  {/* Payment History */}
+                  <InvoicePaymentHistory
+                    key={id}
+                    invoiceId={id}
+                    paymentData={paymentData}
+                    token={token}
+                    onPaymentRecorded={setPaymentData}
+                  />
+                </>
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* Invoice Notes */}
           {invoice.notes ? (
             <section className="invoice-details-card">
               <h3>Notes</h3>
@@ -510,7 +615,7 @@ function InvoiceDetailsPage() {
           ) : null}
         </div>
 
-        {/* Saved Invoice Document */}
+        {/* Saved Invoice Preview */}
         <aside className="invoice-details-document">
           {businessSnapshot ? (
             <InvoicePreview

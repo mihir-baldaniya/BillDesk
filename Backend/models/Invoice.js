@@ -337,6 +337,41 @@ const pdfInfoSchema = new mongoose.Schema(
   { _id: false },
 );
 
+// Invoice Payment Schema
+const invoicePaymentSchema = new mongoose.Schema({
+  amount: {
+    type: Number,
+    required: true,
+    min: 1,
+    validate: Number.isSafeInteger,
+  },
+  method: {
+    type: String,
+    enum: ["cash", "upi", "bank-transfer", "card", "cheque", "other"],
+    required: true,
+  },
+  paymentDate: {
+    type: Date,
+    default: Date.now,
+  },
+  reference: {
+    type: String,
+    default: "",
+  },
+  notes: {
+    type: String,
+    default: "",
+  },
+  recordedAt: {
+    type: Date,
+    default: Date.now,
+  },
+  voidedAt: {
+    type: Date,
+    default: null,
+  },
+});
+
 // Main Invoice Schema
 const invoiceSchema = new mongoose.Schema(
   {
@@ -493,6 +528,26 @@ const invoiceSchema = new mongoose.Schema(
       default: () => ({}),
     },
 
+    // Payment Management
+    payments: {
+      type: [invoicePaymentSchema],
+      default: [],
+      select: false,
+    },
+
+    paidAmount: {
+      type: Number,
+      min: 0,
+      default: 0,
+      validate: Number.isSafeInteger,
+    },
+
+    paymentStatus: {
+      type: String,
+      enum: ["unpaid", "partially_paid", "paid"],
+      default: "unpaid",
+    },
+
     // Business-Specific Information
     additionalFields: {
       type: Map,
@@ -572,10 +627,7 @@ invoiceSchema.index({ userId: 1, "clientInfo.clientId": 1 });
 invoiceSchema.index({ userId: 1, dueDate: 1 });
 
 // Prevent Duplicate Annual Invoice Sequences
-invoiceSchema.index(
-  { invoiceYear: 1, invoiceSequence: 1 },
-  { unique: true },
-);
+invoiceSchema.index({ invoiceYear: 1, invoiceSequence: 1 }, { unique: true });
 
 // Export Invoice Model
 const Invoice = mongoose.model("invoices", invoiceSchema);

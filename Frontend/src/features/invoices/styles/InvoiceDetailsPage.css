@@ -605,3 +605,21 @@
     width: 100%;
   }
 }
+
+/* Payment Management */
+.invoice-details-payments {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Payment Error */
+.invoice-details-payment-error {
+  margin: 0;
+  padding: 14px;
+  color: #b42318;
+  background: #fff4f2;
+  border-radius: 10px;
+  font-size: 13px;
+} 
