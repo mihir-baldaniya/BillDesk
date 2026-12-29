@@ -2,21 +2,57 @@ const mongoose = require("mongoose");
 const Invoice = require("../models/Invoice");
 const Client = require("../models/Client");
 const Item = require("../models/Item");
-// Utilities
+const Expense = require("../models/Expense");
+
 const { getDashboardDateRange } = require("../utils/dashboardDateRange");
 
-// Active Invoice Statuses
 const activeStatuses = ["issued", "sent"];
+
+// Calculate Currency-wise Cash Flow
+function getCashFlow(amounts, monthlyPayments, monthlyExpenses) {
+  const currencies = [
+    ...new Set([
+      ...amounts.map((item) => item.currency),
+      ...monthlyPayments.map((item) => item.currency),
+      ...monthlyExpenses.map((item) => item.currency),
+    ]),
+  ];
+
+  return currencies.map((currency) => {
+    const receivedAmount = monthlyPayments
+      .filter((item) => item.currency === currency)
+      .reduce((total, item) => total + item.receivedAmount, 0);
+
+    const totalExpenses = monthlyExpenses
+      .filter((item) => item.currency === currency)
+      .reduce((total, item) => total + item.totalExpenses, 0);
+
+    return {
+      currency,
+      receivedAmount,
+      totalExpenses,
+      netCashFlow: receivedAmount - totalExpenses,   // Ye function currency-wise received payments aur expenses calculate karta hai.
+
+    };
+  });
+}
 
 // GET - Dashboard Information
 async function handleDashboardGet(req, resp) {
   resp.set("Cache-Control", "no-store");
 
   try {
-    const userId = req.user.id;
+    const userId = req.user?.id;
+
+    if (!mongoose.isObjectIdOrHexString(userId)) {
+      return resp.status(401).json({
+        status: false,
+        message: "Invalid user account",
+      });
+    }
+
     const ownerId = new mongoose.Types.ObjectId(userId);
 
-    // Validate Date Range
     const dateRange = getDashboardDateRange(req.query);
 
     if (!dateRange) {
@@ -28,20 +64,18 @@ async function handleDashboardGet(req, resp) {
 
     const { from, to, startDate, endDate } = dateRange;
 
-    // Current Date
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
 
-    // Invoice Date Filter
+    // Invoice Filters
     const invoiceFilter = {
-      userId,
+      userId: ownerId,
       invoiceDate: {
         $gte: startDate,
         $lt: endDate,
       },
     };
 
-    // Active Invoice Filter
     const activeInvoiceFilter = {
       ...invoiceFilter,
       status: { $in: activeStatuses },
@@ -49,28 +83,26 @@ async function handleDashboardGet(req, resp) {
 
     // Client Statistics
     const totalClients = await Client.countDocuments({
-      userId,
+      userId: ownerId,
     });
 
     // Item Statistics
     const totalItems = await Item.countDocuments({
-      userId,
+      userId: ownerId,
     });
 
     const activeItems = await Item.countDocuments({
-      userId,
+      userId: ownerId,
       isActive: true,
     });
 
     const inactiveItems = await Item.countDocuments({
-      userId,
+      userId: ownerId,
       isActive: false,
     });
 
     // Invoice Statistics
-    const totalInvoices = await Invoice.countDocuments(
-      invoiceFilter,
-    );
+    const totalInvoices = await Invoice.countDocuments(invoiceFilter);
 
     const draftInvoices = await Invoice.countDocuments({
       ...invoiceFilter,
@@ -111,37 +143,23 @@ async function handleDashboardGet(req, resp) {
     // Overdue Invoices
     const overdueInvoices = await Invoice.countDocuments({
       ...activeInvoiceFilter,
-
       paymentStatus: {
         $in: ["unpaid", "partially_paid"],
       },
-
       dueDate: {
         $ne: null,
         $lt: today,
       },
     });
 
-    // Invoice and Payment Amounts by Currency
+    // Invoice Amounts by Currency
     const invoiceAmounts = await Invoice.aggregate([
-      {
-        $match: {
-          ...activeInvoiceFilter,
-          userId: ownerId,
-        },
-      },
+      { $match: activeInvoiceFilter },
       {
         $group: {
           _id: "$currency",
-
-          totalAmount: {
-            $sum: "$totals.totalAmount",
-          },
-
-          receivedAmount: {
-            $sum: "$paidAmount",
-          },
-
+          totalAmount: { $sum: "$totals.totalAmount" },
+          receivedAmount: { $sum: "$paidAmount" },
           outstandingAmount: {
             $sum: {
               $max: [
@@ -159,7 +177,6 @@ async function handleDashboardGet(req, resp) {
       },
     ]);
 
-    // Format Invoice Amounts
     const amounts = invoiceAmounts.map((item) => ({
       currency: item._id,
       totalAmount: item.totalAmount,
@@ -167,14 +184,9 @@ async function handleDashboardGet(req, resp) {
       outstandingAmount: item.outstandingAmount,
     }));
 
-    // Monthly Sales Statistics
+    // Monthly Sales
     const salesResult = await Invoice.aggregate([
-      {
-        $match: {
-          ...activeInvoiceFilter,
-          userId: ownerId,
-        },
-      },
+      { $match: activeInvoiceFilter },
       {
         $group: {
           _id: {
@@ -185,17 +197,10 @@ async function handleDashboardGet(req, resp) {
                 timezone: "UTC",
               },
             },
-
             currency: "$currency",
           },
-
-          totalAmount: {
-            $sum: "$totals.totalAmount",
-          },
-
-          invoiceCount: {
-            $sum: 1,
-          },
+          totalAmount: { $sum: "$totals.totalAmount" },
+          invoiceCount: { $sum: 1 },
         },
       },
       {
@@ -206,7 +211,6 @@ async function handleDashboardGet(req, resp) {
       },
     ]);
 
-    // Format Monthly Sales
     const monthlySales = salesResult.map((item) => ({
       month: item._id.month,
       currency: item._id.currency,
@@ -222,13 +226,10 @@ async function handleDashboardGet(req, resp) {
           status: { $in: activeStatuses },
         },
       },
-      {
-        $unwind: "$payments",
-      },
+      { $unwind: "$payments" },
       {
         $match: {
           "payments.voidedAt": null,
-
           "payments.paymentDate": {
             $gte: startDate,
             $lt: endDate,
@@ -245,17 +246,10 @@ async function handleDashboardGet(req, resp) {
                 timezone: "UTC",
               },
             },
-
             currency: "$currency",
           },
-
-          receivedAmount: {
-            $sum: "$payments.amount",
-          },
-
-          paymentCount: {
-            $sum: 1,
-          },
+          receivedAmount: { $sum: "$payments.amount" },
+          paymentCount: { $sum: 1 },
         },
       },
       {
@@ -266,7 +260,6 @@ async function handleDashboardGet(req, resp) {
       },
     ]);
 
-    // Format Monthly Payments
     const monthlyPayments = paymentResult.map((item) => ({
       month: item._id.month,
       currency: item._id.currency,
@@ -274,26 +267,72 @@ async function handleDashboardGet(req, resp) {
       paymentCount: item.paymentCount,
     }));
 
+    // Monthly Expenses
+    const expenseResult = await Expense.aggregate([
+      {
+        $match: {
+          userId: ownerId,
+          expenseDate: {
+            $gte: startDate,
+            $lt: endDate,
+          },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            month: {
+              $dateToString: {
+                format: "%Y-%m",
+                date: "$expenseDate",
+                timezone: "UTC",
+              },
+            },
+            currency: "$currency",
+          },
+          totalExpenses: { $sum: "$amount" },
+          expenseCount: { $sum: 1 },
+        },
+      },
+      {
+        $sort: {
+          "_id.month": 1,
+          "_id.currency": 1,
+        },
+      },
+    ]);
+
+    const monthlyExpenses = expenseResult.map((item) => ({
+      month: item._id.month,
+      currency: item._id.currency,
+      totalExpenses: item.totalExpenses,
+      expenseCount: item.expenseCount,
+    }));
+
+    // Cash Flow Summary
+    const cashFlow = getCashFlow(
+      amounts,
+      monthlyPayments,
+      monthlyExpenses,
+    );
+
     // Recent Invoices
     const recentInvoices = await Invoice.find(invoiceFilter)
       .select(
         "invoiceNumber invoiceDate dueDate clientInfo.name status paymentStatus paidAmount currency totals.totalAmount",
       )
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
       .limit(5)
       .lean();
 
-    // Return Dashboard Information
     return resp.status(200).json({
       status: true,
       message: "Dashboard information fetched successfully",
-
       data: {
         dateRange: {
           from,
           to,
         },
-
         summary: {
           totalClients,
           totalItems,
@@ -309,9 +348,11 @@ async function handleDashboardGet(req, resp) {
           unpaidInvoices,
           overdueInvoices,
           amounts,
+          cashFlow,
         },
         monthlySales,
         monthlyPayments,
+        monthlyExpenses,
         recentInvoices,
       },
     });
@@ -325,7 +366,6 @@ async function handleDashboardGet(req, resp) {
   }
 }
 
-// Export Controller
 module.exports = {
   handleDashboardGet,
 };
