@@ -1,33 +1,22 @@
-// Imports
 const Invoice = require("../models/Invoice");
 const { getInvoiceId } = require("../utils/invoiceValidation");
+const { privateSelection, getInvoiceData, } = require("../services/invoiceDataService");
 
-// Invoice Data Service
-const {
-  privateSelection,
-  getInvoiceData,
-} = require("../services/invoiceDataService");
-
-// Sharing Services
+// Invoice Services
 const { generateSavedInvoicePdf } = require("../services/invoicePdfService");
 const { sendInvoiceEmail } = require("../services/invoiceEmailService");
-const { sendInvoiceWhatsApp } = require("../services/invoiceWhatsAppService");
-
-// Allowed Invoice Status
 const shareableStatuses = ["issued", "sent"];
 
-// Common Invoice Sharing Controller
-async function shareInvoice(req, resp, method) {
+// POST - Share Invoice by Email
+async function handleInvoiceShareEmail(req, resp) {
   resp.set("Cache-Control", "no-store");
 
   try {
-    // Find User Invoice
+    // Find User-Owned Invoice
     const result = await Invoice.findOne({
       _id: getInvoiceId(req),
       userId: req.user.id,
-    })
-      .select(privateSelection)
-      .lean();
+    }).select(privateSelection).lean();
 
     if (!result) {
       return resp.status(404).json({
@@ -48,67 +37,34 @@ async function shareInvoice(req, resp, method) {
     const invoice = getInvoiceData(result);
 
     // Validate Customer Email
-    if (method === "email") {
-      const email = invoice.clientInfo?.email ?? "";
+    const email = invoice.clientInfo?.email ?? "";
+    const emailPattern = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
-      if (/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email) === false) {
-        return resp.status(400).json({
-          status: false,
-          message: "Valid customer email is required",
-        });
-      }
-    }
-
-    // Validate Customer Mobile Number
-    if (method === "whatsapp") {
-      const phone = (invoice.clientInfo?.phone ?? "").replace(/[\s()-]/g, "");
-
-      if (/^\+[1-9]\d{7,14}$/.test(phone) === false) {
-        return resp.status(400).json({
-          status: false,
-          message: "Mobile number must include country code",
-        });
-      }
-
-      if (phone !== process.env.WHATSAPP_TEST_RECIPIENT) {
-        return resp.status(400).json({
-          status: false,
-          message: "Only the verified test recipient is allowed",
-        });
-      }
+    if (emailPattern.test(email) === false) {
+      return resp.status(400).json({
+        status: false,
+        message: "Valid customer email is required",
+      });
     }
 
     // Generate Invoice PDF in Memory
     const pdf = await generateSavedInvoicePdf(invoice);
-
-    // Share Invoice by Email
-    if (method === "email") {
-      const mail = await sendInvoiceEmail(invoice, pdf);
-
-      if (mail.accepted.length === 0) {
-        return resp.status(502).json({
-          status: false,
-          message: "Email was not accepted by the mail server",
-        });
-      }
-
-      return resp.status(200).json({
-        status: true,
-        message: "Invoice email accepted for delivery",
+    // Send Invoice PDF by Email
+    const mail = await sendInvoiceEmail(invoice, pdf);
+    // Check Mail Server Response
+    if (mail.accepted.length === 0) {
+      return resp.status(502).json({
+        status: false,
+        message: "Email was not accepted by the mail server",
       });
     }
 
-    // Share Invoice by WhatsApp
-    const whatsapp = await sendInvoiceWhatsApp(invoice, pdf);
-
     return resp.status(200).json({
       status: true,
-      message: "WhatsApp invoice accepted for delivery",
-      data: {
-        messageId: whatsapp.messages?.[0]?.id,
-      },
+      message: "Invoice email accepted for delivery",
     });
   } catch (error) {
+    // Handle Invalid Invoice Input
     if (error.name === "InvoiceInputError") {
       return resp.status(400).json({
         status: false,
@@ -116,27 +72,15 @@ async function shareInvoice(req, resp, method) {
       });
     }
 
-    console.error("Invoice Share Error:", method, error.name);
+    // Handle Server Errors
+    console.error("Invoice Email Error:", error.name);
 
     return resp.status(500).json({
       status: false,
-      message: `Unable to share invoice by ${method}`,
+      message: "Unable to share invoice by email",
     });
   }
 }
-
-// POST - Share Invoice by Email
-function handleInvoiceShareEmail(req, resp) {
-  return shareInvoice(req, resp, "email");
-}
-
-// POST - Share Invoice by WhatsApp
-function handleInvoiceShareWhatsApp(req, resp) {
-  return shareInvoice(req, resp, "whatsapp");
-}
-
-// Export Controllers
 module.exports = {
   handleInvoiceShareEmail,
-  handleInvoiceShareWhatsApp,
 };

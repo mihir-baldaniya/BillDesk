@@ -1,30 +1,11 @@
 // Imports
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
-const verifyToken = require("../middleware/verifyToken");
 
 const route = express.Router();
 
-// Invoice Sharing Request Limit
-const shareLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  limit: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    status: false,
-    message: "Too many requests. Please try again later",
-  },
-});
-
-// Invoice Sharing Controllers
-const {
-  handleInvoiceShareEmail,
-  handleInvoiceShareWhatsApp,
-} = require("../controllers/invoiceShare");
-
-// Invoice PDF Controller
-const { handleInvoicePdfDownload } = require("../controllers/invoicePdf");
+// Authentication Middleware
+const verifyToken = require("../middleware/verifyToken");
 
 // Invoice Preferences Controllers
 const {
@@ -44,12 +25,30 @@ const {
   handleInvoiceDelete,
 } = require("../controllers/Invoice");
 
-// Invoice Payment Controllers
+// Invoice PDF Controller
 const {
-  handlePaymentInsert,
-  handlePaymentGetAll,
-  handlePaymentVoid,
-} = require("../controllers/invoicePayment");
+  handleInvoicePdfDownload,
+} = require("../controllers/invoicePdf");
+
+// Invoice Sharing Controller
+const {
+  handleInvoiceShareEmail,
+} = require("../controllers/invoiceShare");
+
+// Invoice Payment Controllers
+const { handlePaymentInsert, handlePaymentGetAll, handlePaymentVoid, } = require("../controllers/invoicePayment");
+
+// Email Sharing Request Limit
+const shareLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    status: false,
+    message: "Too many sharing requests. Please try again later",
+  },
+});
 
 // GET - Invoice Options
 route.get("/options", verifyToken, handleInvoiceOptions);
@@ -85,10 +84,7 @@ route.delete("/:id", verifyToken, handleInvoiceDelete);
 route.get("/:id/pdf", verifyToken, handleInvoicePdfDownload);
 
 // POST - Share Invoice by Email
-route.post("/:id/share/email", verifyToken, shareLimiter, handleInvoiceShareEmail);
-
-// POST - Share Invoice by WhatsApp
-route.post("/:id/share/whatsapp", verifyToken, shareLimiter, handleInvoiceShareWhatsApp);
+route.post("/:id/share/email", verifyToken, shareLimiter, handleInvoiceShareEmail,);
 
 // POST - Record Invoice Payment
 route.post("/:id/payments", verifyToken, handlePaymentInsert);
@@ -97,7 +93,11 @@ route.post("/:id/payments", verifyToken, handlePaymentInsert);
 route.get("/:id/payments", verifyToken, handlePaymentGetAll);
 
 // PATCH - Reverse Invoice Payment
-route.patch("/:id/payments/:paymentId/void", verifyToken, handlePaymentVoid);
+route.patch(
+  "/:id/payments/:paymentId/void",
+  verifyToken,
+  handlePaymentVoid,
+);
 
 // Export Routes
 module.exports = route;

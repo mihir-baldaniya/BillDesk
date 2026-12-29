@@ -86,9 +86,13 @@ export async function updateInvoice(id, data, token) {
 
 // PATCH - Update Invoice Status
 export async function updateInvoiceStatus(id, data, token) {
-  const response = await axios.patch(`${API_URL}/invoice/${id}/status`, data, {
-    headers: getHeaders(token),
-  });
+  const response = await axios.patch(
+    `${API_URL}/invoice/${id}/status`,
+    data,
+    {
+      headers: getHeaders(token),
+    },
+  );
 
   return response.data;
 }
@@ -127,7 +131,7 @@ export async function downloadInvoicePdf(id, token) {
   }
 
   // Validate PDF Response
-  if (response.data.type.includes("application/pdf") === false) {
+  if (!response.data.type.includes("application/pdf")) {
     throw new Error("Invalid PDF response");
   }
 
@@ -149,18 +153,25 @@ export async function shareInvoiceEmail(id, token) {
 
 // POST - Record Invoice Payment
 export async function recordInvoicePayment(id, data, token) {
-  const response = await axios.post(`${API_URL}/invoice/${id}/payments`, data, {
-    headers: getHeaders(token),
-  });
+  const response = await axios.post(
+    `${API_URL}/invoice/${id}/payments`,
+    data,
+    {
+      headers: getHeaders(token),
+    },
+  );
 
   return response.data;
 }
 
 // GET - Invoice Payment History
 export async function getInvoicePayments(id, token) {
-  const response = await axios.get(`${API_URL}/invoice/${id}/payments`, {
-    headers: getHeaders(token),
-  });
+  const response = await axios.get(
+    `${API_URL}/invoice/${id}/payments`,
+    {
+      headers: getHeaders(token),
+    },
+  );
 
   return response.data;
 }

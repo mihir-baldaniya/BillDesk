@@ -2,54 +2,75 @@
 import { useEffect, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { FiShare2, FiFileText, FiChevronRight } from "react-icons/fi";
-import { SiWhatsapp, SiGmail } from "react-icons/si";
+import { FaWhatsapp } from "react-icons/fa";
+import { SiGmail } from "react-icons/si";
 
-// Invoice APIs
+// APIs
 import {
   downloadInvoicePdf,
   shareInvoiceEmail,
 } from "../services/invoiceApi";
 
+// Utilities
+import {
+  createInvoiceFile,
+  canShareInvoice,
+  shareInvoiceFile,
+  downloadInvoiceFile,
+  openCustomerWhatsApp,
+} from "../utils/invoiceShare";
+
 // Styles
 import "../styles/InvoiceShare.css";
 
 function InvoiceShare({ invoice, token, disabled = false }) {
-  // Share Modal States
+  // Modal State
   const [show, setShow] = useState(false);
+
+  // PDF States
+  const [pdfFile, setPdfFile] = useState(null);
   const [pdfUrl, setPdfUrl] = useState("");
+
+  // Sharing States
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
-  const [previewError, setPreviewError] = useState("");
   const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+
+  // Invoice Information
+  const invoiceId = invoice._id;
+  const invoiceNumber = invoice.invoiceNumber;
 
   // Customer Information
-  const customerEmail = invoice.clientInfo?.email ?? "";
-  const customerPhone = invoice.clientInfo?.phone ?? "";
-  const filename = `${invoice.invoiceNumber}.pdf`;
+  const customer = invoice.clientInfo ?? {};
+  const phone = customer.phone ?? "";
+  const email = customer.email ?? "";
 
-  // Generate PDF Preview
+  // Prepare Invoice PDF
   useEffect(() => {
-    if (show === false) return;
+    if (!show) return;
 
     let active = true;
-    let url = "";
+    let previewUrl = "";
 
     async function loadPdf() {
       setLoading(true);
-      setPreviewError("");
 
       try {
-        const pdf = await downloadInvoicePdf(invoice._id, token);
+        const pdf = await downloadInvoicePdf(invoiceId, token);
 
-        if (active === false) return;
+        if (!active) return;
 
-        url = URL.createObjectURL(pdf);
-        setPdfUrl(url);
+        const file = createInvoiceFile(pdf, invoiceNumber);
+
+        previewUrl = URL.createObjectURL(file);
+
+        setPdfFile(file);
+        setPdfUrl(previewUrl);
       } catch (error) {
-        if (active === false) return;
+        if (!active) return;
 
-        setPreviewError(error.message ?? "Unable to load PDF preview");
+        setError(error.message ?? "Unable to prepare invoice PDF");
       } finally {
         if (active) setLoading(false);
       }
@@ -57,19 +78,23 @@ function InvoiceShare({ invoice, token, disabled = false }) {
 
     loadPdf();
 
+    // Release PDF Preview
     return () => {
       active = false;
 
-      if (url) URL.revokeObjectURL(url);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
     };
-  }, [show, invoice._id, token]);
+  }, [show, invoiceId, invoiceNumber, token]);
 
   // Open Share Modal
   function handleOpen() {
+    setPdfFile(null);
+    setPdfUrl("");
     setError("");
     setSuccess("");
-    setPdfUrl("");
-    setPreviewError("");
+    setLoading(true);
     setShow(true);
   }
 
@@ -78,35 +103,90 @@ function InvoiceShare({ invoice, token, disabled = false }) {
     if (sending) return;
 
     setShow(false);
+    setPdfFile(null);
     setPdfUrl("");
+    setSuccess("");
+    setError("");
   }
 
-  // Share Invoice by Email
-  async function handleEmailShare() {
-    if (sending) return;
-
-    const confirmed = window.confirm(
-      `Send invoice PDF to ${customerEmail}?`,
-    );
-
-    if (confirmed === false) return;
-
-    setSending(true);
+  // Share Invoice Using Native Menu
+  async function handleWhatsAppShare() {
     setError("");
     setSuccess("");
 
+    if (!pdfFile) return;
+
+    if (!canShareInvoice(pdfFile)) {
+      handleWhatsAppFallback();
+      return;
+    }
+
+    setSending(true);
+
     try {
-      const result = await shareInvoiceEmail(invoice._id, token);
-
-      if (result.status === false) {
-        setError(result.message);
-        return;
+      await shareInvoiceFile(pdfFile);
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        setError(
+          "Unable to share PDF. Please use the download option.",
+        );
       }
+    } finally {
+      setSending(false);
+    }
+  }
 
-      setSuccess(result.message);
+  // Download PDF and Open Customer Chat
+  function handleWhatsAppFallback() {
+    setError("");
+    setSuccess("");
+
+    if (!pdfFile) return;
+
+    if (!phone) {
+      setError("Customer mobile number is not available");
+      return;
+    }
+
+    try {
+      downloadInvoiceFile(pdfFile);
+
+      openCustomerWhatsApp(phone);
+
+      setSuccess(
+        "Attach the downloaded PDF in the customer's WhatsApp chat.",
+      );
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+
+  // Send Invoice by Email
+  async function handleEmailShare() {
+    setError("");
+    setSuccess("");
+
+    if (!email) {
+      setError("Customer email is not available");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Send invoice PDF to ${email}?`,
+    );
+
+    if (!confirmed) return;
+
+    setSending(true);
+
+    try {
+      const result = await shareInvoiceEmail(invoiceId, token);
+
+      setSuccess(result.message ?? "Invoice email submitted");
     } catch (error) {
       setError(
-        error.response?.data?.message ?? "Unable to send invoice email",
+        error.response?.data?.message ??
+          "Unable to send invoice email",
       );
     } finally {
       setSending(false);
@@ -115,10 +195,10 @@ function InvoiceShare({ invoice, token, disabled = false }) {
 
   return (
     <>
-      {/* Share Button */}
+      {/* Share Invoice Button */}
       <button
         type="button"
-        className="invoice-share-trigger"
+        className="invoice-share-btn"
         disabled={disabled}
         onClick={handleOpen}
       >
@@ -126,33 +206,24 @@ function InvoiceShare({ invoice, token, disabled = false }) {
         Share Invoice
       </button>
 
-      {/* Share Invoice Modal */}
+      {/* Share Modal */}
       <Modal
         show={show}
         onHide={handleClose}
         centered
         className="invoice-share-modal"
-        aria-labelledby="invoice-share-title"
       >
-        <Modal.Header closeButton>
-          <Modal.Title id="invoice-share-title">
-            Share Invoice
-          </Modal.Title>
+        <Modal.Header closeButton={!sending}>
+          <Modal.Title>Share Invoice</Modal.Title>
         </Modal.Header>
 
         <Modal.Body>
-          {/* Invoice PDF */}
-          <div className="invoice-share-document">
+          {/* PDF Preview */}
+          <div className="invoice-share-preview">
             {loading ? (
-              <div className="invoice-share-preview-state">
-                <FiFileText size={36} />
-                <span>Preparing invoice PDF...</span>
-              </div>
-            ) : previewError ? (
-              <div className="invoice-share-preview-state">
-                <FiFileText size={36} />
-                <span>{previewError}</span>
-              </div>
+              <p className="invoice-share-loading">
+                Preparing invoice PDF...
+              </p>
             ) : pdfUrl ? (
               <iframe
                 src={pdfUrl}
@@ -161,66 +232,79 @@ function InvoiceShare({ invoice, token, disabled = false }) {
               />
             ) : null}
 
+            {/* PDF File Information */}
             <div className="invoice-share-file">
-              <FiFileText size={22} />
+              <FiFileText />
 
               <div>
-                <strong>{filename}</strong>
+                <strong>{invoiceNumber}.pdf</strong>
                 <span>PDF Document</span>
               </div>
             </div>
           </div>
 
-          {/* Share Options */}
-          <div className="invoice-share-options">
-            {/* WhatsApp */}
-            <button
-              type="button"
-              className="invoice-share-option"
-              disabled
-            >
-              <SiWhatsapp className="invoice-share-whatsapp" />
+          {/* WhatsApp Sharing */}
+          <button
+            type="button"
+            className="invoice-share-option"
+            disabled={loading || sending || !pdfFile || !phone}
+            onClick={handleWhatsAppShare}
+          >
+            <FaWhatsapp className="invoice-share-whatsapp" />
 
-              <div className="invoice-share-option-info">
-                <strong>WhatsApp</strong>
-                <span>{customerPhone ? customerPhone : "Mobile number unavailable"}</span>
-                <small>WhatsApp integration pending</small>
-              </div>
+            <div className="invoice-share-option-info">
+              <strong>WhatsApp</strong>
+              <span>{phone || "Mobile number not available"}</span>
+            </div>
 
-              <FiChevronRight className="invoice-share-arrow" />
-            </button>
+            <FiChevronRight />
+          </button>
 
-            {/* Email */}
-            <button
-              type="button"
-              className="invoice-share-option"
-              disabled={sending ? true : customerEmail === ""}
-              onClick={handleEmailShare}
-            >
-              <SiGmail className="invoice-share-email" />
+          {/* Manual WhatsApp Sharing */}
+          <button
+            type="button"
+            className="invoice-share-option"
+            disabled={loading || sending || !pdfFile || !phone}
+            onClick={handleWhatsAppFallback}
+          >
+            <FiFileText />
 
-              <div className="invoice-share-option-info">
-                <strong>{sending ? "Sending Email..." : "Email"}</strong>
-                <span>
-                  {customerEmail ? customerEmail : "Email address unavailable"}
-                </span>
-              </div>
+            <div className="invoice-share-option-info">
+              <strong>Download & Open Chat</strong>
+              <span>Attach PDF manually in WhatsApp</span>
+            </div>
 
-              <FiChevronRight className="invoice-share-arrow" />
-            </button>
-          </div>
+            <FiChevronRight />
+          </button>
 
-          {/* Error Message */}
-          {error ? (
-            <p className="invoice-share-error" role="alert">
-              {error}
-            </p>
-          ) : null}
+          {/* Email Sharing */}
+          <button
+            type="button"
+            className="invoice-share-option"
+            disabled={loading || sending || !email}
+            onClick={handleEmailShare}
+          >
+            <SiGmail className="invoice-share-email" />
+
+            <div className="invoice-share-option-info">
+              <strong>Email</strong>
+              <span>{email || "Email not available"}</span>
+            </div>
+
+            <FiChevronRight />
+          </button>
 
           {/* Success Message */}
           {success ? (
             <p className="invoice-share-success" role="status">
               {success}
+            </p>
+          ) : null}
+
+          {/* Error Message */}
+          {error ? (
+            <p className="invoice-share-error" role="alert">
+              {error}
             </p>
           ) : null}
         </Modal.Body>
