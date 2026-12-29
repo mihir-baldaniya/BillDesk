@@ -1,13 +1,10 @@
-// Imports
 const express = require("express");
 const app = express();
-require("dotenv").config();
-
 const cors = require("cors");
 const path = require("path");
 const helmet = require("helmet");
 
-// Database Connection
+require("dotenv").config();
 const dbConnect = require("./config/dbConnect");
 
 // Import Models
@@ -22,6 +19,7 @@ const clientRoute = require("./routes/client");
 const expenseRoute = require("./routes/expense");
 const supportRoute = require("./routes/support");
 const invoiceRoute = require("./routes/invoice");
+const dashboardRoute = require("./routes/dashboard");
 
 // Server Configuration
 app.use(express.json());
@@ -39,6 +37,7 @@ app.use("/client", clientRoute);
 app.use("/expense", expenseRoute);
 app.use("/support", supportRoute);
 app.use("/invoice", invoiceRoute);
+app.use("/dashboard", dashboardRoute);
 
 // Database Connection and Server Start
 dbConnect()
