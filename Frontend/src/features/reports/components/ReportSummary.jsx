@@ -1,4 +1,4 @@
-import {formatReportAmount,formatReportQuantity,} from "../utils/reportCalculation";
+import { formatReportAmount, formatReportQuantity, } from "../utils/reportCalculation";
 // Pending Invoice Summary
 const pendingFields = [
   { label: "Total Invoices", key: "invoiceCount", type: "number" },
@@ -50,6 +50,10 @@ const summaryFields = {
     { label: "Total IGST", key: "igstAmount" },
     { label: "Total Tax", key: "totalTax" },
     { label: "Total Amount", key: "totalAmount" },
+  ],
+  expenses: [
+    { label: "Total Expenses", key: "totalExpenses" },
+    { label: "Total Transactions", key: "totalTransactions", type: "number", },
   ],
 };
 

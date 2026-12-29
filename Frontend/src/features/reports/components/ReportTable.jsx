@@ -79,6 +79,22 @@ const reportColumns = {
     { label: "Total Tax", key: "totalTax", type: "amount" },
     { label: "Total Amount", key: "totalAmount", type: "amount" },
   ],
+  expenses: [
+    { label: "Expense Title", key: "title" },
+    { label: "Category", key: "category" },
+    { label: "Expense Date", key: "expenseDate", type: "date" },
+    { label: "Payment Method", key: "paymentMethod" },
+    { label: "Currency", key: "currency" },
+    { label: "Amount", key: "amount", type: "amount" },
+    { label: "Note", key: "note" },
+  ],
+
+  expenseCategories: [
+    { label: "Category", key: "category" },
+    { label: "Currency", key: "currency" },
+    { label: "Transactions", key: "totalTransactions", type: "number" },
+    { label: "Total Expenses", key: "totalExpenses", type: "amount" },
+  ],
 };
 
 // Get Report Rows
@@ -86,6 +102,8 @@ function getReportRows(reportType, data) {
   if (reportType === "payments") return data.payments ?? [];
   if (reportType === "clients") return data.clients ?? [];
   if (reportType === "products") return data.items ?? [];
+  if (reportType === "expenses") return data.expenses ?? [];
+  if (reportType === "expenseCategories") return data.categories ?? [];
 
   if (reportType === "sales") {
     return (data.invoices ?? []).map((invoice) => ({

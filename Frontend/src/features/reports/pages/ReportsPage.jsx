@@ -68,7 +68,7 @@ function ReportsPage() {
 
         setError(
           error.response?.data?.message ??
-            "Unable to load report",
+          "Unable to load report",
         );
       } finally {
         if (active) setLoading(false);
@@ -149,6 +149,21 @@ function ReportsPage() {
             reportType={reportType}
             summary={reportData.summary}
           />
+          {/* Category-wise Expenses */}
+          {reportType === "expenses" ? (
+            <section className="report-summary">
+              <h3 className="report-summary-heading">
+                Category-wise Expenses
+              </h3>
+
+              <div className="reports-data-section">
+                <ReportTable
+                  reportType="expenseCategories"
+                  data={reportData}
+                />
+              </div>
+            </section>
+          ) : null}
 
           <section className="reports-data-section">
             <ReportTable
