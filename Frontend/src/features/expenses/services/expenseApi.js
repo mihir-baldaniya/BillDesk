@@ -2,7 +2,14 @@ import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-// Get Expenses with Search, Filters and Pagination
+// Authentication Header
+function getHeaders(token) {
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+}
+
+// Get All Expenses
 export function getAllExpenses(
   token,
   page = 1,
@@ -11,11 +18,10 @@ export function getAllExpenses(
   category = "",
   startDate = "",
   endDate = "",
+  paymentMethod = "",
 ) {
   return axios.get(`${API_URL}/expense`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: getHeaders(token),
     params: {
       page,
       limit,
@@ -23,6 +29,7 @@ export function getAllExpenses(
       category,
       startDate,
       endDate,
+      paymentMethod,
     },
   });
 }
@@ -30,26 +37,20 @@ export function getAllExpenses(
 // Create Expense
 export function createExpense(token, data) {
   return axios.post(`${API_URL}/expense`, data, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: getHeaders(token),
   });
 }
 
 // Update Expense
 export function updateExpense(token, id, data) {
   return axios.put(`${API_URL}/expense/${id}`, data, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: getHeaders(token),
   });
 }
 
 // Delete Expense
 export function deleteExpense(token, id) {
   return axios.delete(`${API_URL}/expense/${id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: getHeaders(token),
   });
 }

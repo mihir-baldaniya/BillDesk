@@ -824,3 +824,21 @@
     animation: none !important;
   }
 }
+
+/* Header Actions */
+.expenses-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .expenses-header-actions {
+    width: 100%;
+  }
+
+  .expenses-header-actions button {
+    flex: 1;
+  }
+}

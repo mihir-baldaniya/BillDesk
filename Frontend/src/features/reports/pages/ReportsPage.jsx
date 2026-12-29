@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
+
 // Styles
 import "../styles/ReportsPage.css";
 
@@ -13,7 +14,7 @@ import ReportPagination from "../components/ReportPagination";
 import ReportExport from "../components/ReportExport";
 
 // Report Options
-import { defaultReport } from "../constants/reportOptions";
+import { defaultReport, reportOptions } from "../constants/reportOptions";
 
 // Default Date Range
 function getDefaultDateRange() {
@@ -30,8 +31,17 @@ function ReportsPage() {
   const { token } = useOutletContext();
 
   // Report States
-  const [reportType, setReportType] = useState(defaultReport);
-  const [dateRange, setDateRange] = useState(getDefaultDateRange);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedReport = searchParams.get("type");
+
+  const validReport = reportOptions.some(
+    (option) => option.value === selectedReport,
+  );
+
+  const reportType = validReport
+    ? selectedReport
+    : defaultReport; const [dateRange, setDateRange] = useState(getDefaultDateRange);
   const [reportData, setReportData] = useState(null);
   const [page, setPage] = useState(1);
 
@@ -82,10 +92,9 @@ function ReportsPage() {
     };
   }, [token, reportType, dateRange, page]);
 
-  // Change Report
   function handleReportChange(value) {
     setLoading(true);
-    setReportType(value);
+    setSearchParams({ type: value }, { replace: true });
     setPage(1);
   }
 
