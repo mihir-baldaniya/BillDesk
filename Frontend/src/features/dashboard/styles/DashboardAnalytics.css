@@ -1,0 +1,167 @@
+/* Dashboard Analytics Container */
+
+.dashboard-analytics {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Analytics Header */
+
+.dashboard-analytics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.dashboard-analytics-header h2 {
+  margin: 0 0 6px;
+
+  color: #071e39;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.dashboard-analytics-header p {
+  margin: 0;
+
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Analytics Actions */
+
+.dashboard-analytics-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Refresh Button */
+
+.dashboard-refresh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: #326d88;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 9px;
+
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.dashboard-refresh-btn:hover {
+  background: #eaf2f7;
+}
+
+.dashboard-refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Loading State */
+
+.dashboard-analytics-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 220px;
+  padding: 24px;
+
+  color: #64748b;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 14px;
+
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Error State */
+
+.dashboard-analytics-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 160px;
+  padding: 24px;
+
+  background: #fff5f3;
+  border: 1px solid #f5d3cf;
+  border-radius: 12px;
+}
+
+.dashboard-analytics-error p {
+  margin: 0;
+
+  color: #b42318;
+  font-size: 14px;
+  text-align: center;
+}
+
+.dashboard-analytics-error button {
+  padding: 10px 16px;
+
+  color: #ffffff;
+  background: #071e39;
+  border: none;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Keyboard Accessibility */
+
+.dashboard-refresh-btn:focus-visible,
+.dashboard-analytics-error button:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .dashboard-analytics {
+    gap: 16px;
+  }
+
+  .dashboard-analytics-header {
+    align-items: flex-start;
+  }
+
+  .dashboard-analytics-header h2 {
+    font-size: 20px;
+  }
+
+  .dashboard-analytics-actions {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .dashboard-analytics-actions .dashboard-date-filter {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dashboard-refresh-btn {
+    flex-shrink: 0;
+  }
+}

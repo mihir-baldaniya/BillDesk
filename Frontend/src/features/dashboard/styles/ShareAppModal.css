@@ -29,22 +29,13 @@
 
 /* Promotional Image */
 
-.share-image-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  background: #edf5fa;
-  border: 1px solid #d5e3ed;
-  border-radius: 18px;
-}
-
 .share-preview-image {
   display: block;
-  width: 100%;
+  margin-left: 15px;
   max-height: 155px;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 20px;
+
 }
 
 /* Sharing Options */

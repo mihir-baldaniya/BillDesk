@@ -1,0 +1,277 @@
+/* Recent Invoices Container */
+
+.dashboard-recent-invoices {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 14px;
+
+  box-sizing: border-box;
+}
+
+/* Section Header */
+
+.recent-invoices-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+.recent-invoices-header h3 {
+  margin: 0;
+
+  color: #071e39;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* View All Button */
+
+.recent-invoices-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 9px 12px;
+
+  color: #326d88;
+  background: #eaf2f7;
+  border: none;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recent-invoices-view-all:hover {
+  background: #dcebf3;
+}
+
+/* Table Wrapper */
+
+.recent-invoices-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Invoice Table */
+
+.recent-invoices-table {
+  width: 100%;
+  min-width: 850px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  text-align: left;
+  font-size: 13px;
+}
+
+/* Table Header */
+
+.recent-invoices-table thead {
+  background: #edf3f7;
+}
+
+.recent-invoices-table th {
+  padding: 14px 15px;
+
+  color: #071e39;
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.recent-invoices-table th:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.recent-invoices-table th:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+/* Table Rows */
+
+.recent-invoices-table td {
+  padding: 16px 15px;
+
+  color: #64748b;
+  border-bottom: 1px solid #e8edf2;
+
+  white-space: nowrap;
+}
+
+.recent-invoices-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.recent-invoices-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Invoice Number and Amount */
+
+.recent-invoices-table .recent-invoice-number,
+.recent-invoices-table .recent-invoice-amount {
+  color: #071e39;
+  font-weight: 600;
+}
+
+/* Invoice and Payment Status */
+
+.recent-invoice-status,
+.recent-payment-status {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 6px 10px;
+
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Invoice Status Colors */
+
+.recent-invoice-status.draft {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.recent-invoice-status.issued,
+.recent-invoice-status.sent {
+  color: #326d88;
+  background: #eaf2f7;
+}
+
+.recent-invoice-status.cancelled {
+  color: #b42318;
+  background: #fff1ef;
+}
+
+/* Payment Status Colors */
+
+.recent-payment-status.paid {
+  color: #174e72;
+  background: #deedf5;
+}
+
+.recent-payment-status.partially_paid {
+  color: #8b641b;
+  background: #faf4e5;
+}
+
+.recent-payment-status.unpaid {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+/* View Invoice Button */
+
+.recent-invoice-view-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  height: 34px;
+
+  color: #326d88;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 8px;
+
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.recent-invoice-view-btn:hover {
+  background: #eaf2f7;
+}
+
+/* Empty State */
+
+.recent-invoices-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-height: 170px;
+
+  color: #64748b;
+  text-align: center;
+}
+
+.recent-invoices-empty h4 {
+  margin: 0;
+
+  color: #071e39;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.recent-invoices-empty button {
+  padding: 10px 16px;
+
+  color: #ffffff;
+  background: #071e39;
+  border: none;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Table Scrollbar */
+
+.recent-invoices-table-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.recent-invoices-table-wrapper::-webkit-scrollbar-thumb {
+  background: #c7d7e2;
+  border-radius: 6px;
+}
+
+/* Keyboard Accessibility */
+
+.dashboard-recent-invoices button:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .dashboard-recent-invoices {
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .recent-invoices-header h3 {
+    font-size: 15px;
+  }
+
+  .recent-invoices-header {
+    margin-bottom: 15px;
+  }
+
+  .recent-invoices-table th,
+  .recent-invoices-table td {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,146 @@
+/* Chart Container */
+
+.dashboard-chart {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 14px;
+
+  box-sizing: border-box;
+}
+
+/* Chart Header */
+
+.dashboard-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  margin-bottom: 24px;
+}
+
+/* Chart Heading */
+
+.dashboard-chart-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-chart-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  color: #326d88;
+  background: #eaf2f7;
+  border-radius: 10px;
+
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.dashboard-chart-heading h3 {
+  margin: 0 0 5px;
+
+  color: #071e39;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dashboard-chart-heading p {
+  margin: 0;
+
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Currency Selector */
+
+.dashboard-chart-currency {
+  min-height: 38px;
+  padding: 8px 12px;
+
+  color: #071e39;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+
+.dashboard-chart-currency:focus {
+  border-color: #7ca9c2;
+}
+
+/* Chart Content */
+
+.dashboard-chart-content {
+  width: 100%;
+  min-width: 0;
+
+  font-family: inherit;
+  font-size: 12px;
+}
+
+/* Empty Chart */
+
+.dashboard-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-height: 320px;
+
+  color: #64748b;
+  text-align: center;
+}
+
+.dashboard-chart-empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .dashboard-chart {
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .dashboard-chart-header {
+    margin-bottom: 15px;
+  }
+
+  .dashboard-chart-heading h3 {
+    font-size: 15px;
+  }
+
+  .dashboard-chart-heading p {
+    font-size: 11px;
+  }
+
+  .dashboard-chart-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .dashboard-chart-content {
+    font-size: 11px;
+  }
+}

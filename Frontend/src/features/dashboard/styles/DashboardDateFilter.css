@@ -1,0 +1,202 @@
+/* Date Filter Container */
+
+.dashboard-date-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* Date Range Selector */
+
+.dashboard-date-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  width: 185px;
+  min-height: 42px;
+
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 9px;
+}
+
+/* Calendar Icon */
+
+.dashboard-date-icon {
+  position: absolute;
+  left: 12px;
+
+  color: #326d88;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+/* Select Field */
+
+.dashboard-date-select select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 32px 10px 36px;
+
+  color: #071e39;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Dropdown Arrow */
+
+.dashboard-date-arrow {
+  position: absolute;
+  right: 12px;
+
+  color: #64748b;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+/* Dropdown Options */
+
+.dashboard-date-select option {
+  color: #071e39;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.dashboard-date-select:focus-within {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px #7ca9c220;
+}
+
+/* Custom Date Range */
+
+.dashboard-custom-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* Date Input Fields */
+
+.dashboard-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dashboard-date-field span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dashboard-date-field input {
+  width: 155px;
+  min-height: 42px;
+  padding: 10px 12px;
+
+  color: #071e39;
+  background: #ffffff;
+  border: 1px solid #dce6ed;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.dashboard-date-field input:focus {
+  border-color: #7ca9c2;
+  box-shadow: 0 0 0 3px #7ca9c220;
+}
+
+/* Apply Button */
+
+.dashboard-date-apply {
+  min-height: 42px;
+  padding: 10px 18px;
+
+  color: #ffffff;
+  background: #071e39;
+  border: none;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-date-apply:hover {
+  background: #163b58;
+}
+
+/* Validation Error */
+
+.dashboard-date-error {
+  flex-basis: 100%;
+  margin: 0;
+
+  color: #b42318;
+  font-size: 12px;
+}
+
+/* Disabled Fields */
+
+.dashboard-date-filter button:disabled,
+.dashboard-date-filter select:disabled,
+.dashboard-date-filter input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Keyboard Accessibility */
+
+.dashboard-date-apply:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+  .dashboard-date-filter {
+    width: 100%;
+  }
+
+  .dashboard-date-select {
+    width: 100%;
+  }
+
+  .dashboard-custom-range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .dashboard-date-field input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard-date-select select,
+  .dashboard-date-field input {
+    font-size: 16px;
+  }
+
+  .dashboard-date-apply {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
