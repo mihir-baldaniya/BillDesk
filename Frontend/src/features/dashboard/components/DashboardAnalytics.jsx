@@ -1,44 +1,55 @@
 import { useEffect, useState } from "react";
 import { FiRefreshCw } from "react-icons/fi";
+
+// Components
 import DashboardSummary from "./DashboardSummary";
 import DashboardDateFilter from "./DashboardDateFilter";
 import DashboardChart from "./DashboardChart";
 import RecentInvoices from "./RecentInvoices";
-import { getDashboard } from "../services/dashboardApi"; // API
+
+// API and Utilities
+import { getDashboard } from "../services/dashboardApi";
 import { getDateRange } from "../utils/dashboardDateRange";
+
+// Styles
 import "../styles/DashboardAnalytics.css";
 
-function DashboardAnalytics({
-  token,
-  currency = "INR",
-}) {
+function DashboardAnalytics({ token, currency = "INR" }) {
   // Dashboard States
   const [dashboardData, setDashboardData] = useState(null);
-  const [dateRange, setDateRange] = useState(() => getDateRange("this-year"),);
+  const [dateRange, setDateRange] = useState(
+    () => getDateRange("this-year"),
+  );
 
   // Page States
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
 
-  // Fetch Dashboard Information
+  // Load Dashboard
   useEffect(() => {
     if (!token) return;
+
     let active = true;
+
     async function loadDashboard() {
       setLoading(true);
       setError("");
+
       try {
         const result = await getDashboard(dateRange, token);
+
         if (!active) return;
+
         setDashboardData(result.data);
       } catch (error) {
         if (!active) return;
+
         setDashboardData(null);
 
         setError(
           error.response?.data?.message ??
-          "Unable to load dashboard information",
+            "Unable to load dashboard information",
         );
       } finally {
         if (active) setLoading(false);
@@ -70,7 +81,7 @@ function DashboardAnalytics({
       <header className="dashboard-analytics-header">
         <div>
           <h2>Business Overview</h2>
-          <p>Monitor your sales, invoices and payments.</p>
+          <p>Monitor your sales, payments, expenses and cash flow.</p>
         </div>
 
         <div className="dashboard-analytics-actions">
@@ -92,23 +103,16 @@ function DashboardAnalytics({
         </div>
       </header>
 
-      {/* Loading State */}
+      {/* Dashboard Information */}
       {loading ? (
-        <div
-          className="dashboard-analytics-loading"
-          role="status"
-        >
+        <div className="dashboard-analytics-loading" role="status">
           Loading dashboard information...
         </div>
       ) : error ? (
-        /* Error State */
         <div className="dashboard-analytics-error" role="alert">
           <p>{error}</p>
 
-          <button
-            type="button"
-            onClick={handleRefresh}
-          >
+          <button type="button" onClick={handleRefresh}>
             Try Again
           </button>
         </div>
@@ -120,10 +124,11 @@ function DashboardAnalytics({
             currency={currency}
           />
 
-          {/* Monthly Sales and Payments */}
+          {/* Monthly Financial Analytics */}
           <DashboardChart
             monthlySales={dashboardData.monthlySales}
             monthlyPayments={dashboardData.monthlyPayments}
+            monthlyExpenses={dashboardData.monthlyExpenses ?? []}
             dateRange={dashboardData.dateRange}
             currency={currency}
           />
