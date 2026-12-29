@@ -23,6 +23,12 @@ const itemSchema = new mongoose.Schema(
       default: "",
     },
 
+    itemType: {
+      type: String,
+      enum: ["product", "service"],
+      default: "product",
+    },
+
     rate: {
       type: Number,
       required: [true, "Item rate is required"],
@@ -51,6 +57,26 @@ const itemSchema = new mongoose.Schema(
       default: "",
     },
 
+    // Inventory Information
+    trackStock: {
+      type: Boolean,
+      default: false,
+    },
+
+    stockQuantity: {
+      type: Number,
+      min: [0, "Stock quantity cannot be negative"],
+      validate: Number.isFinite,
+      default: 0,
+    },
+
+    lowStockThreshold: {
+      type: Number,
+      min: [0, "Low stock threshold cannot be negative"],
+      validate: Number.isFinite,
+      default: 5,
+    },
+
     imagePublicId: {
       type: String,
       default: "",
@@ -65,16 +91,22 @@ const itemSchema = new mongoose.Schema(
     timestamps: true,
     collection: "items",
     optimisticConcurrency: true,
-
   },
 );
 
-// Index for User Items and Pagination
+// Index for Items and Pagination
 itemSchema.index({
   userId: 1,
   isActive: 1,
   createdAt: -1,
   _id: -1,
+});
+
+// Index for Inventory
+itemSchema.index({
+  userId: 1,
+  trackStock: 1,
+  isActive: 1,
 });
 
 const Item = mongoose.model("items", itemSchema);
