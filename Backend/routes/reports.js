@@ -10,6 +10,7 @@ const {
   handleClientReport,
   handleProductReport,
   handleTaxReport,
+  handleExpenseReport
 } = require("../controllers/reports");
 
 // GET - Sales Report
@@ -32,6 +33,9 @@ route.get("/products", verifyToken, handleProductReport);
 
 // GET - Tax Report
 route.get("/tax", verifyToken, handleTaxReport);
+
+route.get("/expenses", verifyToken, handleExpenseReport);
+
 
 // Export Routes
 module.exports = route;

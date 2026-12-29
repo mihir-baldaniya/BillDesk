@@ -82,6 +82,15 @@ const reportColumns = {
     "totalTax",
     "totalAmount",
   ],
+  expense: [
+    "title",
+    "category",
+    "expenseDate",
+    "currency",
+    "amount",
+    "paymentMethod",
+    "note",
+  ],
 };
 
 const amountFields = [
@@ -99,13 +108,20 @@ const amountFields = [
   "outstandingAmount",
 ];
 
-const dateFields = ["invoiceDate", "dueDate", "paymentDate"];
 
+
+const dateFields = [
+  "invoiceDate",
+  "dueDate",
+  "paymentDate",
+  "expenseDate",
+];
 // Get Report Rows
 function getReportRows(reportType, data) {
   if (reportType === "payment") return data.payments;
   if (reportType === "client") return data.clients;
   if (reportType === "product") return data.items;
+  if (reportType === "expense") return data.expenses;
 
   if (reportType === "sales") {
     return data.invoices.map((invoice) => ({
@@ -116,18 +132,6 @@ function getReportRows(reportType, data) {
   }
 
   return data.invoices;
-}
-
-// Format Currency Amount
-function formatAmount(amount, currency) {
-  const options = new Intl.NumberFormat("en", {
-    style: "currency",
-    currency,
-  }).resolvedOptions();
-
-  const digits = options.maximumFractionDigits;
-
-  return (amount / 10 ** digits).toFixed(digits);
 }
 
 // Format Report Values

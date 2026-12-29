@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Invoice = require("../models/Invoice");
 const { getDashboardDateRange } = require("../utils/dashboardDateRange");
 const { sendReport } = require("../services/reportExportService");
+const Expense = require("../models/Expense");
 
 const reportStatuses = ["issued", "sent"];
 const pageLimit = 20;
@@ -665,6 +666,107 @@ async function handleTaxReport(req, resp) {
   }
 }
 
+// GET - Expense Report
+async function handleExpenseReport(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
+  try {
+    const context = getReportContext(req, resp);
+    if (!context) return;
+
+    const {
+      ownerFilter,
+      dateRange,
+      startDate,
+      endDate,
+      page,
+      skip,
+      limit,
+    } = context;
+
+    const filter = {
+      userId: ownerFilter.userId,
+      expenseDate: {
+        $gte: startDate,
+        $lt: endDate,
+      },
+    };
+
+    const [report] = await Expense.aggregate([
+      { $match: filter },
+      {
+        $facet: {
+          expenses: [
+            { $sort: { expenseDate: -1, _id: -1 } },
+            { $skip: skip },
+            { $limit: limit },
+            {
+              $project: {
+                title: 1,
+                category: 1,
+                currency: 1,
+                amount: 1,
+                expenseDate: 1,
+                paymentMethod: 1,
+                note: 1,
+              },
+            },
+          ],
+          summary: [
+            {
+              $group: {
+                _id: "$currency",
+                totalExpenses: { $sum: "$amount" },
+                totalTransactions: { $sum: 1 },
+              },
+            },
+            { $sort: { _id: 1 } },
+          ],
+          categories: [
+            {
+              $group: {
+                _id: {
+                  currency: "$currency",
+                  category: "$category",
+                },
+                totalExpenses: { $sum: "$amount" },
+                totalTransactions: { $sum: 1 },
+              },
+            },
+            { $sort: { totalExpenses: -1 } },
+          ],
+          pagination: [{ $count: "total" }],
+        },
+      },
+    ]);
+
+    const summary = report.summary.map((item) => ({
+      currency: item._id,
+      totalExpenses: item.totalExpenses,
+      totalTransactions: item.totalTransactions,
+    }));
+
+    const categories = report.categories.map((item) => ({
+      currency: item._id.currency,
+      category: item._id.category,
+      totalExpenses: item.totalExpenses,
+      totalTransactions: item.totalTransactions,
+    }));
+
+    const total = report.pagination[0]?.total ?? 0;
+
+    return sendReport(resp, context, "Expense", {
+      dateRange,
+      summary,
+      categories,
+      expenses: report.expenses,
+      pagination: getPagination(page, total, limit),
+    });
+  } catch (error) {
+    return handleReportError(resp, error, "Expense");
+  }
+}
+
 // Export Controllers
 module.exports = {
   handleSalesReport,
@@ -674,4 +776,5 @@ module.exports = {
   handleClientReport,
   handleProductReport,
   handleTaxReport,
+  handleExpenseReport
 };

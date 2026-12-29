@@ -2,25 +2,23 @@ const mongoose = require("mongoose");
 const Expense = require("../models/Expense");
 const Details = require("../models/Details");
 
-// Convert Date to UTC
+const categories = Expense.schema.path("category").enumValues;
+const paymentMethods = Expense.schema.path("paymentMethod").enumValues;
+
+// Validate Date
 function parseDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return null;
-  }
+  if (typeof value !== "string") return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
 
   const date = new Date(value);
 
-  if (
-    Number.isNaN(date.getTime()) ||
-    date.toISOString().slice(0, 10) !== value
-  ) {
-    return null;
-  }
+  if (Number.isNaN(date.getTime())) return null;
+  if (date.toISOString().slice(0, 10) !== value) return null;
 
   return date;
 }
 
-// Validate and Prepare Expense Data
+// Validate Expense Information
 function prepareExpenseData(body, currency) {
   const {
     title,
@@ -35,18 +33,25 @@ function prepareExpenseData(body, currency) {
     return { error: "Expense title is required" };
   }
 
-  // Get Currency Decimal Places
-  const decimalPlaces = new Intl.NumberFormat("en", {
-    style: "currency",
-    currency,
-  }).resolvedOptions().maximumFractionDigits;
+  if (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) {
+    return { error: "Invalid expense currency" };
+  }
 
-  // Convert Amount into Minor Currency Units
-  const amountText = String(amount ?? "");
+  if (typeof amount !== "string" && typeof amount !== "number") {
+    return { error: "Invalid expense amount" };
+  }
+
+  const amountText = String(amount);
 
   if (!/^\d+(\.\d+)?$/.test(amountText)) {
     return { error: "Invalid expense amount" };
   }
+
+  // Convert Amount to Minor Currency Units
+  const decimalPlaces = new Intl.NumberFormat("en", {
+    style: "currency",
+    currency,
+  }).resolvedOptions().maximumFractionDigits;
 
   const [whole, fraction = ""] = amountText.split(".");
 
@@ -54,10 +59,12 @@ function prepareExpenseData(body, currency) {
     return { error: "Invalid amount decimal places" };
   }
 
-  const expenseAmount = Number(whole + fraction.padEnd(decimalPlaces, "0"));
+  const expenseAmount = Number(
+    whole + fraction.padEnd(decimalPlaces, "0"),
+  );
 
   if (!Number.isSafeInteger(expenseAmount) || expenseAmount <= 0) {
-    return { error: "Amount must be greater than zero" };
+    return { error: "Invalid expense amount" };
   }
 
   const date = parseDate(expenseDate);
@@ -66,8 +73,12 @@ function prepareExpenseData(body, currency) {
     return { error: "Invalid expense date" };
   }
 
-  if (!category || !paymentMethod) {
-    return { error: "Category and payment method are required" };
+  if (!categories.includes(category)) {
+    return { error: "Invalid expense category" };
+  }
+
+  if (!paymentMethods.includes(paymentMethod)) {
+    return { error: "Invalid payment method" };
   }
 
   if (typeof note !== "string") {
@@ -86,7 +97,7 @@ function prepareExpenseData(body, currency) {
   };
 }
 
-// Common Error Response
+// Error Handling
 function handleError(resp, error, message) {
   if (error.name === "ValidationError") {
     return resp.status(400).json({
@@ -110,14 +121,17 @@ function handleError(resp, error, message) {
   });
 }
 
-// GET - Expenses, Summary, Search and Pagination
+// GET - All Expenses
 async function handleExpenseGetAll(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = new mongoose.Types.ObjectId(req.user.id);
 
     const {
       search = "",
       category = "",
+      paymentMethod = "",
       startDate = "",
       endDate = "",
     } = req.query;
@@ -128,10 +142,9 @@ async function handleExpenseGetAll(req, resp) {
     page = Number.isSafeInteger(page) && page > 0 ? page : 1;
     limit = [5, 10, 15].includes(limit) ? limit : 10;
 
-    // Find Only Logged-in User Expenses
     const filter = { userId };
 
-    // Search by Expense Title or Note
+    // Search Expenses
     if (typeof search !== "string" || search.length > 100) {
       return resp.status(400).json({
         status: false,
@@ -140,7 +153,9 @@ async function handleExpenseGetAll(req, resp) {
     }
 
     if (search.trim()) {
-      const searchText = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const searchText = search
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
       filter.$or = [
         { title: { $regex: searchText, $options: "i" } },
@@ -150,17 +165,29 @@ async function handleExpenseGetAll(req, resp) {
 
     // Category Filter
     if (category) {
-      if (typeof category !== "string") {
+      if (!categories.includes(category)) {
         return resp.status(400).json({
           status: false,
-          message: "Invalid category",
+          message: "Invalid expense category",
         });
       }
 
       filter.category = category;
     }
 
-    // Date Filter
+    // Payment Method Filter
+    if (paymentMethod) {
+      if (!paymentMethods.includes(paymentMethod)) {
+        return resp.status(400).json({
+          status: false,
+          message: "Invalid payment method",
+        });
+      }
+
+      filter.paymentMethod = paymentMethod;
+    }
+
+    // Date Range Filter
     if (startDate || endDate) {
       const start = startDate ? parseDate(startDate) : null;
       const end = endDate ? parseDate(endDate) : null;
@@ -183,34 +210,27 @@ async function handleExpenseGetAll(req, resp) {
       }
 
       if (end) {
-        filter.expenseDate.$lte = end;
+        end.setUTCDate(end.getUTCDate() + 1);
+        filter.expenseDate.$lt = end;
       }
     }
 
-    // Current Month Date Range
+    // Current Month
     const today = new Date();
+    const year = today.getUTCFullYear();
+    const month = today.getUTCMonth();
 
-    const monthStart = new Date(
-      Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1),
-    );
+    const monthStart = new Date(Date.UTC(year, month, 1));
+    const nextMonth = new Date(Date.UTC(year, month + 1, 1));
 
-    const nextMonth = new Date(
-      Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1),
-    );
-
-    // Calculate Summary by Currency
+    // Currency-Wise Expense Summary
     const summary = await Expense.aggregate([
-      {
-        $match: filter,
-      },
+      { $match: filter },
       {
         $group: {
           _id: "$currency",
-
           totalExpenses: { $sum: "$amount" },
-
           totalTransactions: { $sum: 1 },
-
           monthlyExpenses: {
             $sum: {
               $cond: [
@@ -236,12 +256,10 @@ async function handleExpenseGetAll(req, resp) {
           totalTransactions: 1,
         },
       },
-      {
-        $sort: { currency: 1 },
-      },
+      { $sort: { currency: 1 } },
     ]);
 
-    // Calculate Pagination
+    // Pagination
     const totalItems = summary.reduce(
       (total, item) => total + item.totalTransactions,
       0,
@@ -253,27 +271,21 @@ async function handleExpenseGetAll(req, resp) {
 
     const skip = (page - 1) * limit;
 
-    // Get Expenses for Current Page
     const result = await Expense.find(filter)
       .sort({ expenseDate: -1, createdAt: -1, _id: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limit)
+      .lean();
 
-    // Get Business Currency
-    const business = await Details.findOne({ userId }).select(
-      "defaultCurrency -_id",
-    );
-
-    resp.set("Cache-Control", "no-store");
+    const business = await Details.findOne({ userId })
+      .select("defaultCurrency -_id")
+      .lean();
 
     return resp.status(200).json({
       status: true,
       message: result.length ? "Expenses found" : "No expenses found",
-
       data: result,
-
       currency: business?.defaultCurrency || "",
-
       summary,
 
       pagination: {
@@ -290,13 +302,13 @@ async function handleExpenseGetAll(req, resp) {
 
 // POST - Add Expense
 async function handleExpenseInsert(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
   try {
     const userId = req.user.id;
 
-    // Get Business Profile Currency
-    const business = await Details.findOne({ userId }).select(
-      "defaultCurrency",
-    );
+    const business = await Details.findOne({ userId })
+      .select("defaultCurrency");
 
     if (!business) {
       return resp.status(404).json({
@@ -305,7 +317,6 @@ async function handleExpenseInsert(req, resp) {
       });
     }
 
-    // Validate Expense Data
     const { data, error } = prepareExpenseData(
       req.body || {},
       business.defaultCurrency,
@@ -318,7 +329,6 @@ async function handleExpenseInsert(req, resp) {
       });
     }
 
-    // Create Expense
     const result = await Expense.create({
       ...data,
       userId,
@@ -337,14 +347,12 @@ async function handleExpenseInsert(req, resp) {
 
 // PUT - Update Expense
 async function handleExpenseUpdate(req, resp) {
-  try {
-    const userId = req.user.id;
-    const { id } = req.params;
+  resp.set("Cache-Control", "no-store");
 
-    // Find Expense with Owner ID
+  try {
     const result = await Expense.findOne({
-      _id: id,
-      userId,
+      _id: req.params.id,
+      userId: req.user.id,
     });
 
     if (!result) {
@@ -354,8 +362,10 @@ async function handleExpenseUpdate(req, resp) {
       });
     }
 
-    // Validate Data with Existing Expense Currency
-    const { data, error } = prepareExpenseData(req.body || {}, result.currency);
+    const { data, error } = prepareExpenseData(
+      req.body || {},
+      result.currency,
+    );
 
     if (error) {
       return resp.status(400).json({
@@ -364,9 +374,7 @@ async function handleExpenseUpdate(req, resp) {
       });
     }
 
-    // Update Expense
     result.set(data);
-
     await result.save();
 
     return resp.status(200).json({
@@ -379,16 +387,14 @@ async function handleExpenseUpdate(req, resp) {
   }
 }
 
-// DELETE - Delete Expense
+// DELETE - Expense
 async function handleExpenseDelete(req, resp) {
-  try {
-    const userId = req.user.id;
-    const { id } = req.params;
+  resp.set("Cache-Control", "no-store");
 
-    // Delete Only Logged-in User Expense
+  try {
     const result = await Expense.findOneAndDelete({
-      _id: id,
-      userId,
+      _id: req.params.id,
+      userId: req.user.id,
     });
 
     if (!result) {
@@ -407,15 +413,110 @@ async function handleExpenseDelete(req, resp) {
   }
 }
 
+// GET - Expense Report
+async function handleExpenseReport(req, resp) {
+  resp.set("Cache-Control", "no-store");
+
+  try {
+    const context = getReportContext(req, resp);
+    if (!context) return;
+
+    const {
+      ownerFilter,
+      dateRange,
+      startDate,
+      endDate,
+      page,
+      skip,
+      limit,
+    } = context;
+
+    const filter = {
+      userId: ownerFilter.userId,
+      expenseDate: {
+        $gte: startDate,
+        $lt: endDate,
+      },
+    };
+
+    const [report] = await Expense.aggregate([
+      { $match: filter },
+      {
+        $facet: {
+          expenses: [
+            { $sort: { expenseDate: -1, _id: -1 } },
+            { $skip: skip },
+            { $limit: limit },
+            {
+              $project: {
+                title: 1,
+                category: 1,
+                currency: 1,
+                amount: 1,
+                expenseDate: 1,
+                paymentMethod: 1,
+                note: 1,
+              },
+            },
+          ],
+          summary: [
+            {
+              $group: {
+                _id: "$currency",
+                totalExpenses: { $sum: "$amount" },
+                totalTransactions: { $sum: 1 },
+              },
+            },
+            { $sort: { _id: 1 } },
+          ],
+          categories: [
+            {
+              $group: {
+                _id: {
+                  currency: "$currency",
+                  category: "$category",
+                },
+                totalExpenses: { $sum: "$amount" },
+                totalTransactions: { $sum: 1 },
+              },
+            },
+            { $sort: { totalExpenses: -1 } },
+          ],
+          pagination: [{ $count: "total" }],
+        },
+      },
+    ]);
+
+    const summary = report.summary.map((item) => ({
+      currency: item._id,
+      totalExpenses: item.totalExpenses,
+      totalTransactions: item.totalTransactions,
+    }));
+
+    const categories = report.categories.map((item) => ({
+      currency: item._id.currency,
+      category: item._id.category,
+      totalExpenses: item.totalExpenses,
+      totalTransactions: item.totalTransactions,
+    }));
+
+    const total = report.pagination[0]?.total ?? 0;
+
+    return sendReport(resp, context, "Expense", {
+      dateRange,
+      summary,
+      categories,
+      expenses: report.expenses,
+      pagination: getPagination(page, total, limit),
+    });
+  } catch (error) {
+    return handleReportError(resp, error, "Expense");
+  }
+}
 module.exports = {
   handleExpenseGetAll,
   handleExpenseInsert,
   handleExpenseUpdate,
   handleExpenseDelete,
+  handleExpenseReport
 };
-
-// Function	Method	Purpose
-// handleExpenseGetAll()	GET	Load expenses, search, filters, summary and pagination
-// handleExpenseInsert()	POST	Create new expense
-// handleExpenseUpdate()	PUT	Update existing expense
-// handleExpenseDelete()	DELETE	Delete expense
