@@ -9,8 +9,9 @@ import ProtectedRoute from "./app/routes/ProtectedRoute";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 
-// Dashboard Page
+// Dashboard and Reports Pages
 import DashboardPage from "./features/dashboard/pages/DashboardPage";
+import ReportsPage from "./features/reports/pages/ReportsPage";
 
 // Business Pages
 import BusinessSetupPage from "./features/business/pages/BusinessSetupPage";
@@ -36,153 +37,160 @@ import PrivacyPolicyPage from "./features/settings/pages/PrivacyPolicyPage";
 // Shared Pages
 import NotFoundPage from "./shared/components/NotFoundPage";
 
-// Application Styles
+// Styles
 import "./App.css";
 
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          {/* Main Application Layout */}
-          <Route element={<Home />}>
-            {/* Authentication Routes */}
-            <Route path="/login" element={<LoginPage />} />
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Home />}>
+          {/* Authentication Routes */}
+          <Route path="/login" element={<LoginPage />} />
 
-            <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-            {/* Dashboard Route */}
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <DashboardPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Dashboard Route */}
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Business Setup Route */}
-            <Route
-              path="/business-setup"
-              element={
-                <ProtectedRoute>
-                  <BusinessSetupPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Reports Route */}
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <ReportsPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Business Profile Route */}
-            <Route
-              path="/business-profile"
-              element={
-                <ProtectedRoute>
-                  <BusinessProfilePage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Business Setup Route */}
+          <Route
+            path="/business-setup"
+            element={
+              <ProtectedRoute>
+                <BusinessSetupPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Invoice Dashboard Route */}
-            <Route
-              path="/invoices"
-              element={
-                <ProtectedRoute>
-                  <InvoicesPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Business Profile Route */}
+          <Route
+            path="/business-profile"
+            element={
+              <ProtectedRoute>
+                <BusinessProfilePage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* First-Time Invoice Setup Route */}
-            <Route
-              path="/invoices/setup"
-              element={
-                <ProtectedRoute>
-                  <InvoiceSetupPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Invoice Dashboard Route */}
+          <Route
+            path="/invoices"
+            element={
+              <ProtectedRoute>
+                <InvoicesPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Create Invoice Route */}
-            <Route
-              path="/invoices/new"
-              element={
-                <ProtectedRoute>
-                  <InvoiceEditorPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Invoice Setup Route */}
+          <Route
+            path="/invoices/setup"
+            element={
+              <ProtectedRoute>
+                <InvoiceSetupPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Edit Invoice Route */}
-            <Route
-              path="/invoices/:id/edit"
-              element={
-                <ProtectedRoute>
-                  <InvoiceEditorPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Create Invoice Route */}
+          <Route
+            path="/invoices/new"
+            element={
+              <ProtectedRoute>
+                <InvoiceEditorPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Invoice Details Route */}
-            <Route
-              path="/invoices/:id"
-              element={
-                <ProtectedRoute>
-                  <InvoiceDetailsPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Edit Invoice Route */}
+          <Route
+            path="/invoices/:id/edit"
+            element={
+              <ProtectedRoute>
+                <InvoiceEditorPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Products and Services Route */}
-            <Route
-              path="/items"
-              element={
-                <ProtectedRoute>
-                  <ItemsPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Invoice Details Route */}
+          <Route
+            path="/invoices/:id"
+            element={
+              <ProtectedRoute>
+                <InvoiceDetailsPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Clients Route */}
-            <Route
-              path="/clients"
-              element={
-                <ProtectedRoute>
-                  <ClientsPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Products and Services Route */}
+          <Route
+            path="/items"
+            element={
+              <ProtectedRoute>
+                <ItemsPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Settings Route */}
-            <Route
-              path="/settings"
-              element={
-                <ProtectedRoute>
-                  <SettingsPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Clients Route */}
+          <Route
+            path="/clients"
+            element={
+              <ProtectedRoute>
+                <ClientsPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Settings - Expenses Route */}
-            <Route
-              path="/settings/expenses"
-              element={
-                <ProtectedRoute>
-                  <ExpensesPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Settings Route */}
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Settings - Privacy Policy Route */}
-            <Route
-              path="/settings/privacy-policy"
-              element={<PrivacyPolicyPage />}
-            />
+          {/* Expenses Route */}
+          <Route
+            path="/settings/expenses"
+            element={
+              <ProtectedRoute>
+                <ExpensesPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Page Not Found Route */}
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </>
+          {/* Privacy Policy Route */}
+          <Route
+            path="/settings/privacy-policy"
+            element={<PrivacyPolicyPage />}
+          />
+
+          {/* Page Not Found */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

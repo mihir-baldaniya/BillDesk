@@ -2,10 +2,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import axios from "axios";
-import { FiFileText, FiPlus, FiBarChart2, FiShare2, } from "react-icons/fi";
+import { FiFileText, FiPlus, FiBarChart2, FiShare2 } from "react-icons/fi";
+
+// Components
 import ShareAppModal from "../components/ShareAppModal";
 import DashboardAnalytics from "../components/DashboardAnalytics";
+
+// Styles
 import "../styles/DashboardPage.css";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 function DashboardPage() {
@@ -32,14 +37,11 @@ function DashboardPage() {
       setDetails({});
 
       try {
-        const response = await axios.get(
-          `${API_URL}/details/status`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const response = await axios.get(`${API_URL}/details/status`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        );
+        });
 
         if (!active) return;
 
@@ -51,7 +53,7 @@ function DashboardPage() {
 
         setError(
           error.response?.data?.message ??
-          "Unable to load business details",
+            "Unable to load business details",
         );
       } finally {
         if (active) setLoading(false);
@@ -101,7 +103,8 @@ function DashboardPage() {
     {
       title: "Reports",
       icon: FiBarChart2,
-      disabled: true,
+      onClick: () => navigate("/reports"),
+      disabled: false,
     },
     {
       title: "Share App",
