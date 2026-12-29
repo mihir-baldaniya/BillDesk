@@ -20,6 +20,7 @@ const expenseRoute = require("./routes/expense");
 const supportRoute = require("./routes/support");
 const invoiceRoute = require("./routes/invoice");
 const dashboardRoute = require("./routes/dashboard");
+const reportsRoute = require("./routes/reports");
 
 // Server Configuration
 app.use(express.json());
@@ -38,6 +39,7 @@ app.use("/expense", expenseRoute);
 app.use("/support", supportRoute);
 app.use("/invoice", invoiceRoute);
 app.use("/dashboard", dashboardRoute);
+app.use("/reports", reportsRoute);
 
 // Database Connection and Server Start
 dbConnect()
