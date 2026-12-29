@@ -1,8 +1,21 @@
-import { FiTrendingUp, FiCreditCard, FiClock, FiFileText, FiUsers, FiPackage, FiCheckCircle, FiAlertCircle, } from "react-icons/fi";
-import { formatDashboardCurrency, } from "../utils/dashboardCurrency";
+import {
+  FiTrendingUp,
+  FiCreditCard,
+  FiClock,
+  FiFileText,
+  FiUsers,
+  FiPackage,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiTrendingDown,
+  FiDollarSign,
+} from "react-icons/fi";
+
+import { formatDashboardCurrency } from "../utils/dashboardCurrency";
+
 import "../styles/DashboardSummary.css";
 
-function DashboardSummary({ currency = "INR", summary = {}, }) {
+function DashboardSummary({ currency = "INR", summary = {} }) {
   // Business Statistics
   const statistics = [
     {
@@ -47,40 +60,64 @@ function DashboardSummary({ currency = "INR", summary = {}, }) {
     },
   ];
 
-  // Default Amounts
-  const defaultAmounts = { currency, totalAmount: 0, receivedAmount: 0, outstandingAmount: 0, };
+  // Financial Information
+  const amounts = summary.amounts ?? [];
+  const cashFlow = summary.cashFlow ?? [];
 
-  // Currency-Wise Amounts
-  const amounts = summary.amounts?.length
-    ? summary.amounts
-    : [defaultAmounts];
+  // Available Currencies
+  const currencies = [
+    ...new Set([
+      ...amounts.map((item) => item.currency),
+      ...cashFlow.map((item) => item.currency),
+    ]),
+  ];
+
+  if (currencies.length === 0) {
+    currencies.push(currency);
+  }
 
   return (
     <section className="dashboard-summary">
       {/* Financial Summary */}
-      {amounts.map((amount) => {
+      {currencies.map((code) => {
+        const amount =
+          amounts.find((item) => item.currency === code) ?? {};
+
+        const cash =
+          cashFlow.find((item) => item.currency === code) ?? {};
+
         const financialCards = [
           {
             label: "Total Invoiced",
-            value: amount.totalAmount,
+            value: amount.totalAmount ?? 0,
             icon: FiTrendingUp,
           },
           {
             label: "Received Payments",
-            value: amount.receivedAmount,
+            value: cash.receivedAmount ?? 0,
             icon: FiCreditCard,
           },
           {
             label: "Outstanding Amount",
-            value: amount.outstandingAmount,
+            value: amount.outstandingAmount ?? 0,
             icon: FiClock,
+          },
+          {
+            label: "Total Expenses",
+            value: cash.totalExpenses ?? 0,
+            icon: FiTrendingDown,
+          },
+          {
+            label: "Net Cash Flow",
+            value: cash.netCashFlow ?? 0,
+            icon: FiDollarSign,
           },
         ];
 
         return (
           <div
             className="dashboard-financial-summary"
-            key={amount.currency}
+            key={code}
           >
             {financialCards.map((card) => (
               <div
@@ -94,13 +131,10 @@ function DashboardSummary({ currency = "INR", summary = {}, }) {
                 <span>{card.label}</span>
 
                 <strong>
-                  {formatDashboardCurrency(
-                    card.value,
-                    amount.currency,
-                  )}
+                  {formatDashboardCurrency(card.value, code)}
                 </strong>
 
-                <small>{amount.currency}</small>
+                <small>{code}</small>
               </div>
             ))}
           </div>

@@ -1,27 +1,44 @@
 import { useState } from "react";
 import { FiBarChart2 } from "react-icons/fi";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ResponsiveContainer, } from "recharts";
+
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+  CartesianGrid,
+  ResponsiveContainer,
+} from "recharts";
+
+// Utilities
 import { getDateRange } from "../utils/dashboardDateRange";
-import { formatDashboardCurrency, } from "../utils/dashboardCurrency";
+import { formatDashboardCurrency } from "../utils/dashboardCurrency";
+
+// Styles
 import "../styles/DashboardChart.css";
 
 // Prepare Monthly Chart Data
-function getChartData(monthlySales, monthlyPayments, dateRange, currency) {
+function getChartData(
+  monthlySales,
+  monthlyPayments,
+  monthlyExpenses,
+  dateRange,
+  currency,
+) {
   const start = new Date(`${dateRange.from}T00:00:00Z`);
   const end = new Date(`${dateRange.to}T00:00:00Z`);
 
-  // Calculate Number of Months
   const totalMonths =
     (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
     end.getUTCMonth() -
     start.getUTCMonth() +
     1;
 
-  // Limit Chart Size
   if (!Number.isInteger(totalMonths)) return [];
   if (totalMonths < 1 || totalMonths > 120) return [];
 
-  // Prepare All Months
   return Array.from({ length: totalMonths }, (_, index) => {
     const date = new Date(
       Date.UTC(
@@ -33,31 +50,28 @@ function getChartData(monthlySales, monthlyPayments, dateRange, currency) {
 
     const month = date.toISOString().slice(0, 7);
 
-    // Find Monthly Sales
     const sales = monthlySales.find(
-      (item) =>
-        item.month === month &&
-        item.currency === currency,
+      (item) => item.month === month && item.currency === currency,
     );
 
-    // Find Monthly Payments
     const payment = monthlyPayments.find(
-      (item) =>
-        item.month === month &&
-        item.currency === currency,
+      (item) => item.month === month && item.currency === currency,
+    );
+
+    const expense = monthlyExpenses.find(
+      (item) => item.month === month && item.currency === currency,
     );
 
     return {
       month,
-
       label: date.toLocaleDateString("en-IN", {
         month: "short",
         year: "2-digit",
         timeZone: "UTC",
       }),
-
       sales: sales?.totalAmount ?? 0,
       received: payment?.receivedAmount ?? 0,
+      expenses: expense?.totalExpenses ?? 0,
     };
   });
 }
@@ -65,10 +79,11 @@ function getChartData(monthlySales, monthlyPayments, dateRange, currency) {
 function DashboardChart({
   monthlySales = [],
   monthlyPayments = [],
+  monthlyExpenses = [],
   dateRange = getDateRange("this-year"),
   currency = "INR",
 }) {
-  // Selected Currency
+  // Currency State
   const [selectedCurrency, setSelectedCurrency] = useState(currency);
 
   // Available Currencies
@@ -77,10 +92,10 @@ function DashboardChart({
       currency,
       ...monthlySales.map((item) => item.currency),
       ...monthlyPayments.map((item) => item.currency),
+      ...monthlyExpenses.map((item) => item.currency),
     ]),
   ];
 
-  // Active Currency
   const activeCurrency = currencyOptions.includes(selectedCurrency)
     ? selectedCurrency
     : currency;
@@ -89,11 +104,12 @@ function DashboardChart({
   const chartData = getChartData(
     monthlySales,
     monthlyPayments,
+    monthlyExpenses,
     dateRange,
     activeCurrency,
   );
 
-  // Format Chart Amount
+  // Format Amount
   function formatAmount(value) {
     return formatDashboardCurrency(value, activeCurrency);
   }
@@ -108,7 +124,7 @@ function DashboardChart({
           </div>
 
           <div>
-            <h3>Sales & Payments</h3>
+            <h3>Sales, Payments & Expenses</h3>
             <p>Monthly business performance</p>
           </div>
         </div>
@@ -146,14 +162,12 @@ function DashboardChart({
               }}
               accessibilityLayer
             >
-              {/* Chart Grid */}
               <CartesianGrid
                 stroke="#e2e8f0"
                 strokeDasharray="4 4"
                 vertical={false}
               />
 
-              {/* Month Axis */}
               <XAxis
                 dataKey="label"
                 axisLine={false}
@@ -164,7 +178,6 @@ function DashboardChart({
                 }}
               />
 
-              {/* Amount Axis */}
               <YAxis
                 width={90}
                 axisLine={false}
@@ -176,12 +189,9 @@ function DashboardChart({
                 tickFormatter={formatAmount}
               />
 
-              {/* Hover Information */}
               <Tooltip
                 formatter={formatAmount}
-                cursor={{
-                  fill: "#edf4f8",
-                }}
+                cursor={{ fill: "#edf4f8" }}
                 contentStyle={{
                   background: "#ffffff",
                   border: "1px solid #dce6ed",
@@ -190,10 +200,8 @@ function DashboardChart({
                 }}
               />
 
-              {/* Chart Legend */}
               <Legend iconType="circle" />
 
-              {/* Invoiced Sales */}
               <Bar
                 dataKey="sales"
                 name="Invoiced Amount"
@@ -202,11 +210,18 @@ function DashboardChart({
                 maxBarSize={30}
               />
 
-              {/* Received Payments */}
               <Bar
                 dataKey="received"
                 name="Received Payments"
                 fill="#7ca9c2"
+                radius={[5, 5, 0, 0]}
+                maxBarSize={30}
+              />
+
+              <Bar
+                dataKey="expenses"
+                name="Total Expenses"
+                fill="#64748b"
                 radius={[5, 5, 0, 0]}
                 maxBarSize={30}
               />
