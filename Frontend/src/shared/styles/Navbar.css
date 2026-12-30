@@ -1,163 +1,168 @@
-/* ==============================
-   Navbar Theme
-================================= */
-
+/* Navbar Theme */
 .billdesk-header {
-  --nav-primary: #7ca9c2;
-  --nav-text: #101b36;
-  --nav-gradient: linear-gradient(
-    135deg,
-    #7ca9c2 0%,
-    #4689b4 45%,
-    #10518c 100%
-  );
+  --nav-primary: var(--bq-primary, #181625);
+  --nav-surface: var(--bq-paper, #fefdf8);
+  --nav-text: var(--bq-text, #1f1f24);
+  --nav-muted: var(--bq-muted, #73737c);
+  --nav-border: var(--bq-border, #deded9);
+  --nav-hover: var(--bq-hover, #eeeee9);
+  --nav-danger: var(--bq-danger, #b33b43);
 
   width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-
-  box-sizing: border-box;
-  font-family: "Inter", Arial, sans-serif;
+  font-family: var(--bq-font, "Poppins", sans-serif);
 }
 
-/* ==============================
-   Navbar Container
-================================= */
+.billdesk-header * {
+  box-sizing: border-box;
+}
 
+/* Navbar */
 .billdesk-navbar {
-  width: 100%;
-  max-width: none;
-  min-height: 76px;
-  margin: 0;
-  padding: 12px 28px;
-
+  position: relative;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  background: #ffffff;
-  border: none;
-  border-bottom: 1px solid #c6d9e4;
-  border-radius: 0;
-
-  position: relative;
-  z-index: 100;
-  box-sizing: border-box;
+  gap: 20px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 24px;
+  background: var(--nav-surface);
+  border-bottom: 1px solid var(--nav-border);
 }
 
-/* ==============================
-   Brand and Logo
-================================= */
+/* Brand and Greeting */
+.billdesk-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 
 .billdesk-brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-
-  color: var(--nav-text);
+  flex-shrink: 0;
   text-decoration: none;
-  flex-shrink: 0;
 }
-
-.billdesk-logo {
-  width: 48px;
-  height: 48px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: #ffffff;
-  background: var(--nav-gradient);
-  border-radius: 50%;
-
-  box-shadow: 0 4px 12px rgba(16, 81, 140, 0.2);
-  flex-shrink: 0;
-}
-
-/* Brand Typography Image */
 
 .billdesk-brand-name {
   display: block;
-
-  width: 132px;
+  width: 40px;
   height: auto;
-  max-height: 45px;
-
+  max-height: 40px;
   object-fit: contain;
+}
+
+.billdesk-username {
+  max-width: 150px;
+  color: var(--nav-muted);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.billdesk-username strong {
+  color: var(--nav-primary);
+  font-weight: 600;
+}
+
+/* Desktop Navigation */
+.billdesk-desktop-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.billdesk-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 16px;
+  color: #51515a;
+  background: #ffffff;
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+
+.billdesk-nav-icon {
+  width: 19px;
+  height: 19px;
   flex-shrink: 0;
 }
 
-/* ==============================
-   Authentication Buttons
-================================= */
+.billdesk-nav-link:hover {
+  color: var(--nav-primary);
+  background: var(--nav-hover);
+}
 
+.billdesk-nav-link.active {
+  color: var(--nav-surface);
+  background: var(--nav-primary);
+  border-color: var(--nav-primary);
+}
+
+/* Authentication */
 .billdesk-nav-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .billdesk-login-btn,
 .billdesk-register-btn {
-  min-height: 44px;
-  padding: 0 22px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-
-  border-radius: 50px;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid var(--nav-border);
+  border-radius: 999px;
   text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
-
-  font-size: 14px;
-  font-weight: 600;
-
-  box-sizing: border-box;
-
   transition:
-    background-color 0.70s ease,
-    color 0.70s ease,
-    border-color 0.70s ease,
-    box-shadow 0.70s ease;
+    background-color 0.18s,
+    color 0.18s;
 }
 
 .billdesk-login-btn {
-  color: #10518c;
+  color: var(--nav-primary);
   background: #ffffff;
-  border: 1px solid #7ca9c2;
 }
 
 .billdesk-login-btn:hover {
-  color: #ffffff;
-  background-color: #46839f;
-  border-color: #46839f;
-  transform: none;
+  color: var(--nav-primary);
+  background: var(--nav-hover);
 }
 
 .billdesk-register-btn {
-  color: #ffffff;
-  background: #7ca9c2;
-  border: 1px solid transparent;
-
-  box-shadow: 0 5px 14px rgba(16, 81, 140, 0.18);
+  color: var(--nav-surface);
+  background: var(--nav-primary);
+  border-color: var(--nav-primary);
 }
 
 .billdesk-register-btn:hover {
-  color: #ffffff;
-  background-color: #39758f;
-
-  box-shadow: 0 7px 18px rgba(16, 81, 140, 0.25);
-  transform: none;
+  color: var(--nav-surface);
+  background: var(--bq-primary-hover, #22202f);
 }
 
-/* ==============================
-   Logged-in Profile
-================================= */
-
+/* Profile Button */
 .billdesk-profile {
   position: relative;
 }
@@ -165,48 +170,29 @@
 .billdesk-profile-btn {
   display: flex;
   align-items: center;
-  gap: 12px;
-
+  gap: 8px;
+  min-height: 44px;
   padding: 0;
-
-  color: var(--nav-text);
+  color: var(--nav-primary);
   background: transparent;
   border: none;
-
-  cursor: pointer;
   font-family: inherit;
-
-  transition: background-color 0.70s ease;
-}
-
-.billdesk-username {
-  display: inline-block;
-
-  font-size: 15px;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.billdesk-username strong {
-  font-weight: 700;
+  cursor: pointer;
 }
 
 .billdesk-avatar {
-  width: 42px;
-  height: 42px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  color: #ffffff;
-  background: var(--nav-gradient);
-  border-radius: 50%;
-
-  font-size: 18px;
-  font-weight: 600;
-
   flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  color: #ffffff;
+  background: var(--nav-primary);
+  border: 1px solid var(--nav-border);
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 600;
   overflow: hidden;
 }
 
@@ -214,366 +200,409 @@
   display: block;
   width: 100%;
   height: 100%;
-
   object-fit: contain;
-  background: #ffffff;
+  background: var(--nav-surface);
   border-radius: 50%;
-
-  box-sizing: border-box;
 }
 
 .billdesk-chevron {
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: transform 0.18s;
 }
 
 .billdesk-chevron.is-open {
   transform: rotate(180deg);
 }
 
-/* ==============================
-   Profile Dropdown
-================================= */
-
+/* Profile Dropdown */
 .billdesk-profile-dropdown {
   position: absolute;
-  top: calc(100% + 20px);
+  top: calc(100% + 14px);
   right: 0;
-
-  width: 280px;
-  max-width: calc(100vw - 32px);
-  padding: 16px;
-
-  background: #ffffff;
-  border: 1px solid #e1eaf2;
-  border-radius: 30px;
-
-  box-shadow: 0 15px 40px rgba(16, 27, 54, 0.12);
-
-  box-sizing: border-box;
-  z-index: 1000;
-
-  animation: dropdownOpen 0.7s ease-out both;
+  z-index: 1100;
+  width: 290px;
+  max-width: calc(100vw - 24px);
+  padding: 18px;
+  background: var(--nav-surface);
+  border: 1px solid var(--nav-border);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  filter: drop-shadow(0 8px 14px rgba(24, 22, 37, 0.12));
 }
 
+/* Receipt Edge */
+.billdesk-profile-dropdown::after {
+  position: absolute;
+  top: 100%;
+  right: -1px;
+  left: -1px;
+  height: 7px;
+  background: conic-gradient(
+      from -45deg at 50% 100%,
+      var(--nav-surface) 90deg,
+      transparent 90deg
+    )
+    repeat-x;
+  background-size: 14px 7px;
+  pointer-events: none;
+  content: "";
+}
+
+/* Profile Information */
 .billdesk-profile-info {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-bottom: 4px;
+}
+
+.billdesk-profile-info .billdesk-avatar {
+  width: 46px;
+  height: 46px;
+  background: var(--bq-accent, #038650);
+  border-radius: 10px;
+}
+
+.billdesk-profile-info .billdesk-avatar-image {
+  border-radius: 10px;
 }
 
 .billdesk-profile-details {
+  flex: 1;
   min-width: 0;
 }
 
 .billdesk-profile-details h6 {
-  margin: 0 0 5px;
-
-  color: var(--nav-text);
-  font-size: 15px;
-  font-weight: 650;
-
+  margin: 0 0 4px;
+  color: var(--nav-primary);
+  font-size: 14px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .billdesk-profile-details p {
   margin: 0;
-
-  color: #718096;
-  font-size: 12px;
-
+  color: var(--nav-muted);
+  font-size: 11px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .billdesk-dropdown-divider {
-  height: 1px;
-  margin: 15px 0;
-  background: #e8eef4;
+  margin: 12px 0;
+  border-top: 1px dashed var(--nav-border);
 }
 
-/* ==============================
-   Business Profile Button
-================================= */
+/* Profile Links */
+.billdesk-profile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
-.billdesk-business-profile-btn {
-  width: 100%;
-  padding: 11px 12px;
-
+.billdesk-business-profile-btn,
+.billdesk-logout-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
-
-  color: var(--nav-text);
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 8px;
   background: transparent;
   border: none;
-  border-radius: 20px;
+  border-radius: 8px;
   text-decoration: none;
-
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
   text-align: left;
-
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  box-sizing: border-box;
-
-  transition:
-    background-color 0.70s ease,
-    color 0.70s ease;
+  transition: background-color 0.18s;
 }
 
-.billdesk-business-profile-btn svg {
-  color: #46839f;
+.billdesk-business-profile-btn {
+  color: var(--nav-text);
+}
+
+.billdesk-business-profile-btn svg,
+.billdesk-logout-btn svg {
   flex-shrink: 0;
 }
 
+.billdesk-business-profile-btn span,
+.billdesk-logout-btn span {
+  flex: 1;
+}
+
 .billdesk-business-profile-btn:hover {
-  color: #46839f;
-  background-color: #edf5fa;
-  transform: none;
+  color: var(--nav-primary);
+  background: var(--nav-hover);
 }
 
-.billdesk-business-profile-btn:focus-visible {
-  outline: 2px solid #7ca9c2;
-  outline-offset: 2px;
+.billdesk-profile-arrow {
+  margin-left: auto;
+  color: var(--nav-muted);
 }
-
-/* ==============================
-   Logout Button
-================================= */
 
 .billdesk-logout-btn {
-  width: 100%;
-  padding: 11px 12px;
-
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  color: #c24141;
-  background: transparent;
-  border: none;
-  border-radius: 20px;
-
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: left;
-
-  cursor: pointer;
-  box-sizing: border-box;
-
-  transition:
-    background-color 0.70s ease,
-    color 0.70s ease;
+  color: var(--nav-danger);
 }
 
 .billdesk-logout-btn:hover {
-  background-color: #fff1f1;
-  transform: none;
+  background: var(--bq-danger-bg, #fceced);
 }
 
-/* ==============================
-   Confirmation Modal
-================================= */
+/* Logout Confirmation */
+.logout-confirm-modal {
+  font-family: var(--bq-font, "Poppins", sans-serif);
+}
 
 .logout-confirm-modal .modal-dialog {
-  max-width: 360px;
+  width: calc(100% - 32px);
+  max-width: 340px;
+  margin-right: auto;
+  margin-left: auto;
 }
 
 .logout-confirm-modal .modal-content {
-  background: #ffffff;
-  border: none;
-  border-radius: 20px;
-
-  box-shadow: 0 15px 50px rgba(16, 27, 54, 0.15);
+  color: var(--bq-text, #1f1f24);
+  background: var(--bq-paper, #fefdf8);
+  border: 1px solid var(--bq-border, #deded9);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(24, 22, 37, 0.1);
 }
 
 .logout-confirm-modal .modal-body {
-  padding: 30px 24px;
+  padding: 24px;
   text-align: center;
 }
 
 .logout-confirm-icon {
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 18px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  color: #46839f;
-  background: #edf5fa;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  color: var(--bq-danger, #b33b43);
+  background: var(--bq-danger-bg, #fceced);
   border-radius: 50%;
 }
 
 .logout-confirm-modal h3 {
-  margin: 0 0 10px;
-
-  color: #101b36;
-  font-size: 21px;
-  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--bq-primary, #181625);
+  font-size: 19px;
+  font-weight: 600;
 }
 
 .logout-confirm-modal p {
-  margin: 0 0 25px;
-
-  color: #7b8495;
-  font-size: 14px;
-  line-height: 1.5;
+  margin: 0 0 20px;
+  color: var(--bq-muted, #73737c);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .logout-confirm-actions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
 }
 
 .logout-confirm-actions button {
   flex: 1;
   min-height: 42px;
   padding: 10px 12px;
-
-  border-radius: 25px;
-
-  font-size: 13px;
-  font-weight: 600;
-
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-
-  transition:
-    background-color 0.70s ease,
-    border-color 0.70s ease,
-    color 0.70s ease;
+  transition: background-color 0.18s;
 }
 
-/* Confirmation Cancel Button */
-
 .logout-cancel-btn {
-  color: #26344a;
+  color: var(--bq-text, #1f1f24);
   background: #ffffff;
-  border: 1px solid #dce3eb;
+  border: 1px solid var(--bq-border, #deded9);
 }
 
 .logout-cancel-btn:hover {
-  background-color: #eaf2fa;
-  border-color: #7ca9c2;
-  transform: none;
+  background: var(--bq-hover, #eeeee9);
 }
-
-/* Confirmation Submit Button */
 
 .logout-yes-btn {
   color: #ffffff;
-  background: #7ca9c2;
-  border: none;
+  background: var(--bq-danger, #b33b43);
+  border: 1px solid var(--bq-danger, #b33b43);
 }
 
 .logout-yes-btn:hover {
-  background-color: #39758f;
-  transform: none;
+  background: #982f36;
+  border-color: #982f36;
 }
 
-/* ==============================
-   Dropdown Animation
-================================= */
-
-@keyframes dropdownOpen {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Keyboard Accessibility */
+.billdesk-header a:focus-visible,
+.billdesk-header button:focus-visible,
+.logout-confirm-actions button:focus-visible {
+  outline: 2px solid var(--bq-primary, #181625);
+  outline-offset: 3px;
 }
 
-/* ==============================
-   Tablet Responsive Design
-================================= */
-
-@media (max-width: 768px) {
-  .billdesk-header {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
+/* Compact Desktop */
+@media (min-width: 1024px) and (max-width: 1199px) {
   .billdesk-navbar {
-    width: 100%;
-    min-height: 68px;
-    padding: 10px 18px;
+    gap: 12px;
+    padding: 12px 16px;
   }
 
-  .billdesk-logo {
-    width: 42px;
-    height: 42px;
+  .billdesk-brand-group {
+    gap: 10px;
   }
 
   .billdesk-brand-name {
-    width: 120px;
-    max-height: 34px;
-  }
-
-  .billdesk-login-btn,
-  .billdesk-register-btn {
-    min-height: 40px;
-    padding: 0 17px;
-    font-size: 13px;
+    width: 40px;
   }
 
   .billdesk-username {
-    display: inline-block;
-    font-size: 14px;
+    max-width: 110px;
+    font-size: 12px;
+  }
+
+  .billdesk-nav-link {
+    gap: 6px;
+    padding: 9px 12px;
+    font-size: 12px;
   }
 }
 
-/* ==============================
-   Mobile Responsive Design
-================================= */
-
-@media (max-width: 480px) {
-  .billdesk-header {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-  }
-
+/* Tablet and Mobile Navigation */
+@media (max-width: 1023.98px) {
   .billdesk-navbar {
-    width: 100%;
-    min-height: 60px;
-    padding: 9px 12px;
-  }
-
-  .billdesk-brand {
-    gap: 7px;
-  }
-
-  .billdesk-logo {
-    width: 35px;
-    height: 35px;
-  }
-
-  .billdesk-logo svg {
-    width: 20px;
-    height: 20px;
+    min-height: 64px;
+    padding: 10px 18px;
   }
 
   .billdesk-brand-name {
-    width: 98px;
-    max-height: 30px;
+    width: 40px;
+    max-height: 36px;
   }
 
+  .billdesk-desktop-navigation {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    height: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--nav-surface);
+    border-top: 1px solid var(--nav-border);
+    box-shadow: 0 -3px 12px rgba(24, 22, 37, 0.04);
+  }
+
+  .billdesk-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    min-height: 54px;
+    padding: 0;
+    color: var(--nav-muted);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .billdesk-nav-icon {
+    width: 58px;
+    height: 32px;
+    padding: 6px 18px;
+    color: inherit;
+    background: transparent;
+    border-radius: 999px;
+  }
+
+  .billdesk-nav-link:hover {
+    color: var(--nav-primary);
+    background: transparent;
+  }
+
+  .billdesk-nav-link:hover .billdesk-nav-icon {
+    background: var(--nav-hover);
+  }
+
+  .billdesk-nav-link.active {
+    color: var(--nav-primary);
+    background: transparent;
+    font-weight: 600;
+  }
+
+  .billdesk-nav-link.active .billdesk-nav-icon {
+    color: var(--nav-surface);
+    background: var(--nav-primary);
+  }
+
+  #root:has(.billdesk-desktop-navigation) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .billdesk-navbar {
+    gap: 10px;
+    min-height: 60px;
+    padding: 8px 14px;
+  }
+
+  .billdesk-brand-name {
+    width: 40px;
+    max-height: 32px;
+  }
+
+  .billdesk-username {
+    display: block;
+    min-width: 0;
+    max-width: 120px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .billdesk-nav-actions {
     gap: 6px;
   }
 
+  .billdesk-profile-btn {
+    gap: 6px;
+  }
+
+  .billdesk-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .billdesk-chevron {
+    width: 16px;
+    height: 16px;
+  }
+
   .billdesk-login-btn,
   .billdesk-register-btn {
-    min-height: 35px;
-    padding: 0 11px;
+    min-height: 38px;
+    padding: 8px 12px;
     font-size: 11px;
   }
 
@@ -581,316 +610,25 @@
     display: none;
   }
 
-  .billdesk-profile-btn {
-    gap: 7px;
-  }
-
-  /* Hide username only on mobile */
-
-  .billdesk-username {
-    display: none;
-  }
-
-  .billdesk-avatar {
-    width: 35px;
-    height: 35px;
-    font-size: 15px;
-  }
-
   .billdesk-profile-dropdown {
-    top: calc(100% + 15px);
-    border-radius: 24px;
+    top: calc(100% + 12px);
+    padding: 16px;
   }
 
-  .logout-confirm-modal .modal-dialog {
-    width: calc(100% - 32px);
-    max-width: 360px;
-    margin-left: auto;
-    margin-right: auto;
+  .billdesk-desktop-navigation {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .billdesk-nav-link {
+    font-size: 11px;
   }
 }
 
-/* ==============================
-   Reduced Motion Accessibility
-================================= */
-
+/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .billdesk-profile-dropdown {
-    animation: none;
-  }
-
-  .billdesk-login-btn,
-  .billdesk-register-btn,
-  .billdesk-profile-btn,
-  .billdesk-chevron,
-  .billdesk-business-profile-btn,
-  .billdesk-logout-btn,
+  .billdesk-header *,
   .logout-confirm-actions button {
     transition: none;
   }
-}
-
-/* ==============================
-   Desktop Navigation
-================================= */
-
-.billdesk-desktop-navigation {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .billdesk-desktop-navigation {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-  }
-
-  .billdesk-nav-link {
-    min-width: 80px;
-    padding: 0 5px;
-
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-
-    color: #718096;
-    text-decoration: none;
-
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-
-    cursor: pointer;
-
-    transition: color 0.70s ease;
-  }
-
-  .billdesk-nav-icon {
-    width: 60px;
-    height: 32px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: inherit;
-    background: transparent;
-    border-radius: 30px;
-
-    transition:
-      background-color 0.70s ease,
-      color 0.70s ease;
-  }
-
-  /* Hover Effect */
-
-  .billdesk-nav-link:not([aria-disabled="true"]):hover {
-    color: #10518c;
-    transform: none;
-  }
-
-  .billdesk-nav-link:not([aria-disabled="true"]):hover
-    .billdesk-nav-icon {
-    background-color: #edf5fa;
-  }
-
-  /* Active Navigation */
-
-  .billdesk-nav-link.active {
-    color: #10518c;
-    font-weight: 600;
-  }
-
-  .billdesk-nav-link.active .billdesk-nav-icon {
-    color: #10518c;
-    background-color: #dcecf5;
-  }
-
-  /* Upcoming Navigation Pages */
-
-  .billdesk-nav-link[aria-disabled="true"] {
-    cursor: default;
-  }
-
-  .billdesk-username {
-    max-width: 150px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-/* Reduced Motion Accessibility */
-
-@media (prefers-reduced-motion: reduce) {
-  .billdesk-nav-link,
-  .billdesk-nav-icon {
-    transition: none;
-  }
-}
-
-/* ==============================
-   Tablet and Mobile Bottom Navigation
-================================= */
-
-@media (max-width: 1023.98px) {
-  .billdesk-desktop-navigation {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-
-    width: 100%;
-    min-height: 76px;
-    margin: 0;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: center;
-    gap: 5px;
-
-    background: #ffffff;
-    border-top: 1px solid #c6d9e4;
-    border-radius: 0;
-
-    box-shadow: 0 -5px 25px rgba(16, 27, 54, 0.06);
-
-    box-sizing: border-box;
-    z-index: 1000;
-  }
-
-  .billdesk-nav-link {
-    width: 100%;
-    min-width: 0;
-    min-height: 55px;
-    padding: 0;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-
-    color: #718096;
-    text-decoration: none;
-
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-
-    cursor: pointer;
-    box-sizing: border-box;
-
-    transition: color 0.70s ease;
-  }
-
-  .billdesk-nav-icon {
-    width: 64px;
-    max-width: 100%;
-    height: 34px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: inherit;
-    background: transparent;
-    border-radius: 30px;
-
-    transition:
-      background-color 0.70s ease,
-      color 0.70s ease;
-  }
-
-  .billdesk-nav-icon svg {
-    width: 23px;
-    height: 23px;
-  }
-
-  /* Active Navigation */
-
-  .billdesk-nav-link.active {
-    color: #10518c;
-    font-weight: 600;
-  }
-
-  .billdesk-nav-link.active .billdesk-nav-icon {
-    color: #10518c;
-    background-color: #dcecf5;
-  }
-
-  /* Hover Effect */
-
-  .billdesk-nav-link:not([aria-disabled="true"]):hover {
-    color: #10518c;
-    transform: none;
-  }
-
-  .billdesk-nav-link:not([aria-disabled="true"]):hover
-    .billdesk-nav-icon {
-    background-color: #edf5fa;
-  }
-
-  /* Upcoming Navigation Pages */
-
-  .billdesk-nav-link[aria-disabled="true"] {
-    cursor: default;
-  }
-
-  /* Prevent bottom navigation from covering page content */
-
-  #root:has(.billdesk-desktop-navigation) {
-    padding-bottom: calc(
-      76px + env(safe-area-inset-bottom, 0px)
-    );
-  }
-}
-
-/* ==============================
-   Mobile Navigation
-================================= */
-
-@media (max-width: 480px) {
-  .billdesk-desktop-navigation {
-    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
-    gap: 4px;
-  }
-
-  .billdesk-nav-link {
-    font-size: 12px;
-    gap: 5px;
-  }
-
-  .billdesk-nav-icon {
-    width: 58px;
-    height: 32px;
-  }
-
-  .billdesk-nav-icon svg {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-/* ==============================
-   Reduced Motion Accessibility
-================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .billdesk-nav-link,
-  .billdesk-nav-icon {
-    transition: none;
-  }
-}
-
-/* ==============================
-   Settings Button
-================================= */
-
-.billdesk-settings-btn:disabled {
-  cursor: default;
-  opacity: 0.7;
 }

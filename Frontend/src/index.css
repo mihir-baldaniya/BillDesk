@@ -53,3 +53,22 @@ button:hover,
   transform: none !important;
   scale: 1 !important;
 }
+:root {
+  --bs-body-font-family: var(--bq-font);
+}
+
+body {
+  margin: 0;
+  font-family: var(--bq-font);
+  font-size: var(--bq-font-base);
+  color: var(--bq-text);
+  background: var(--bq-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}

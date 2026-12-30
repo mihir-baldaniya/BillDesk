@@ -1,0 +1,69 @@
+:root {
+  /* Brand Colors */
+  --bq-primary: #181625;
+  --bq-primary-hover: #22202f;
+  --bq-accent: #038650;
+  --bq-accent-hover: #026e42;
+
+  --bq-nav-active: #181625;
+  --bq-nav-active-text: #fefdf8;
+  --bq-nav-inactive: #ffffff;
+  --bq-nav-inactive-text: #51515a;
+
+  /* Surface Colors */
+
+  --bq-paper: #fefdf8;
+  --bq-surface: #fefdf8;
+  --bq-background: #f1f1ef;
+  --bq-border: #deded9;
+  --bq-hover: #eeeee9;
+
+  /* Text Colors */
+  --bq-text: #1f1f24;
+  --bq-muted: #73737c;
+  --bq-disabled: #c8c8ce;
+
+  /* Status Colors */
+  --bq-success: #038650;
+  --bq-success-text: #087443;
+  --bq-success-bg: #eaf6ef;
+
+  --bq-danger: #b33b43;
+  --bq-danger-bg: #fceced;
+
+  --bq-warning: #946200;
+  --bq-warning-bg: #fff4d6;
+
+  /* Typography */
+  --bq-font: "Poppins", sans-serif;
+
+  --bq-font-xs: 12px;
+  --bq-font-sm: 13px;
+  --bq-font-base: 14px;
+  --bq-font-md: 16px;
+  --bq-font-lg: 18px;
+  --bq-font-xl: 20px;
+  --bq-font-2xl: 24px;
+
+  /* Spacing */
+  --bq-space-1: 4px;
+  --bq-space-2: 8px;
+  --bq-space-3: 12px;
+  --bq-space-4: 16px;
+  --bq-space-5: 20px;
+  --bq-space-6: 24px;
+  --bq-space-8: 32px;
+
+  /* Border Radius */
+  --bq-radius-sm: 8px;
+  --bq-radius-md: 12px;
+  --bq-radius-lg: 16px;
+  --bq-radius-pill: 999px;
+
+  /* Shadows */
+  --bq-shadow-sm: 0 1px 3px #1816250a;
+  --bq-shadow-md: 0 8px 24px #18162512;
+
+  /* Transition */
+  --bq-transition: 180ms ease;
+}
