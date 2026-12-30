@@ -1,21 +1,15 @@
-// Components
 import InvoiceSizeSelector from "./InvoiceSizeSelector";
-
-// Styles
 import "../styles/InvoiceForm.css";
 
-// Invoice Form Component
 function InvoiceForm({ invoice, onChange }) {
-  // Handle Input Changes
+  const documentLayout =
+    invoice.documentLayout ??
+    (["58mm", "80mm"].includes(invoice.paperSize) ? "long" : "a4");
+
   function handleChange(event) {
     const { name, value } = event.target;
     onChange(name, value);
   }
-
-  // Get Selected Invoice Size
-  const documentLayout =
-    invoice.documentLayout ??
-    (["58mm", "80mm"].includes(invoice.paperSize) ? "long" : "a4");
 
   return (
     <div className="invoice-form">
@@ -24,10 +18,8 @@ function InvoiceForm({ invoice, onChange }) {
         <h2 className="invoice-form-heading">Invoice Details</h2>
 
         <div className="invoice-form-grid">
-          {/* Invoice Date */}
           <div className="invoice-form-field">
             <label htmlFor="invoiceDate">Invoice Date *</label>
-
             <input
               id="invoiceDate"
               type="date"
@@ -38,10 +30,8 @@ function InvoiceForm({ invoice, onChange }) {
             />
           </div>
 
-          {/* Due Date */}
           <div className="invoice-form-field">
             <label htmlFor="dueDate">Due Date</label>
-
             <input
               id="dueDate"
               type="date"
@@ -53,7 +43,6 @@ function InvoiceForm({ invoice, onChange }) {
           </div>
         </div>
 
-        {/* Compact Invoice Size Selector */}
         <InvoiceSizeSelector
           value={documentLayout}
           paperSize={invoice.paperSize}
@@ -65,10 +54,8 @@ function InvoiceForm({ invoice, onChange }) {
       <section className="invoice-form-card">
         <h2 className="invoice-form-heading">Tax Settings</h2>
 
-        {/* Tax Mode */}
         <div className="invoice-form-field">
           <label htmlFor="taxMode">Tax Mode</label>
-
           <select
             id="taxMode"
             name="taxMode"
@@ -81,13 +68,10 @@ function InvoiceForm({ invoice, onChange }) {
           </select>
         </div>
 
-        {/* Additional GST Information */}
-        {invoice.taxMode !== "none" ? (
+        {invoice.taxMode !== "none" && (
           <div className="invoice-form-grid invoice-form-tax-grid">
-            {/* Tax Pricing */}
             <div className="invoice-form-field">
               <label htmlFor="taxPricing">Tax Pricing</label>
-
               <select
                 id="taxPricing"
                 name="taxPricing"
@@ -99,10 +83,8 @@ function InvoiceForm({ invoice, onChange }) {
               </select>
             </div>
 
-            {/* Place of Supply */}
             <div className="invoice-form-field">
               <label htmlFor="placeOfSupply">Place of Supply</label>
-
               <input
                 id="placeOfSupply"
                 type="text"
@@ -114,18 +96,16 @@ function InvoiceForm({ invoice, onChange }) {
               />
             </div>
           </div>
-        ) : null}
+        )}
       </section>
 
-      {/* Optional Notes and Terms */}
+      {/* Notes and Terms */}
       <details className="invoice-form-card invoice-form-optional">
         <summary>Notes & Terms</summary>
 
         <div className="invoice-form-optional-content">
-          {/* Invoice Notes */}
           <div className="invoice-form-field">
             <label htmlFor="notes">Notes</label>
-
             <textarea
               id="notes"
               name="notes"
@@ -137,12 +117,10 @@ function InvoiceForm({ invoice, onChange }) {
             />
           </div>
 
-          {/* Terms and Conditions */}
           <div className="invoice-form-field">
             <label htmlFor="termsAndConditions">
               Terms & Conditions
             </label>
-
             <textarea
               id="termsAndConditions"
               name="termsAndConditions"
@@ -159,5 +137,4 @@ function InvoiceForm({ invoice, onChange }) {
   );
 }
 
-// Export Component
 export default InvoiceForm;

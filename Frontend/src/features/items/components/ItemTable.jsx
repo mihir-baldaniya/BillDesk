@@ -1,59 +1,39 @@
-// Imports
 import { useState } from "react";
-import {
-  FiPackage,
-  FiEdit2,
-  FiTrash2,
-  FiChevronRight,
-} from "react-icons/fi";
+import { FiPackage, FiEye, FiChevronRight } from "react-icons/fi";
 
 import ItemDetailsModal from "./ItemDetailsModal";
 import "../styles/ItemTable.css";
-function ItemTable({ items, currency, onUpdate, onDelete }) {
-  // Selected Product
+
+function ItemTable({ items, currency = "INR", onUpdate, onDelete }) {
   const [selectedItem, setSelectedItem] = useState(null);
 
-  // Currency Formatter
   const currencyFormatter = new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: currency,
+    currency,
     minimumFractionDigits: 2,
   });
 
-  // Open Product Details
-  function handleViewItem(item) {
-    setSelectedItem(item);
-  }
-
-  // Close Product Details
-  function handleCloseDetails() {
-    setSelectedItem(null);
-  }
-
-  // Update Selected Product
   function handleUpdateItem(item) {
     setSelectedItem(null);
     onUpdate(item);
   }
 
-  // Delete Selected Product
   function handleDeleteItem(item) {
     setSelectedItem(null);
     onDelete(item);
   }
 
-  // Frontend UI
   return (
     <>
-      {/* Desktop and Tablet Table */}
+      {/* Desktop Table */}
       <div className="item-table-container">
         <div className="item-table-scroll">
           <table className="item-table">
-            {/* Table Header */}
             <thead>
               <tr>
                 <th scope="col">Image</th>
-                <th scope="col">Product Name</th>
+                <th scope="col">Item Name</th>
+                <th scope="col">Type</th>
                 <th scope="col">Price</th>
                 <th scope="col">Tax</th>
                 <th scope="col">HSN/SAC Code</th>
@@ -61,7 +41,6 @@ function ItemTable({ items, currency, onUpdate, onDelete }) {
               </tr>
             </thead>
 
-            {/* Table Data */}
             <tbody>
               {items.map((item) => (
                 <tr key={item._id}>
@@ -83,6 +62,12 @@ function ItemTable({ items, currency, onUpdate, onDelete }) {
                     <span className="item-table-name">
                       {item.name}
                     </span>
+                  </td>
+
+                  <td className="item-table-type">
+                    {item.itemType === "service"
+                      ? "Service"
+                      : "Product"}
                   </td>
 
                   <td>
@@ -113,22 +98,12 @@ function ItemTable({ items, currency, onUpdate, onDelete }) {
                     <div className="item-table-actions">
                       <button
                         type="button"
-                        className="item-table-update-btn"
-                        onClick={() => onUpdate(item)}
-                        title="Update Item"
-                        aria-label={`Update ${item.name}`}
+                        className="item-table-view-btn"
+                        onClick={() => setSelectedItem(item)}
+                        title="View Item"
+                        aria-label={`View ${item.name}`}
                       >
-                        <FiEdit2 size={17} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className="item-table-delete-btn"
-                        onClick={() => onDelete(item)}
-                        title="Delete Item"
-                        aria-label={`Delete ${item.name}`}
-                      >
-                        <FiTrash2 size={17} />
+                        <FiEye size={18} />
                       </button>
                     </div>
                   </td>
@@ -139,18 +114,22 @@ function ItemTable({ items, currency, onUpdate, onDelete }) {
         </div>
       </div>
 
-      {/* Mobile Product List */}
+      {/* Mobile Item List */}
       <div className="item-mobile-list">
         {items.map((item) => (
           <button
             key={item._id}
             type="button"
             className="item-mobile-row"
-            onClick={() => handleViewItem(item)}
+            onClick={() => setSelectedItem(item)}
             aria-label={`View details of ${item.name}`}
           >
             <span className="item-mobile-name">
               {item.name}
+
+              <small className="item-mobile-meta">
+                {item.itemType === "service" ? "Service" : "Product"}
+              </small>
             </span>
 
             <span className="item-mobile-price">
@@ -162,12 +141,12 @@ function ItemTable({ items, currency, onUpdate, onDelete }) {
         ))}
       </div>
 
-      {/* Selected Product Details */}
+      {/* Item Details Modal */}
       {selectedItem && (
         <ItemDetailsModal
           item={selectedItem}
           price={currencyFormatter.format(selectedItem.rate)}
-          onClose={handleCloseDetails}
+          onClose={() => setSelectedItem(null)}
           onUpdate={handleUpdateItem}
           onDelete={handleDeleteItem}
         />

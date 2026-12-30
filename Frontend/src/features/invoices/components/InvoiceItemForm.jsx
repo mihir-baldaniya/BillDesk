@@ -1,4 +1,3 @@
-// Imports
 import { useState } from "react";
 import {
   FiPlus,
@@ -9,19 +8,14 @@ import {
   FiChevronUp,
 } from "react-icons/fi";
 
-// Components
 import InvoiceItemSelector from "./InvoiceItemSelector";
-
-// Utilities
 import {
   calculateInvoicePreview,
   formatCurrency,
 } from "../utils/invoiceCalculation";
 
-// Styles
 import "../styles/InvoiceItemForm.css";
 
-// Invoice Item Form
 function InvoiceItemForm({
   items = [],
   catalogue = [],
@@ -67,9 +61,7 @@ function InvoiceItemForm({
 
   // Remove Item
   function handleRemoveItem(index) {
-    onChange(
-      items.filter((_, itemIndex) => itemIndex !== index),
-    );
+    onChange(items.filter((_, itemIndex) => itemIndex !== index));
   }
 
   // Increase or Decrease Quantity
@@ -90,7 +82,7 @@ function InvoiceItemForm({
     handleItemChange(index, "quantity", updatedQuantity);
   }
 
-  // Update Business-Specific Fields
+  // Update Additional Fields
   function handleAdditionalField(index, name, value) {
     const additionalFields = {
       ...items[index].additionalFields,
@@ -100,7 +92,7 @@ function InvoiceItemForm({
     handleItemChange(index, "additionalFields", additionalFields);
   }
 
-  // Calculate Individual Item Total
+  // Calculate Item Amount
   function getItemAmount(item) {
     try {
       const result = calculateInvoicePreview(
@@ -110,16 +102,13 @@ function InvoiceItemForm({
         currency,
       );
 
-      return formatCurrency(
-        result.totals.totalAmount,
-        currency,
-      );
+      return formatCurrency(result.totals.totalAmount, currency);
     } catch {
       return "—";
     }
   }
 
-  // Show or Hide Item Details
+  // Expand or Collapse Item Details
   function handleExpand(itemId) {
     setExpandedItem((previous) =>
       previous === itemId ? null : itemId,
@@ -144,25 +133,25 @@ function InvoiceItemForm({
         </div>
 
         {/* Empty State */}
-        {items.length === 0 ? (
+        {items.length === 0 && (
           <div className="invoice-item-empty">
             <FiPackage size={32} />
             <p>No items added yet</p>
             <span>Choose a product or add a custom item.</span>
           </div>
-        ) : null}
+        )}
 
-        {/* Selected Invoice Items */}
+        {/* Invoice Items */}
         {items.map((item, index) => {
           const itemId = item.localId ?? item._id ?? index;
           const isExpanded = expandedItem === itemId;
 
           return (
             <div className="invoice-item-card" key={itemId}>
-              {/* Item Information */}
               <div className="invoice-item-card-header">
                 <div className="invoice-item-info">
                   <h4>{item.description || "Custom Item"}</h4>
+
                   <p>
                     {currency} {item.rate === "" ? "0.00" : item.rate}
                     {" / "}
@@ -180,7 +169,7 @@ function InvoiceItemForm({
                 </button>
               </div>
 
-              {/* Quantity and Item Amount */}
+              {/* Quantity and Amount */}
               <div className="invoice-item-summary">
                 <div className="invoice-item-quantity">
                   <button
@@ -198,11 +187,7 @@ function InvoiceItemForm({
                     value={item.quantity}
                     aria-label="Item quantity"
                     onChange={(event) =>
-                      handleItemChange(
-                        index,
-                        "quantity",
-                        event.target.value,
-                      )
+                      handleItemChange(index, "quantity", event.target.value)
                     }
                   />
 
@@ -236,12 +221,11 @@ function InvoiceItemForm({
                 )}
               </button>
 
-              {/* Additional Item Information */}
-              {isExpanded ? (
+              {isExpanded && (
                 <div className="invoice-item-edit-content">
-                  {/* Description */}
                   <label className="invoice-item-field">
                     <span>Description</span>
+
                     <input
                       type="text"
                       value={item.description}
@@ -261,6 +245,7 @@ function InvoiceItemForm({
                   <div className="invoice-item-grid">
                     <label className="invoice-item-field">
                       <span>Rate ({currency})</span>
+
                       <input
                         type="number"
                         min="0"
@@ -279,6 +264,7 @@ function InvoiceItemForm({
 
                     <label className="invoice-item-field">
                       <span>Unit</span>
+
                       <input
                         type="text"
                         value={item.unit}
@@ -299,6 +285,7 @@ function InvoiceItemForm({
                   <div className="invoice-item-grid">
                     <label className="invoice-item-field">
                       <span>Discount (%)</span>
+
                       <input
                         type="number"
                         min="0"
@@ -315,9 +302,10 @@ function InvoiceItemForm({
                       />
                     </label>
 
-                    {taxMode !== "none" ? (
+                    {taxMode !== "none" && (
                       <label className="invoice-item-field">
                         <span>GST (%)</span>
+
                         <input
                           type="number"
                           min="0"
@@ -333,13 +321,14 @@ function InvoiceItemForm({
                           }
                         />
                       </label>
-                    ) : null}
+                    )}
                   </div>
 
-                  {/* HSN / SAC Code */}
-                  {taxMode !== "none" ? (
+                  {/* HSN/SAC Code */}
+                  {taxMode !== "none" && (
                     <label className="invoice-item-field">
                       <span>HSN / SAC Code</span>
+
                       <input
                         type="text"
                         value={item.hsnSacCode ?? ""}
@@ -354,10 +343,10 @@ function InvoiceItemForm({
                         }
                       />
                     </label>
-                  ) : null}
+                  )}
 
-                  {/* Business-Specific Fields */}
-                  {itemFields.length > 0 ? (
+                  {/* Additional Business Fields */}
+                  {itemFields.length > 0 && (
                     <div className="invoice-item-grid">
                       {itemFields.map((field) => {
                         const key =
@@ -381,9 +370,7 @@ function InvoiceItemForm({
 
                             <input
                               type="text"
-                              value={
-                                item.additionalFields?.[key] ?? ""
-                              }
+                              value={item.additionalFields?.[key] ?? ""}
                               placeholder={`Enter ${label.toLowerCase()}`}
                               maxLength={500}
                               onChange={(event) =>
@@ -398,9 +385,9 @@ function InvoiceItemForm({
                         );
                       })}
                     </div>
-                  ) : null}
+                  )}
                 </div>
-              ) : null}
+              )}
             </div>
           );
         })}

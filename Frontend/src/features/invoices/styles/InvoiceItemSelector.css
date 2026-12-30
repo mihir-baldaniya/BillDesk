@@ -10,7 +10,6 @@
   overflow: hidden;
 }
 
-/* Modal Header */
 .invoice-product-modal .modal-header {
   padding: 20px 24px;
   border-bottom: 1px solid #e6edf3;
@@ -66,7 +65,6 @@
   gap: 12px;
 }
 
-/* Product Card */
 .invoice-product-card {
   padding: 14px;
   border: 1px solid #dce5ed;
@@ -125,7 +123,7 @@
   white-space: nowrap;
 }
 
-/* Product Bottom Section */
+/* Product Details and Quantity */
 .invoice-product-bottom {
   display: flex;
   align-items: center;
@@ -144,7 +142,6 @@
   font-size: 12px;
 }
 
-/* Quantity Controls */
 .invoice-product-quantity {
   display: flex;
   align-items: center;
@@ -207,7 +204,6 @@
   border-top: 1px solid #e6edf3;
 }
 
-/* Done Button */
 .invoice-product-done {
   width: 100%;
   padding: 13px;
@@ -224,7 +220,7 @@
   background: #173853;
 }
 
-/* Mobile */
+/* Mobile Responsive */
 @media (max-width: 575px) {
   .invoice-product-modal .modal-dialog {
     margin: 12px;

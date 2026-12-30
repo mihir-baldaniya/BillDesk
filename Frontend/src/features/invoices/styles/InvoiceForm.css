@@ -209,3 +209,34 @@
   background: #eaf2f7;
   color: #071e39;
 }
+
+/* Available Stock */
+.invoice-item-stock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid #dce6ed;
+  border-radius: 8px;
+  background: #eaf2f7;
+  color: #326d88;
+  font-size: 13px;
+}
+
+.invoice-item-stock strong {
+  font-weight: 600;
+}
+
+/* Locked Inventory Unit */
+.invoice-item-field input[readonly] {
+  background: #f1f5f8;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.invoice-item-unit-note {
+  color: #64748b;
+  font-size: 11px;
+}

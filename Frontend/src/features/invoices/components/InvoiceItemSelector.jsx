@@ -1,10 +1,9 @@
-// Imports
 import { useState } from "react";
 import { Modal } from "react-bootstrap";
 import { FiSearch, FiPlus, FiMinus, FiPackage } from "react-icons/fi";
+
 import "../styles/InvoiceItemSelector.css";
 
-// Product Selection Modal
 function InvoiceItemSelector({
   show,
   catalogue = [],
@@ -15,22 +14,31 @@ function InvoiceItemSelector({
 }) {
   const [search, setSearch] = useState("");
 
-  // Search Products
   const filteredProducts = catalogue.filter((product) =>
     product.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
 
-  // Format Product Rate
-  function formatRate(rate) {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency,
-    }).format(rate);
-  }
+  const currencyFormatter = new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+  });
 
   // Get Selected Product
   function getSelectedItem(productId) {
     return items.find((item) => item.itemId === productId);
+  }
+
+  // Get Total Selected Quantity
+  function getSelectedQuantity(productId) {
+    let quantity = 0;
+
+    items.forEach((item) => {
+      if (item.itemId === productId) {
+        quantity += Number(item.quantity || 0);
+      }
+    });
+
+    return Number(quantity.toFixed(6));
   }
 
   // Increase Product Quantity
@@ -38,9 +46,12 @@ function InvoiceItemSelector({
     const selected = getSelectedItem(product._id);
 
     if (selected) {
+      const quantity = Number(selected.quantity);
+      const updatedQuantity = Number((quantity + 1).toFixed(6));
+
       const updatedItems = items.map((item) =>
         item.localId === selected.localId
-          ? { ...item, quantity: Number(item.quantity) + 1 }
+          ? { ...item, quantity: updatedQuantity }
           : item,
       );
 
@@ -48,7 +59,6 @@ function InvoiceItemSelector({
       return;
     }
 
-    // Prepare New Invoice Item
     const newItem = {
       localId: crypto.randomUUID(),
       itemId: product._id,
@@ -73,7 +83,6 @@ function InvoiceItemSelector({
 
     const quantity = Number(selected.quantity);
 
-    // Remove Product When Quantity Reaches Zero
     if (quantity <= 1) {
       onChange(
         items.filter((item) => item.localId !== selected.localId),
@@ -81,9 +90,11 @@ function InvoiceItemSelector({
       return;
     }
 
+    const updatedQuantity = Number((quantity - 1).toFixed(6));
+
     const updatedItems = items.map((item) =>
       item.localId === selected.localId
-        ? { ...item, quantity: quantity - 1 }
+        ? { ...item, quantity: updatedQuantity }
         : item,
     );
 
@@ -105,7 +116,6 @@ function InvoiceItemSelector({
       className="invoice-product-modal"
       aria-labelledby="invoice-product-title"
     >
-      {/* Modal Header */}
       <Modal.Header closeButton>
         <Modal.Title id="invoice-product-title">
           Choose Product
@@ -113,7 +123,7 @@ function InvoiceItemSelector({
       </Modal.Header>
 
       <Modal.Body>
-        {/* Search Products */}
+        {/* Product Search */}
         <div className="invoice-product-search">
           <FiSearch size={19} />
 
@@ -136,7 +146,7 @@ function InvoiceItemSelector({
           ) : (
             filteredProducts.map((product) => {
               const selected = getSelectedItem(product._id);
-              const quantity = selected?.quantity ?? 0;
+              const quantity = getSelectedQuantity(product._id);
 
               return (
                 <div
@@ -152,13 +162,13 @@ function InvoiceItemSelector({
                     <div className="invoice-product-info">
                       <h3>{product.name}</h3>
 
-                      {product.description ? (
+                      {product.description && (
                         <p>{product.description}</p>
-                      ) : null}
+                      )}
                     </div>
 
                     <strong className="invoice-product-rate">
-                      {formatRate(product.rate)}
+                      {currencyFormatter.format(product.rate)}
                     </strong>
                   </div>
 
@@ -197,7 +207,6 @@ function InvoiceItemSelector({
         </div>
       </Modal.Body>
 
-      {/* Selection Footer */}
       <Modal.Footer>
         <button
           type="button"

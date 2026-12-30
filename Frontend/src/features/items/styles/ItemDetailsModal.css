@@ -1,0 +1,225 @@
+/* Details Modal */
+.billquick-item-details-modal .modal-dialog {
+  width: calc(100% - 24px);
+  max-width: 500px;
+  margin: 12px auto;
+}
+
+.billquick-item-details-modal .modal-dialog-centered {
+  min-height: calc(100% - 24px);
+}
+
+.billquick-item-details-modal .modal-content {
+  padding: 24px;
+  border: none;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #101b36;
+}
+
+.billquick-item-details-modal .modal-body {
+  padding: 0;
+}
+
+/* Header */
+.product-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.product-details-header h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 500;
+}
+
+/* Close Button */
+.product-details-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #eaf2f7;
+  color: #326d88;
+  cursor: pointer;
+}
+
+/* Product Image */
+.product-details-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  background: #eaf2f7;
+  color: #326d88;
+  border: 1px solid #dce6ed;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.product-details-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Product Information */
+.product-details-name {
+  margin: 0 0 10px;
+  font-size: 23px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.product-details-description {
+  margin: 0 0 16px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Details List */
+.product-details-list {
+  border-top: 1px solid #dce6ed;
+}
+
+.product-details-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #dce6ed;
+  font-size: 14px;
+}
+
+.product-details-row span {
+  color: #64748b;
+}
+
+.product-details-row strong {
+  min-width: 0;
+  color: #101b36;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Product Actions */
+.billquick-item-details-modal .product-details-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 18px 0 0;
+  border: none;
+}
+
+.product-details-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+/* Update Button */
+.product-details-update-btn {
+  background: #eaf2f7;
+  color: #326d88;
+  border: 1px solid #d1e3ef;
+}
+
+.product-details-update-btn:hover {
+  background: #dceaf3;
+}
+
+/* Delete Button */
+.product-details-delete-btn {
+  background: #fff4f4;
+  color: #d32f2f;
+  border: 1px solid #f4d1d1;
+}
+
+.product-details-delete-btn:hover {
+  background: #ffe4e4;
+}
+
+.product-details-actions button:focus-visible,
+.product-details-close:focus-visible {
+  outline: 2px solid #7ca9c2;
+  outline-offset: 3px;
+}
+
+/* Compact Screen */
+@media (max-height: 850px) {
+  .billquick-item-details-modal .modal-content {
+    padding: 18px 24px;
+  }
+
+  .product-details-header {
+    margin-bottom: 10px;
+  }
+
+  .product-details-image {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 10px;
+  }
+
+  .product-details-name {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .product-details-description {
+    margin-bottom: 10px;
+  }
+
+  .product-details-row {
+    padding: 8px 0;
+    font-size: 13px;
+  }
+
+  .billquick-item-details-modal .product-details-actions {
+    padding-top: 12px;
+  }
+
+  .product-details-actions > button {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+  .billquick-item-details-modal .modal-content {
+    padding: 18px;
+    border-radius: 24px;
+  }
+
+  .product-details-header h2 {
+    font-size: 21px;
+  }
+
+  .product-details-row {
+    gap: 10px;
+    font-size: 13px;
+  }
+}

@@ -33,7 +33,7 @@
 
   overflow: hidden;
 
-  animation: itemFormSlideUp 0.40s ease-out both;
+  animation: itemFormSlideUp 0.4s ease-out both;
 }
 
 /* ==============================
@@ -164,7 +164,7 @@
 
   cursor: pointer;
 
-  transition: background-color 0.70s ease;
+  transition: background-color 0.7s ease;
 }
 
 .item-form-modal input[type="file"]::file-selector-button:hover {
@@ -208,9 +208,7 @@
   font-family: inherit;
   font-size: 14px;
 
-  transition:
-    border-color 0.70s ease,
-    background-color 0.70s ease;
+  transition: border-color 0.7s ease, background-color 0.7s ease;
 }
 
 .item-form-group input:focus,
@@ -282,7 +280,7 @@
   font-weight: 600;
 
   cursor: pointer;
-  transition: background-color 0.70s ease;
+  transition: background-color 0.7s ease;
 }
 
 .item-form-submit:hover {
@@ -290,7 +288,7 @@
 }
 
 .item-form-submit:disabled {
-  opacity: 0.60;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 

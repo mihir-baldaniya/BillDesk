@@ -120,7 +120,6 @@ export function prepareInvoiceItems(items, currency = "INR") {
     additionalFields: item.additionalFields ?? {},
   }));
 }
-
 // Calculate Single Invoice Item
 function calculateItem(item, taxMode, taxPricing) {
   // Calculate Subtotal

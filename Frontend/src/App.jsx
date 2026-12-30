@@ -1,7 +1,5 @@
-// Router
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
-// Application Layout and Route Protection
 import Home from "./app/layouts/Home";
 import ProtectedRoute from "./app/routes/ProtectedRoute";
 
@@ -9,7 +7,7 @@ import ProtectedRoute from "./app/routes/ProtectedRoute";
 import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 
-// Dashboard and Reports Pages
+// Dashboard and Reports
 import DashboardPage from "./features/dashboard/pages/DashboardPage";
 import ReportsPage from "./features/reports/pages/ReportsPage";
 
@@ -23,7 +21,7 @@ import InvoiceSetupPage from "./features/invoices/pages/InvoiceSetupPage";
 import InvoiceEditorPage from "./features/invoices/pages/InvoiceEditorPage";
 import InvoiceDetailsPage from "./features/invoices/pages/InvoiceDetailsPage";
 
-// Products and Clients Pages
+// Products and Clients
 import ItemsPage from "./features/items/pages/ItemsPage";
 import ClientsPage from "./features/clients/pages/ClientsPage";
 
@@ -37,7 +35,6 @@ import PrivacyPolicyPage from "./features/settings/pages/PrivacyPolicyPage";
 // Shared Pages
 import NotFoundPage from "./shared/components/NotFoundPage";
 
-// Styles
 import "./App.css";
 
 function App() {
@@ -47,10 +44,9 @@ function App() {
         <Route element={<Home />}>
           {/* Authentication Routes */}
           <Route path="/login" element={<LoginPage />} />
-
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Dashboard Route */}
+          {/* Dashboard */}
           <Route
             path="/"
             element={
@@ -60,7 +56,7 @@ function App() {
             }
           />
 
-          {/* Reports Route */}
+          {/* Reports */}
           <Route
             path="/reports"
             element={
@@ -70,7 +66,7 @@ function App() {
             }
           />
 
-          {/* Business Setup Route */}
+          {/* Business Setup */}
           <Route
             path="/business-setup"
             element={
@@ -80,7 +76,7 @@ function App() {
             }
           />
 
-          {/* Business Profile Route */}
+          {/* Business Profile */}
           <Route
             path="/business-profile"
             element={
@@ -90,7 +86,7 @@ function App() {
             }
           />
 
-          {/* Invoice Dashboard Route */}
+          {/* Invoice List */}
           <Route
             path="/invoices"
             element={
@@ -100,7 +96,7 @@ function App() {
             }
           />
 
-          {/* Invoice Setup Route */}
+          {/* Invoice Setup */}
           <Route
             path="/invoices/setup"
             element={
@@ -110,7 +106,7 @@ function App() {
             }
           />
 
-          {/* Create Invoice Route */}
+          {/* Create Invoice */}
           <Route
             path="/invoices/new"
             element={
@@ -120,7 +116,7 @@ function App() {
             }
           />
 
-          {/* Edit Invoice Route */}
+          {/* Edit Invoice */}
           <Route
             path="/invoices/:id/edit"
             element={
@@ -130,7 +126,7 @@ function App() {
             }
           />
 
-          {/* Invoice Details Route */}
+          {/* Invoice Details */}
           <Route
             path="/invoices/:id"
             element={
@@ -140,7 +136,7 @@ function App() {
             }
           />
 
-          {/* Products and Services Route */}
+          {/* Products and Services */}
           <Route
             path="/items"
             element={
@@ -150,7 +146,7 @@ function App() {
             }
           />
 
-          {/* Clients Route */}
+          {/* Clients */}
           <Route
             path="/clients"
             element={
@@ -160,7 +156,7 @@ function App() {
             }
           />
 
-          {/* Settings Route */}
+          {/* Settings */}
           <Route
             path="/settings"
             element={
@@ -170,7 +166,7 @@ function App() {
             }
           />
 
-          {/* Expenses Route */}
+          {/* Expenses */}
           <Route
             path="/settings/expenses"
             element={
@@ -180,7 +176,7 @@ function App() {
             }
           />
 
-          {/* Privacy Policy Route */}
+          {/* Privacy Policy */}
           <Route
             path="/settings/privacy-policy"
             element={<PrivacyPolicyPage />}

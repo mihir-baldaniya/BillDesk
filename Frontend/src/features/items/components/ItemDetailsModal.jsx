@@ -1,124 +1,105 @@
-// Imports
 import { Modal } from "react-bootstrap";
-import {
-  FiX,
-  FiPackage,
-  FiEdit2,
-  FiTrash2,
-} from "react-icons/fi";
+import { FiX, FiPackage, FiEdit2, FiTrash2 } from "react-icons/fi";
+import "../styles/ItemDetailsModal.css";
 
-import "../../../shared/styles/DetailsModal.css";
-function ItemDetailsModal({
-  item,
-  price,
-  onClose,
-  onUpdate,
-  onDelete,
-}) {
-  // Frontend UI
+function ItemDetailsModal({ item, price, onClose, onUpdate, onDelete }) {
+  const itemType = item.itemType ?? "product";
+
   return (
-    <>
-      <Modal
-        show={true}
-        onHide={onClose}
-        centered
-        animation={false}
-        className="item-details-modal"
-        aria-labelledby="item-details-title"
-      >
-        <Modal.Body>
-          {/* Header */}
-          <div className="item-details-header">
-            <h3 id="item-details-title">
-              Product Details
-            </h3>
+    <Modal
+      show={true}
+      onHide={onClose}
+      centered
+      animation={false}
+      className="billquick-item-details-modal"
+      aria-labelledby="product-details-title"
+    >
+      <Modal.Body>
+        {/* Header */}
+        <div className="product-details-header">
+          <h2 id="product-details-title">Item Details</h2>
 
-            <button
-              type="button"
-              className="item-details-close-btn"
-              onClick={onClose}
-              aria-label="Close product details"
-            >
-              <FiX size={22} />
-            </button>
-          </div>
+          <button
+            type="button"
+            className="product-details-close"
+            onClick={onClose}
+            aria-label="Close item details"
+          >
+            <FiX size={22} />
+          </button>
+        </div>
 
-          {/* Product Image */}
-          <div className="item-details-image">
-            {item.imageUrl ? (
-              <img
-                src={item.imageUrl}
-                alt={item.name}
-              />
-            ) : (
-              <FiPackage size={48} />
-            )}
-          </div>
-
-          {/* Product Name and Price */}
-          <div className="item-details-heading">
-            <h2>{item.name}</h2>
-
-            <div className="item-details-price">
-              <strong>{price}</strong>
-
-              {item.unit && (
-                <span> / {item.unit}</span>
-              )}
-            </div>
-          </div>
-
-          {/* Product Information */}
-          <div className="item-details-info">
-            <div className="item-details-row">
-              <span>Unit</span>
-              <strong>{item.unit || "—"}</strong>
-            </div>
-
-            <div className="item-details-row">
-              <span>Tax Rate</span>
-              <strong>{item.taxRate ?? 0}%</strong>
-            </div>
-
-            <div className="item-details-row">
-              <span>HSN/SAC Code</span>
-              <strong>{item.hsnSacCode || "—"}</strong>
-            </div>
-          </div>
-
-          {/* Product Description */}
-          {item.description && (
-            <div className="item-details-description">
-              <h6>Description</h6>
-              <p>{item.description}</p>
-            </div>
+        {/* Item Image */}
+        <div className="product-details-image">
+          {item.imageUrl ? (
+            <img src={item.imageUrl} alt={item.name} />
+          ) : (
+            <FiPackage size={32} />
           )}
+        </div>
 
-          {/* Product Actions */}
-          <div className="item-details-actions">
-            <button
-              type="button"
-              className="item-details-update-btn"
-              onClick={() => onUpdate(item)}
-              title="Update Item"
-              aria-label={`Update ${item.name}`}
-            >
-              <FiEdit2 size={19} />
-            </button>
+        <h3 className="product-details-name">{item.name}</h3>
 
-            <button
-              type="button"
-              className="item-details-delete-btn"
-              onClick={() => onDelete(item)}
-              title="Delete Item"
-              aria-label={`Delete ${item.name}`}
-            >
-              <FiTrash2 size={19} />
-            </button>
+        {item.description && (
+          <p className="product-details-description">
+            {item.description}
+          </p>
+        )}
+
+        {/* Item Information */}
+        <div className="product-details-list">
+          <div className="product-details-row">
+            <span>Item Type</span>
+            <strong>
+              {itemType === "service" ? "Service" : "Product"}
+            </strong>
           </div>
-        </Modal.Body>
-      </Modal>
-    </>
+
+          <div className="product-details-row">
+            <span>Rate</span>
+            <strong>{price}</strong>
+          </div>
+
+          <div className="product-details-row">
+            <span>Unit</span>
+            <strong>{item.unit || "—"}</strong>
+          </div>
+
+          <div className="product-details-row">
+            <span>Tax Rate</span>
+            <strong>{item.taxRate ?? 0}%</strong>
+          </div>
+
+          <div className="product-details-row">
+            <span>HSN/SAC Code</span>
+            <strong>{item.hsnSacCode || "—"}</strong>
+          </div>
+        </div>
+      </Modal.Body>
+
+      {/* Update and Delete Actions */}
+      <Modal.Footer className="product-details-actions">
+        <button
+          type="button"
+          className="product-details-update-btn"
+          onClick={() => onUpdate(item)}
+          title="Update Item"
+          aria-label="Update item"
+        >
+          <FiEdit2 size={20} />
+        </button>
+
+        <button
+          type="button"
+          className="product-details-delete-btn"
+          onClick={() => onDelete(item)}
+          title="Delete Item"
+          aria-label="Delete item"
+        >
+          <FiTrash2 size={20} />
+        </button>
+      </Modal.Footer>
+    </Modal>
   );
 }
 
