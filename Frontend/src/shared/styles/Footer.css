@@ -18,22 +18,37 @@
   box-sizing: border-box;
 }
 
-/* Receipt Edge */
+/* Footer Receipt Edge */
+
+.billquick-footer {
+  position: relative;
+  margin-top: 0;
+  background: #fefdf8;
+  border-top: none;
+
+  overflow: visible;
+}
+
 .billquick-footer::before {
+ content: "";
+
   position: absolute;
+  top: -4px;
   right: 0;
-  bottom: 100%;
   left: 0;
-  height: 8px;
+
+  height: 4px;
+
   background: conic-gradient(
-      from 135deg at 50% 0,
-      var(--footer-bg) 90deg,
-      transparent 90deg
-    )
-    repeat-x;
-  background-size: 16px 8px;
+    from 135deg at 50% 0%,
+    #fefdf8 90deg,
+    transparent 90deg
+  );
+
+  background-size: 8px 4px;
+  background-repeat: repeat-x;
+
   pointer-events: none;
-  content: "";
 }
 /* Footer Container */
 .footer-container {
@@ -297,22 +312,22 @@
     padding-bottom: 16px;
   }
 
- .footer-brand {
-  grid-column: 1 / -1;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
-}
+  .footer-brand {
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
 
   .footer-brand-name {
     font-size: 24px;
   }
 
-.footer-tagline {
-  max-width: 100%;
-  font-size: 12px;
-  text-align: center;
-}
+  .footer-tagline {
+    max-width: 100%;
+    font-size: 12px;
+    text-align: center;
+  }
 
   .footer-section h3 {
     margin-bottom: 10px;
@@ -337,11 +352,11 @@
     height: 14px;
   }
 
-.footer-download-btn {
-  align-self: center;
-  gap: 10px;
-  padding: 9px 13px;
-}
+  .footer-download-btn {
+    align-self: center;
+    gap: 10px;
+    padding: 9px 13px;
+  }
   .footer-play-icon {
     width: 25px;
     height: 25px;
@@ -371,12 +386,20 @@
     transition: none;
   }
 }
+/* Footer Reveal Container */
 
-/* Footer Animation Wrapper */
 .footer-reveal-wrapper {
+  display: flow-root;
+
   width: 100%;
   min-width: 0;
-  padding-top: 8px;
-  background: #eff4f8;
+
+  margin: 0;
+  padding-top: 4px;
+
+  background: var(--bq-background, #f1f1ef);
+  border: none;
+  box-shadow: none;
+
   overflow: clip;
 }
