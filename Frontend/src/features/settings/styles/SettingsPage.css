@@ -1,112 +1,189 @@
-/* ==============================
-   Settings Theme
-================================= */
+/* Settings Theme */
 
 .settings-page {
-  --settings-primary: #7ca9c2;
-  --settings-primary-dark: #39758f;
-  --settings-text: #101b36;
-  --settings-muted: #718096;
-  --settings-border: #dce7ef;
-  --settings-light: #edf5fa;
+  --settings-primary: var(--bq-primary, #181625);
+  --settings-surface: var(--bq-paper, #fefdf8);
+  --settings-background: var(--bq-background, #f1f1ef);
+  --settings-text: #181625;
+  --settings-muted: #73737c;
+  --settings-border: #deded9;
+  --settings-hover: #eeeee9;
+  --settings-accent: #038650;
 
   width: 100%;
-  min-height: calc(100vh - 76px);
-  padding: 35px 24px;
+  min-width: 0;
+  min-height: calc(100vh - 72px);
+  padding: 32px 24px;
 
-  font-family: "Inter", Arial, sans-serif;
+  color: var(--settings-text);
+  background: var(--settings-background);
+  font-family: "Poppins", sans-serif;
+
+  overflow: visible;
   box-sizing: border-box;
 }
+
+.settings-page * {
+  box-sizing: border-box;
+}
+
+/* Page Container */
 
 .settings-container {
   width: 100%;
   max-width: 1200px;
+  min-width: 0;
+
   margin: 0 auto;
+  overflow: visible;
 }
 
-/* ==============================
-   Page Heading
-================================= */
+/* Page Heading */
 
 .settings-heading {
-  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  width: 100%;
+  margin-bottom: 24px;
 }
 
 .settings-heading h1 {
   margin: 0;
 
-  color: var(--settings-text);
-  font-size: 32px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
+  color: var(--settings-primary);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-/* ==============================
-   Settings Layout
-================================= */
+/* Back Button */
+
+.settings-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+  padding: 0;
+
+  color: var(--settings-primary);
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+  border-radius: 50%;
+
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.settings-back-btn:hover {
+  color: var(--settings-surface);
+  background: var(--settings-primary);
+  border-color: var(--settings-primary);
+}
+
+/* Settings Layout */
 
 .settings-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
   gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
 }
 
 .settings-left-column,
 .settings-right-column {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 
   min-width: 0;
 }
 
-/* ==============================
-   Settings Cards
-================================= */
+/* Common Card */
 
 .settings-card {
   width: 100%;
-  padding: 24px;
+  min-width: 0;
+  padding: 20px;
 
-  background: #ffffff;
+  background: var(--settings-surface);
   border: 1px solid var(--settings-border);
-  border-radius: 30px;
-
-  box-shadow: 0 5px 20px rgba(16, 27, 54, 0.035);
-  box-sizing: border-box;
+  border-radius: 14px;
 }
 
-/* ==============================
-   Business Account Card
-================================= */
+/* Business Profile Card */
+
+.settings-account-card {
+  position: relative;
+
+  margin-bottom: 4px;
+  padding: 20px;
+
+  background: var(--settings-surface);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+}
+
+/* Receipt Edge */
+
+.settings-account-card::after {
+  content: "";
+
+  position: absolute;
+  top: 100%;
+  right: -1px;
+  left: -1px;
+
+  height: 4px;
+
+  background: conic-gradient(
+    from -45deg at 50% 100%,
+    var(--settings-surface) 90deg,
+    transparent 90deg
+  );
+
+  background-size: 8px 4px;
+  background-repeat: repeat-x;
+
+  pointer-events: none;
+}
+
+/* Business Information */
 
 .settings-account-info {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .settings-business-logo {
-  width: 78px;
-  height: 78px;
-
   display: flex;
   align-items: center;
   justify-content: center;
 
-  color: #ffffff;
-  background: linear-gradient(
-    135deg,
-    #7ca9c2,
-    #4689b4,
-    #10518c
-  );
+  width: 64px;
+  height: 64px;
 
-  border: 2px solid #e3edf4;
-  border-radius: 50%;
+  color: var(--settings-primary);
+  background: var(--settings-hover);
+  border: 1px solid var(--settings-border);
+  border-radius: 12px;
 
-  font-size: 30px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
 
   overflow: hidden;
   flex-shrink: 0;
@@ -114,578 +191,606 @@
 
 .settings-business-logo img {
   display: block;
+
   width: 100%;
   height: 100%;
 
-  object-fit: contain;
-  background: #ffffff;
-  border-radius: 50%;
+  object-fit: cover;
 }
 
 .settings-account-details {
-  min-width: 0;
   flex: 1;
+  min-width: 0;
 }
 
 .settings-account-details h2 {
-  margin: 0 0 6px;
+  margin: 0 0 5px;
 
-  color: var(--settings-text);
-  font-size: 20px;
-  font-weight: 700;
+  color: var(--settings-primary);
+  font-size: 17px;
+  font-weight: 600;
 
   overflow-wrap: anywhere;
 }
 
 .settings-account-details p {
-  margin: 0 0 10px;
+  margin: 0;
 
   color: var(--settings-muted);
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.6;
 
   overflow-wrap: anywhere;
 }
+
+/* Business Preferences */
 
 .settings-account-preferences {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 
-  color: #53657a;
-  font-size: 12px;
-  font-weight: 500;
+  margin-top: 7px;
+
+  color: var(--settings-muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
 .settings-dot {
-  width: 4px;
-  height: 4px;
+  width: 3px;
+  height: 3px;
 
-  background: var(--settings-primary);
+  background: var(--settings-muted);
   border-radius: 50%;
+
   flex-shrink: 0;
 }
 
 /* Business Profile Link */
 
 .settings-profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
   margin-top: 20px;
   padding-top: 16px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  color: var(--settings-primary);
+  background: transparent;
+  border-top: 1px dashed var(--settings-border);
 
-  color: var(--settings-primary-dark);
-  border-top: 1px solid var(--settings-border);
-
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: none;
-
-  transition: color 0.70s ease;
 }
 
 .settings-profile-link:hover {
-  color: #10518c;
-  transform: none;
+  color: var(--settings-primary);
 }
 
-/* ==============================
-   Premium Pro Plan Card
-================================= */
+.settings-profile-link svg {
+  flex-shrink: 0;
+}
+
+/* BillQuick Pro Card */
 
 .settings-pro-card {
-  position: relative;
-
-  width: 100%;
-  padding: 28px;
-  flex: 1;
-
   display: flex;
   flex-direction: column;
+  gap: 16px;
 
-  color: #ffffff;
-  background: linear-gradient(
-    145deg,
-    #173d59 0%,
-    #245670 40%,
-    #46839f 75%,
-    #7ca9c2 100%
-  );
+  width: 100%;
+  min-width: 0;
+  padding: 22px;
 
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 30px;
-
-  box-shadow: 0 10px 30px rgba(16, 81, 140, 0.15);
-
-  box-sizing: border-box;
-  overflow: hidden;
+  color: #fefdf8;
+  background: var(--settings-primary);
+  border: 1px solid var(--settings-primary);
+  border-radius: 14px;
 }
 
-.settings-pro-content {
-  position: relative;
-  z-index: 1;
+/* Pro Card Header */
+
+.settings-pro-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.settings-pro-content h2 {
-  margin: 0 0 12px;
+.settings-pro-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-  color: #ffffff;
-  font-size: 30px;
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -0.6px;
-}
+  width: 44px;
+  height: 44px;
 
-.settings-pro-content p {
-  max-width: 320px;
-  margin: 0;
-
-  color: #edf5fa;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-/* ==============================
-   Premium Invoice Illustration
-================================= */
-
-.settings-pro-illustration {
-  position: relative;
-
-  width: 220px;
-  max-width: 100%;
-  height: 205px;
-  margin: 25px auto;
+  color: #fefdf8;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
 
   flex-shrink: 0;
 }
 
-.settings-invoice-back,
-.settings-invoice-middle,
-.settings-invoice-front {
-  position: absolute;
-
-  width: 135px;
-  height: 165px;
-
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 14px;
-
-  box-sizing: border-box;
-}
-
-.settings-invoice-back {
-  top: 26px;
-  left: 65px;
-
-  background: rgba(186, 218, 236, 0.25);
-
-  transform: rotate(11deg);
-}
-
-.settings-invoice-middle {
-  top: 10px;
-  left: 46px;
-
-  background: rgba(186, 218, 236, 0.55);
-
-  transform: rotate(-10deg);
-}
-
-.settings-invoice-front {
-  top: 30px;
-  left: 24px;
-  padding: 18px 16px;
-
-  color: #10518c;
-  background: linear-gradient(
-    145deg,
-    #f0f8fc,
-    #c5deed
-  );
-
-  box-shadow: 0 12px 25px rgba(7, 35, 52, 0.2);
-
-  transform: rotate(5deg);
-}
-
-.settings-invoice-front span {
-  display: block;
-  margin-bottom: 15px;
-
-  color: #245670;
-  font-size: 15px;
-  font-weight: 750;
-  letter-spacing: 0.5px;
-}
-
-.settings-invoice-line {
-  width: 100%;
-  height: 6px;
-  margin-bottom: 9px;
-
-  background: #9cbfd3;
-  border-radius: 20px;
-}
-
-.settings-invoice-line.short {
-  width: 65%;
-}
-
-.settings-invoice-total {
-  width: 45%;
-  height: 7px;
-  margin: 15px 0 0 auto;
-
-  background: #5b95b6;
-  border-radius: 20px;
-}
-
-/* ==============================
-   Pro Plan Button
-================================= */
-
-.settings-pro-btn {
-  width: 100%;
-  min-height: 46px;
-  margin-top: auto;
-  padding: 12px 18px;
-
-  color: #173d59;
-  background: #ffffff;
-  border: 1px solid transparent;
-  border-radius: 30px;
-
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 650;
-
-  cursor: pointer;
-
-  transition:
-    background-color 0.70s ease,
-    color 0.70s ease;
-}
-
-.settings-pro-btn:not(:disabled):hover {
-  color: #10518c;
-  background-color: #dcecf5;
-  transform: none;
-}
-
-.settings-pro-btn:disabled {
-  cursor: default;
-  opacity: 1;
+.settings-pro-icon svg {
+  width: 24px;
+  height: 24px;
 }
 
 .settings-pro-status {
-  display: block;
-  margin-top: 12px;
+  padding: 5px 10px;
 
-  color: #edf5fa;
+  color: #fefdf8;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Pro Information */
+
+.settings-pro-content {
+  min-width: 0;
+}
+
+.settings-pro-content h2 {
+  margin: 0 0 7px;
+
+  color: #fefdf8;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+
+  overflow-wrap: anywhere;
+}
+
+.settings-pro-content p {
+  margin: 0;
+
+  color: #dedde4;
   font-size: 12px;
-  text-align: center;
+  font-weight: 400;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
 }
 
-/* ==============================
-   Settings Section Heading
-================================= */
+/* Pro Features */
 
-.settings-section-title,
+.settings-pro-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.settings-pro-features li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  color: #fefdf8;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.settings-pro-features svg {
+  width: 15px;
+  height: 15px;
+
+  color: #fefdf8;
+  flex-shrink: 0;
+}
+
+/* Pro Plans Button */
+
+.settings-pro-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 16px;
+
+  color: var(--settings-primary);
+  background: var(--settings-surface);
+  border: none;
+  border-radius: 30px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.settings-pro-btn:disabled {
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+/* About Card */
+
+.settings-about-card {
+  padding: 20px;
+}
+
 .settings-about-card h2 {
-  margin: 0 0 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
 
-  color: var(--settings-text);
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
+  margin: 0 0 12px;
+
+  color: var(--settings-primary);
+  font-size: 18px;
+  font-weight: 600;
 }
 
-/* ==============================
-   Settings Menu Rows
-================================= */
+.settings-about-card h2 svg {
+  flex-shrink: 0;
+}
+
+.settings-about-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 12px 0;
+
+  border-bottom: 1px solid var(--settings-border);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-about-row:last-child {
+  padding-bottom: 10px;
+  border-bottom: none;
+}
+
+.settings-about-row span {
+  color: var(--settings-muted);
+}
+
+.settings-about-row strong {
+  color: var(--settings-primary);
+  font-weight: 600;
+}
+
+/* Settings Menu Card */
+
+.settings-menu-card {
+  width: 100%;
+  min-width: 0;
+  padding: 18px 20px 8px;
+
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+  border-radius: 14px;
+}
+
+.settings-section-title {
+  margin: 0 0 12px;
+
+  color: var(--settings-primary);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Settings List */
 
 .settings-list {
   display: flex;
   flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
 }
 
+/* Settings Row */
+
 .settings-row {
-  width: 100%;
-  min-height: 76px;
-  padding: 14px 8px;
+  position: relative;
 
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 13px;
 
-  color: var(--settings-text);
+  width: 100%;
+  min-width: 0;
+  min-height: 70px;
+  padding: 13px 6px;
+
+  color: var(--settings-primary);
   background: transparent;
   border: none;
-  border-bottom: 1px solid #e5edf3;
+  border-bottom: 1px solid var(--settings-border);
   border-radius: 0;
 
   font-family: inherit;
-  text-decoration: none;
   text-align: left;
+  text-decoration: none;
 
   cursor: pointer;
-  box-sizing: border-box;
 
   transition:
-    background-color 0.70s ease,
-    color 0.70s ease;
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .settings-row:last-child {
   border-bottom: none;
-  padding-bottom: 8px;
 }
 
-.settings-row:not(:disabled):hover {
-  color: #10518c;
-  background-color: #f0f6fa;
-  border-radius: 12px;
-  transform: none;
-}
-
-/* ==============================
-   Settings Menu Icons
-================================= */
+/* Settings Icons */
 
 .settings-row-icon {
-  width: 46px;
-  height: 46px;
-
   display: flex;
   align-items: center;
   justify-content: center;
 
-  color: #46839f;
-  background: #eaf3f9;
-  border-radius: 15px;
+  width: 40px;
+  height: 40px;
+
+  color: #55555e;
+  background: var(--settings-hover);
+  border-radius: 10px;
 
   flex-shrink: 0;
 
   transition:
-    color 0.70s ease,
-    background-color 0.70s ease;
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-radius 0.3s ease;
 }
 
-.settings-row:not(:disabled):hover .settings-row-icon {
-  color: #10518c;
-  background-color: #dcecf5;
+.settings-row-icon svg {
+  width: 21px;
+  height: 21px;
 }
 
-.settings-row > svg {
-  color: #46839f;
-  flex-shrink: 0;
-}
-
-/* ==============================
-   Settings Row Content
-================================= */
+/* Settings Row Information */
 
 .settings-row-content {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 
   flex: 1;
   min-width: 0;
 }
 
 .settings-row-title {
-  color: var(--settings-text);
-  font-size: 15px;
-  font-weight: 650;
-  line-height: 1.4;
+  display: block;
+
+  color: var(--settings-primary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  transition: color 0.3s ease;
 }
 
 .settings-row-description {
-  color: var(--settings-muted);
-  font-size: 13px;
-  line-height: 1.5;
+  display: block;
 
+  color: var(--settings-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.settings-row:disabled {
-  cursor: default;
-  opacity: 1;
-}
+/* Navigation Arrow */
 
-.settings-coming-soon {
-  color: #718096;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-/* ==============================
-   About Application
-================================= */
-
-.settings-about-row {
-  min-height: 42px;
-  padding: 10px 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  color: #53657a;
-  border-bottom: 1px solid var(--settings-border);
-
-  font-size: 14px;
-  box-sizing: border-box;
-}
-
-.settings-about-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.settings-about-row strong {
-  color: var(--settings-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* ==============================
-   Settings Footer
-================================= */
-
-.settings-footer {
-  margin-top: 30px;
-  padding: 15px 0 20px;
+.settings-row > svg {
+  width: 17px;
+  height: 17px;
 
   color: var(--settings-muted);
 
-  font-size: 14px;
+  flex-shrink: 0;
+
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+/* Coming Soon */
+
+.settings-coming-soon {
+  display: inline-block;
+
+  margin-top: 1px;
+
+  color: var(--settings-muted);
+  font-size: 10px;
   font-weight: 400;
+  line-height: 1.5;
+}
+
+.settings-row:disabled {
+  color: var(--settings-primary);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Settings Hover Effects */
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-right-column .settings-row:not(:disabled):hover {
+    color: var(--settings-primary);
+    background: var(--settings-hover);
+  }
+
+  .settings-right-column .settings-row:not(:disabled):hover .settings-row-icon {
+    color: var(--settings-surface);
+    background: var(--settings-primary);
+    border-radius: 12px;
+  }
+
+  .settings-right-column
+    .settings-row:not(:disabled):hover
+    .settings-row-title {
+    color: var(--settings-primary);
+  }
+
+  .settings-right-column .settings-row:not(:disabled):hover > svg {
+    color: var(--settings-accent);
+    transform: translateX(3px);
+  }
+
+  .settings-right-column .settings-row:disabled:hover {
+    background: #f4f3ee;
+  }
+}
+
+/* Loading and Error States */
+
+.settings-page-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 240px;
+  padding: 24px;
+
+  color: var(--settings-muted);
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+  border-radius: 14px;
+
+  font-size: 13px;
   text-align: center;
 }
 
-.settings-footer strong {
-  color: var(--settings-primary-dark);
-  font-weight: 700;
+.settings-page-state p {
+  margin: 0;
+  line-height: 1.7;
 }
 
-/* ==============================
-   Keyboard Accessibility
-================================= */
+.settings-page-state button,
+.settings-retry-btn {
+  min-height: 38px;
+  padding: 9px 20px;
 
+  color: var(--settings-surface);
+  background: var(--settings-primary);
+  border: none;
+  border-radius: 25px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+/* Keyboard Accessibility */
+
+.settings-back-btn:focus-visible,
 .settings-profile-link:focus-visible,
+.settings-pro-btn:focus-visible,
 .settings-row:focus-visible,
-.settings-pro-btn:focus-visible {
-  outline: 2px solid #7ca9c2;
-  outline-offset: 3px;
+.settings-page-state button:focus-visible {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: -2px;
 }
 
-/* ==============================
-   Small Desktop Responsive
-================================= */
+/* Desktop Sticky Layout */
 
-@media (max-width: 1100px) {
+@media (min-width: 1200px) {
   .settings-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 20px;
+
+    overflow: visible;
   }
 
-  .settings-left-column,
+  .settings-left-column {
+    position: sticky;
+    top: 24px;
+
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: 16px;
+
+    height: fit-content;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: visible;
+  }
+
   .settings-right-column {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-self: start;
     gap: 16px;
+
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: visible;
   }
 
-  .settings-card {
-    padding: 22px;
-  }
-
-  .settings-business-logo {
-    width: 62px;
-    height: 62px;
-    font-size: 24px;
-  }
-
-  .settings-account-details h2 {
-    font-size: 18px;
-  }
-
-  .settings-pro-card {
-    padding: 24px;
-  }
-
-  .settings-pro-content h2 {
-    font-size: 26px;
+  .settings-left-column > *,
+  .settings-right-column > * {
+    flex-shrink: 0;
   }
 }
 
-/* ==============================
-   Tablet Responsive Design
-================================= */
+/* Tablet and Mobile Layout */
 
-@media (max-width: 900px) {
+@media (max-width: 1199.98px) {
   .settings-page {
-    padding: 28px 20px;
+    min-height: auto;
+    padding: 26px 24px 30px;
   }
 
   .settings-container {
-    max-width: 720px;
-  }
-
-  .settings-heading h1 {
-    font-size: 28px;
-  }
-
-  .settings-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .settings-left-column,
-  .settings-right-column {
-    display: contents;
-  }
-
-  .settings-pro-card {
-    flex: none;
-    min-height: 350px;
-  }
-
-  .settings-pro-content h2 {
-    font-size: 28px;
-  }
-
-  .settings-pro-content p {
-    max-width: 400px;
-  }
-
-  .settings-pro-illustration {
-    margin: 15px auto;
-  }
-
-  .settings-about-card {
-    order: 1;
-  }
-}
-
-/* ==============================
-   Mobile Responsive Design
-================================= */
-
-@media (max-width: 480px) {
-  .settings-page {
-    padding: 22px 12px;
+    max-width: 920px;
   }
 
   .settings-heading {
-    margin-bottom: 20px;
+    margin-bottom: 22px;
   }
 
   .settings-heading h1 {
@@ -693,12 +798,42 @@
   }
 
   .settings-layout {
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
   }
 
-  .settings-card {
-    padding: 20px 16px;
-    border-radius: 30px;
+  /* Remove Sticky Layout */
+
+  .settings-left-column,
+  .settings-right-column {
+    display: contents;
+
+    position: static;
+    inset: auto;
+
+    width: auto;
+    height: auto;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: visible;
+  }
+
+  /* Profile Card */
+
+  .settings-account-card {
+    grid-column: span 1;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    width: 100%;
+    padding: 20px;
   }
 
   .settings-account-info {
@@ -708,113 +843,621 @@
   .settings-business-logo {
     width: 60px;
     height: 60px;
-    font-size: 23px;
-  }
-
-  .settings-account-details h2 {
-    font-size: 17px;
-  }
-
-  .settings-account-details p {
-    font-size: 12px;
-  }
-
-  .settings-account-preferences {
-    font-size: 11px;
-    gap: 6px;
   }
 
   .settings-profile-link {
     margin-top: 16px;
     padding-top: 14px;
-    font-size: 13px;
   }
 
+  /* Compact Pro Card */
+
   .settings-pro-card {
-    padding: 24px 20px;
-    border-radius: 30px;
+    grid-column: span 1;
+
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 8px;
+
+    width: 100%;
+    padding: 20px;
+  }
+
+  .settings-pro-header {
+    display: contents;
+  }
+
+  .settings-pro-icon {
+    grid-column: 1;
+    grid-row: 1 / 3;
+
+    align-self: center;
+
+    width: 44px;
+    height: 44px;
+  }
+
+  .settings-pro-content {
+    grid-column: 2;
+    grid-row: 1;
+
+    min-width: 0;
   }
 
   .settings-pro-content h2 {
-    font-size: 27px;
+    margin-bottom: 5px;
+
+    font-size: 19px;
+    line-height: 1.4;
   }
 
   .settings-pro-content p {
-    font-size: 13px;
-  }
-
-  .settings-pro-illustration {
-    margin: 12px auto;
-  }
-
-  .settings-pro-btn {
-    min-height: 44px;
-    font-size: 13px;
-  }
-
-  .settings-section-title,
-  .settings-about-card h2 {
-    font-size: 18px;
-    margin-bottom: 12px;
-  }
-
-  .settings-row {
-    position: relative;
-    gap: 10px;
-    padding: 14px 0;
-  }
-
-  .settings-row:disabled {
-    padding-bottom: 30px;
-  }
-
-  .settings-row-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-  }
-
-  .settings-row-icon svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .settings-row-title {
-    font-size: 14px;
-  }
-
-  .settings-row-description {
     font-size: 12px;
+    line-height: 1.6;
   }
 
-  .settings-coming-soon {
-    position: absolute;
-    bottom: 8px;
-    left: 48px;
+  .settings-pro-status {
+    grid-column: 2;
+    grid-row: 2;
+
+    justify-self: start;
+
+    padding: 4px 9px;
 
     font-size: 10px;
   }
 
-  .settings-about-row {
-    font-size: 13px;
+  .settings-pro-features,
+  .settings-pro-btn {
+    display: none;
   }
 
-  .settings-footer {
-    margin-top: 20px;
-    padding-bottom: 15px;
+  /* Settings Sections */
+
+  .settings-menu-card {
+    grid-column: 1 / -1;
+
+    width: 100%;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+  }
+
+  .settings-section-title {
+    margin: 6px 2px 12px;
+
+    color: var(--settings-text);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Settings Group */
+
+  .settings-list {
+    width: 100%;
+
+    background: var(--settings-surface);
+    border: 1px solid var(--settings-border);
+    border-radius: 16px;
+
+    overflow: hidden;
+  }
+
+  .settings-row {
+    gap: 16px;
+
+    min-height: 78px;
+    padding: 16px 20px;
+
+    border: none;
+    border-radius: 0;
+  }
+
+  /* Row Divider */
+
+  .settings-row:not(:last-child)::after {
+    content: "";
+
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 76px;
+
+    height: 1px;
+
+    background: var(--settings-border);
+
+    pointer-events: none;
+  }
+
+  .settings-row-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .settings-row-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .settings-row-title {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .settings-row-description {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .settings-coming-soon {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+
+  /* About Section */
+
+  .settings-about-card {
+    grid-column: 1 / -1;
+    order: 1;
+
+    width: 100%;
+    padding: 20px;
+  }
+
+  .settings-about-card h2 {
+    font-size: 17px;
+  }
+
+  .settings-about-row {
+    padding: 13px 0;
     font-size: 13px;
   }
 }
 
-/* ==============================
-   Reduced Motion Accessibility
-================================= */
+/* Tablet Layout */
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .settings-page {
+    padding: 28px 24px 32px;
+  }
+
+  .settings-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .settings-account-card,
+  .settings-pro-card {
+    align-self: stretch;
+  }
+
+  .settings-row {
+    min-height: 82px;
+    padding: 16px 22px;
+  }
+
+  .settings-row:not(:last-child)::after {
+    left: 78px;
+  }
+}
+
+/* Mobile Layout */
+
+@media (max-width: 767.98px) {
+  .settings-page {
+    width: 100%;
+    min-width: 0;
+    padding: 20px 16px 28px;
+  }
+
+  .settings-container {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .settings-heading {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .settings-heading h1 {
+    font-size: 23px;
+  }
+
+  .settings-back-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Single Column Layout */
+
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+
+    width: 100%;
+  }
+
+  .settings-account-card,
+  .settings-pro-card,
+  .settings-menu-card,
+  .settings-about-card {
+    grid-column: 1 / -1;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Mobile Profile Card */
+
+  .settings-account-card {
+    padding: 18px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .settings-account-info {
+    align-items: center;
+    gap: 13px;
+  }
+
+  .settings-business-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+  }
+
+  .settings-account-details h2 {
+    margin-bottom: 4px;
+    font-size: 16px;
+  }
+
+  .settings-account-details p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .settings-account-preferences {
+    gap: 5px;
+    margin-top: 6px;
+
+    font-size: 11px;
+  }
+
+  .settings-profile-link {
+    margin-top: 16px;
+    padding-top: 13px;
+
+    font-size: 13px;
+  }
+
+  /* Mobile Pro Card */
+
+  .settings-pro-card {
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 7px;
+
+    padding: 18px;
+    border-radius: 14px;
+  }
+
+  .settings-pro-content h2 {
+    font-size: 18px;
+  }
+
+  .settings-pro-content p {
+    font-size: 12px;
+  }
+
+  .settings-pro-status {
+    font-size: 10px;
+  }
+
+  /* Mobile Section Headings */
+
+  .settings-menu-card {
+    margin-top: 8px;
+    padding: 0;
+  }
+
+  .settings-section-title {
+    margin: 0 2px 12px;
+
+    color: var(--settings-muted);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Mobile Settings Groups */
+
+  .settings-list {
+    border-radius: 16px;
+  }
+
+  .settings-row {
+    gap: 12px;
+
+    min-height: 76px;
+    padding: 14px;
+  }
+
+  .settings-row:not(:last-child)::after {
+    left: 62px;
+  }
+
+  .settings-row-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  .settings-row-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .settings-row-title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .settings-row-description {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .settings-coming-soon {
+    font-size: 10px;
+  }
+
+  .settings-row > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Mobile About Card */
+
+  .settings-about-card {
+    margin-top: 8px;
+    padding: 18px;
+  }
+
+  .settings-about-card h2 {
+    margin-bottom: 10px;
+    font-size: 17px;
+  }
+
+  .settings-about-row {
+    padding: 12px 0;
+    font-size: 12px;
+  }
+}
+
+/* Small Mobile Layout */
+
+@media (max-width: 360px) {
+  .settings-page {
+    padding: 16px 12px 24px;
+  }
+
+  .settings-heading h1 {
+    font-size: 21px;
+  }
+
+  .settings-layout {
+    gap: 14px;
+  }
+
+  .settings-account-card,
+  .settings-pro-card,
+  .settings-about-card {
+    padding: 15px;
+  }
+
+  .settings-business-logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .settings-account-info {
+    gap: 10px;
+  }
+
+  .settings-account-details h2 {
+    font-size: 15px;
+  }
+
+  .settings-account-details p {
+    font-size: 11px;
+  }
+
+  .settings-account-preferences {
+    font-size: 10px;
+  }
+
+  .settings-row {
+    gap: 10px;
+
+    min-height: 72px;
+    padding: 13px 10px;
+  }
+
+  .settings-row-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .settings-row-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .settings-row:not(:last-child)::after {
+    left: 52px;
+  }
+
+  .settings-row-title {
+    font-size: 13px;
+  }
+
+  .settings-row-description {
+    font-size: 11px;
+  }
+}
+
+/* Touch Feedback */
+
+@media (hover: none) {
+  .settings-row:not(:disabled):active {
+    background: var(--settings-hover);
+  }
+
+  .settings-row:not(:disabled):active .settings-row-icon {
+    color: var(--settings-surface);
+    background: var(--settings-primary);
+  }
+}
+
+/* Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-row,
-  .settings-row-icon,
-  .settings-profile-link,
-  .settings-pro-btn {
+  .settings-page *,
+  .settings-page *::before,
+  .settings-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .settings-row:hover > svg {
+    transform: none !important;
+  }
+}
+
+/* About Card Receipt Edge */
+
+@media (min-width: 1200px) {
+  .settings-about-card {
+    position: relative;
+
+    margin-top: 4px;
+
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+  }
+
+  .settings-about-card::before {
+    content: "";
+
+    position: absolute;
+    right: -1px;
+    bottom: 100%;
+    left: -1px;
+
+    height: 4px;
+
+    background: conic-gradient(
+      from 135deg at 50% 0%,
+      var(--settings-surface) 90deg,
+      transparent 90deg
+    );
+
+    background-size: 8px 4px;
+    background-repeat: repeat-x;
+
+    pointer-events: none;
+  }
+}
+
+/* Business Profile Arrow */
+/* Business Profile Row */
+
+.settings-profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-top: 20px;
+  padding-top: 16px;
+
+  color: var(--settings-primary);
+  border-top: 1px dashed var(--settings-border);
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Profile Navigation Button */
+
+.settings-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+
+  color: var(--settings-primary);
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+  border-radius: 50%;
+
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  transition:
+    background-color 0.8s ease,
+    color 0.8s ease,
+    border-color 0.8s ease;
+}
+
+.settings-profile-btn:hover {
+  color: var(--settings-surface);
+  background: var(--settings-primary);
+  border-color: var(--settings-primary);
+}
+
+.settings-profile-btn svg {
+  flex-shrink: 0;
+
+  transition: transform 0.8s ease;
+}
+
+.settings-profile-btn:focus-visible {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: 3px;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 767.98px) {
+  .settings-profile-btn {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-profile-btn,
+  .settings-profile-btn svg {
     transition: none;
+  }
+
+  .settings-profile-btn:hover svg {
+    transform: none;
   }
 }
