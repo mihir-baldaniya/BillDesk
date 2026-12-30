@@ -1,10 +1,10 @@
-// Imports
 const Client = require("../models/Client");
 const Item = require("../models/Item");
 const cloudinary = require("../config/cloudinary");
 const { businessTypes } = require("../constants/businessTypes");
 const { encryptData, decryptData } = require("../utils/encryption");
 const { calculateInvoice } = require("./invoiceCalculationService");
+
 const {
   InvoiceInputError,
   validateObject,
@@ -18,7 +18,7 @@ const {
   validateLockedPreferences,
 } = require("../utils/invoiceValidation");
 
-// Private Fields Required for Invoice Details
+// Private Invoice Fields
 const privateSelection = [
   "+businessInfo.phone",
   "+businessInfo.email",
@@ -36,7 +36,7 @@ const privateSelection = [
   "+signature",
 ].join(" ");
 
-// Get Business Category Configuration
+// Get Business Category
 function getBusinessType(key) {
   const business = businessTypes.find((item) => item.key === key);
 
@@ -47,7 +47,7 @@ function getBusinessType(key) {
   return business;
 }
 
-// Get Document Layout from Paper Size
+// Get Layout from Paper Size
 function getLayoutFromPaperSize(paperSize) {
   if (["58mm", "80mm"].includes(paperSize)) {
     return "long";
@@ -57,13 +57,12 @@ function getLayoutFromPaperSize(paperSize) {
 }
 
 // Get Saved Invoice Layout
-// Supports Existing Invoices Without documentLayout
 function getDocumentLayout(invoice) {
   return invoice.documentLayout ??
     getLayoutFromPaperSize(invoice.paperSize);
 }
 
-// Generate Temporary Private Image URL
+// Generate Temporary Image URL
 function getImageUrl(publicId) {
   if (!publicId) return "";
 
@@ -75,7 +74,7 @@ function getImageUrl(publicId) {
   });
 }
 
-// Prepare Business Information Snapshot
+// Prepare Business Information
 function getBusinessInfo(details) {
   return {
     businessName: details.businessName,
@@ -91,7 +90,7 @@ function getBusinessInfo(details) {
   };
 }
 
-// Prepare Payment Information Snapshot
+// Prepare Payment Information
 function getPaymentInfo(details) {
   return {
     upiId: details.upiId,
@@ -112,7 +111,6 @@ async function getClientInfo(client, userId, business) {
     throw new InvoiceInputError("Invalid customer type");
   }
 
-  // Validate Walk-In Customer
   if (isWalkIn) {
     if (business.allowWalkIn !== true) {
       throw new InvoiceInputError("Walk-in customers are not supported");
@@ -123,10 +121,9 @@ async function getClientInfo(client, userId, business) {
     }
   }
 
-  // Validate Client Name
   let name = validateText(client.name, "client name");
 
-  // Verify Saved Client Ownership
+  // Verify Client Ownership
   if (clientId !== null) {
     const exists = await Client.exists({
       _id: clientId,
@@ -142,20 +139,17 @@ async function getClientInfo(client, userId, business) {
     }
   }
 
-  // Set Default Walk-In Customer Name
   if (isWalkIn) {
     if (name === "") {
       name = "Walk-in Customer";
     }
   }
 
-  // Validate Customer Contact Details
   const phone = validatePhone(client.phone);
   const email = validateEmail(client.email);
   const address = validateText(client.address, "client address");
   const taxNumber = validateText(client.taxNumber, "tax number");
 
-  // Encrypt Private Customer Information
   return {
     clientId,
     name,
@@ -168,7 +162,7 @@ async function getClientInfo(client, userId, business) {
   };
 }
 
-// Prepare Invoice Items
+// Prepare and Validate Invoice Items
 async function prepareItems(items, userId, business) {
   if (!Array.isArray(items)) {
     throw new InvoiceInputError("Invalid invoice items");
@@ -181,24 +175,19 @@ async function prepareItems(items, userId, business) {
   const result = [];
   const itemIds = new Set();
 
-  // Validate Each Invoice Item
   for (const item of items) {
     validateObject(item, "Invalid invoice item");
 
     const itemId = validateId(item.itemId, "item ID");
     const description = validateText(item.description, "description");
-    let unit = validateText(item.unit, "unit", 30);
+    const unit = validateText(item.unit, "unit", 30);
 
-    if (description === "") {
+    if (!description) {
       throw new InvoiceInputError("Item description is required");
     }
 
-    if (unit === "") {
-      unit = business.defaultUnit;
-    }
-
     if (itemId !== null) {
-      itemIds.add(itemId);
+      itemIds.add(String(itemId));
     }
 
     result.push({
@@ -206,7 +195,7 @@ async function prepareItems(items, userId, business) {
       description,
       quantity: item.quantity ?? 1,
       rate: item.rate,
-      unit,
+      unit: unit || business.defaultUnit,
       discountRate: item.discountRate ?? 0,
       taxRate: item.taxRate ?? 0,
       hsnSacCode: validateText(item.hsnSacCode, "HSN/SAC code", 20),
@@ -217,15 +206,15 @@ async function prepareItems(items, userId, business) {
     });
   }
 
-  // Verify Product Ownership and Availability
+  // Verify Saved Item Ownership
   if (itemIds.size > 0) {
-    const count = await Item.countDocuments({
+    const totalItems = await Item.countDocuments({
       _id: { $in: [...itemIds] },
       userId,
       isActive: true,
     });
 
-    if (count !== itemIds.size) {
+    if (totalItems !== itemIds.size) {
       throw new InvoiceInputError("One or more items are unavailable");
     }
   }
@@ -257,12 +246,9 @@ function updateInvoiceDates(result, body) {
     }
   }
 
-  // Verify Due Date
   if (result.dueDate != null) {
     if (result.dueDate < result.invoiceDate) {
-      throw new InvoiceInputError(
-        "Due date cannot be before invoice date",
-      );
+      throw new InvoiceInputError("Due date cannot be before invoice date");
     }
   }
 }
@@ -293,14 +279,12 @@ function validateDocumentLayout(layout, paperSize) {
 function updateInvoicePreferences(result, body) {
   validateLockedPreferences(body, result);
 
-  // Update Invoice Template
   if (Object.hasOwn(body, "template")) {
     result.template = validateTemplate(body.template, result.template);
   }
 
   const previousPaperSize = result.paperSize;
 
-  // Update Layout, Paper Size and Tax Settings
   const fields = [
     "documentLayout",
     "paperSize",
@@ -320,7 +304,6 @@ function updateInvoicePreferences(result, body) {
     }
   }
 
-  // Support Existing Invoices and Older API Requests
   if (!Object.hasOwn(body, "documentLayout")) {
     if (previousPaperSize !== result.paperSize) {
       result.documentLayout = getLayoutFromPaperSize(result.paperSize);
@@ -329,11 +312,10 @@ function updateInvoicePreferences(result, body) {
     }
   }
 
-  // Validate Selected Invoice Size
   validateDocumentLayout(result.documentLayout, result.paperSize);
 }
 
-// Update Invoice Notes and Text Fields
+// Update Invoice Text Fields
 function updateInvoiceText(result, body) {
   const fields = {
     placeOfSupply: 500,
@@ -348,7 +330,7 @@ function updateInvoiceText(result, body) {
   }
 }
 
-// Prepare Items and Calculate Invoice Totals
+// Update Items and Calculate Totals
 async function updateInvoiceItems(result, body, business, userId) {
   const fields = ["items", "taxMode", "taxPricing"];
 
@@ -359,9 +341,9 @@ async function updateInvoiceItems(result, body, business, userId) {
   if (!recalculate) return;
 
   const hasNewItems = Object.hasOwn(body, "items");
+
   let items;
 
-  // Prepare New or Existing Items
   if (hasNewItems) {
     items = await prepareItems(body.items, userId, business);
   } else {
@@ -370,32 +352,31 @@ async function updateInvoiceItems(result, body, business, userId) {
     );
   }
 
-  // Calculate Totals on Backend
   const calculation = calculateInvoice(
     items,
     result.taxMode,
     result.taxPricing,
   );
 
-  // Preserve Item IDs When Only Tax Settings Change
-  if (!hasNewItems) {
-    calculation.items.forEach((item, index) => {
+  calculation.items.forEach((item, index) => {
+    item.itemId = items[index].itemId;
+    item.unit = items[index].unit;
+
+    if (!hasNewItems) {
       item._id = result.items[index]._id;
-    });
-  }
+    }
+  });
 
   result.items = calculation.items;
   result.totals = calculation.totals;
 }
 
 // Apply Invoice Changes
-// Reused by Create and Update APIs
 async function applyInvoiceChanges(result, body, business, userId) {
   updateInvoiceDates(result, body);
   updateInvoicePreferences(result, body);
   updateInvoiceText(result, body);
 
-  // Update Customer Information
   if (Object.hasOwn(body, "clientInfo")) {
     result.clientInfo = await getClientInfo(
       body.clientInfo,
@@ -404,7 +385,6 @@ async function applyInvoiceChanges(result, body, business, userId) {
     );
   }
 
-  // Update Business-Specific Fields
   if (Object.hasOwn(body, "additionalFields")) {
     result.additionalFields = validateAdditionalFields(
       body.additionalFields,
@@ -412,11 +392,10 @@ async function applyInvoiceChanges(result, body, business, userId) {
     );
   }
 
-  // Update Items and Totals
   await updateInvoiceItems(result, body, business, userId);
 }
 
-// Decrypt Selected Private Fields
+// Decrypt Private Fields
 function decryptFields(data, fields) {
   for (const field of fields) {
     data[field] = decryptData(data[field]);
@@ -424,16 +403,11 @@ function decryptFields(data, fields) {
 }
 
 // Prepare Complete Invoice Response
-// Call Only After Verifying Invoice Ownership
 function getInvoiceData(result) {
-  // Prepare Saved Document Layout
   result.documentLayout = getDocumentLayout(result);
-
-  // Prepare Optional Invoice Information
   result.clientInfo = result.clientInfo ?? {};
   result.paymentInfo = result.paymentInfo ?? {};
 
-  // Decrypt Business Information
   decryptFields(result.businessInfo, [
     "phone",
     "email",
@@ -442,7 +416,6 @@ function getInvoiceData(result) {
     "taxNumber",
   ]);
 
-  // Decrypt Client Information
   decryptFields(result.clientInfo, [
     "phone",
     "email",
@@ -450,7 +423,6 @@ function getInvoiceData(result) {
     "taxNumber",
   ]);
 
-  // Decrypt Payment Information
   decryptFields(result.paymentInfo, [
     "upiId",
     "bankName",
@@ -458,14 +430,12 @@ function getInvoiceData(result) {
     "ifscSwiftCode",
   ]);
 
-  // Generate Temporary Image URLs
   result.businessInfo.businessLogo = getImageUrl(
     result.businessInfo.businessLogo,
   );
 
   result.signature = getImageUrl(result.signature);
 
-  // Remove Internal Database Information
   delete result.userId;
   delete result.__v;
 
@@ -488,7 +458,6 @@ function getInvoiceSummary(result) {
   };
 }
 
-// Export Invoice Data Service
 module.exports = {
   privateSelection,
   getBusinessType,

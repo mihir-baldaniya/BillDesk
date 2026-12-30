@@ -11,19 +11,24 @@ const {
   MAX_IMAGE_SIZE,
 } = require("../constants/itemOptions");
 
+const itemTypes = ["product", "service"];
+
 // Prepare Item Data
-function getItemFields(body) {
+function getItemFields(body, item = {}) {
   return {
     name: body.name,
     description: body.description || "",
+    itemType: body.itemType ?? item.itemType ?? "product",
     rate: String(body.rate ?? "").trim() || undefined,
-    unit: body.unit || DEFAULT_UNIT,
-    taxRate: body.taxRate || DEFAULT_TAX_RATE,
+    unit: body.unit || item.unit || DEFAULT_UNIT,
+    taxRate: body.taxRate === ""
+      ? DEFAULT_TAX_RATE
+      : body.taxRate ?? DEFAULT_TAX_RATE,
     hsnSacCode: body.hsnSacCode || "",
   };
 }
 
-// Upload Image to Cloudinary
+// Upload Image
 function uploadImage(file, publicId) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -36,10 +41,10 @@ function uploadImage(file, publicId) {
       },
       (error, result) => {
         if (error) {
-          reject(error);
-        } else {
-          resolve(result.public_id);
+          return reject(error);
         }
+
+        resolve(result.public_id);
       },
     );
 
@@ -47,7 +52,7 @@ function uploadImage(file, publicId) {
   });
 }
 
-// Remove Unused Cloudinary Image
+// Remove Unused Image
 async function removeImage(publicId) {
   if (!publicId) return;
 
@@ -64,36 +69,29 @@ async function removeImage(publicId) {
       });
     }
   } catch (error) {
-    console.error("Unable to remove unused item image");
+    console.error("Unable to remove item image", error.name);
   }
 }
 
 // Generate Temporary Image URL
 function getImageUrl(publicId) {
-  let imageUrl = "";
+  if (!publicId) return "";
 
-  if (publicId) {
-    imageUrl = cloudinary.utils.private_download_url(
-      publicId,
-      "webp",
-      {
-        resource_type: "image",
-        type: "authenticated",
-        expires_at: Math.floor(Date.now() / 1000) + 300,
-        attachment: false,
-      },
-    );
-  }
-
-  return imageUrl;
+  return cloudinary.utils.private_download_url(publicId, "webp", {
+    resource_type: "image",
+    type: "authenticated",
+    expires_at: Math.floor(Date.now() / 1000) + 300,
+    attachment: false,
+  });
 }
 
-// Return Item Information
+// Return Item Data
 function getItemData(item) {
   return {
     _id: item._id,
     name: item.name,
     description: item.description,
+    itemType: item.itemType,
     rate: item.rate,
     unit: item.unit,
     taxRate: item.taxRate,
@@ -104,7 +102,7 @@ function getItemData(item) {
   };
 }
 
-// Handle API Errors
+// Common Error Handling
 function handleError(error, resp, message) {
   if (error.name === "ValidationError") {
     return resp.status(400).json({
@@ -116,7 +114,7 @@ function handleError(error, resp, message) {
   if (error.name === "CastError") {
     return resp.status(400).json({
       status: false,
-      message: "Invalid item information",
+      message: "Invalid item information or ID",
     });
   }
 
@@ -127,9 +125,21 @@ function handleError(error, resp, message) {
     });
   }
 
+  if (error.code === 11000) {
+    return resp.status(409).json({
+      status: false,
+      message: "Duplicate item information",
+    });
+  }
+
+  console.error(message, {
+    name: error.name,
+    code: error.code,
+  });
+
   return resp.status(500).json({
     status: false,
-    message: message,
+    message,
   });
 }
 
@@ -138,20 +148,18 @@ async function handleItemInsert(req, resp) {
   let publicId = "";
 
   try {
+    const userId = req.user.id;
+
     const result = new Item({
-      ...getItemFields(req.body || {}),
-      userId: req.user.id,
+      ...getItemFields(req.body ?? {}),
+      userId,
     });
 
     await result.validate();
 
     if (req.file) {
-      publicId = `billdesk/items/${req.user.id}/${randomUUID()}`;
-
-      result.imagePublicId = await uploadImage(
-        req.file,
-        publicId,
-      );
+      publicId = `billdesk/items/${userId}/${randomUUID()}`;
+      result.imagePublicId = await uploadImage(req.file, publicId);
     }
 
     await result.save();
@@ -163,11 +171,7 @@ async function handleItemInsert(req, resp) {
   } catch (error) {
     await removeImage(publicId);
 
-    return handleError(
-      error,
-      resp,
-      "Unable to create item",
-    );
+    return handleError(error, resp, "Unable to create item");
   }
 }
 
@@ -210,22 +214,17 @@ async function handleItemGetAll(req, resp) {
         },
       ];
 
-      const searchPrice = Number(search);
+      const price = Number(search);
 
-      if (Number.isFinite(searchPrice)) {
+      if (Number.isFinite(price)) {
         filter.$or.push({
-          rate: searchPrice,
+          rate: price,
         });
       }
     }
 
-    // Calculate Pagination
     const totalItems = await Item.countDocuments(filter);
-
-    const totalPages = Math.max(
-      1,
-      Math.ceil(totalItems / limit),
-    );
+    const totalPages = Math.max(1, Math.ceil(totalItems / limit));
 
     page = Math.min(page, totalPages);
 
@@ -234,28 +233,21 @@ async function handleItemGetAll(req, resp) {
       .skip((page - 1) * limit)
       .limit(limit);
 
-    const data = result.map(getItemData);
-
     resp.set("Cache-Control", "no-store");
 
     return resp.status(200).json({
       status: true,
       message: "Items found successfully",
-      data: data,
-
+      data: result.map(getItemData),
       pagination: {
         currentPage: page,
-        limit: limit,
-        totalItems: totalItems,
-        totalPages: totalPages,
+        limit,
+        totalItems,
+        totalPages,
       },
     });
   } catch (error) {
-    return handleError(
-      error,
-      resp,
-      "Unable to fetch items",
-    );
+    return handleError(error, resp, "Unable to fetch items");
   }
 }
 
@@ -283,11 +275,7 @@ async function handleItemGetSingle(req, resp) {
       data: getItemData(result),
     });
   } catch (error) {
-    return handleError(
-      error,
-      resp,
-      "Unable to fetch item",
-    );
+    return handleError(error, resp, "Unable to fetch item");
   }
 }
 
@@ -296,9 +284,11 @@ async function handleItemUpdate(req, resp) {
   let publicId = "";
 
   try {
+    const userId = req.user.id;
+
     const result = await Item.findOne({
       _id: req.params.id,
-      userId: req.user.id,
+      userId,
       isActive: true,
     });
 
@@ -311,18 +301,13 @@ async function handleItemUpdate(req, resp) {
 
     const oldImage = result.imagePublicId;
 
-    result.set(getItemFields(req.body || {}));
+    result.set(getItemFields(req.body ?? {}, result));
 
     await result.validate();
 
-    // Replace Image
     if (req.file) {
-      publicId = `billdesk/items/${req.user.id}/${randomUUID()}`;
-
-      result.imagePublicId = await uploadImage(
-        req.file,
-        publicId,
-      );
+      publicId = `billdesk/items/${userId}/${randomUUID()}`;
+      result.imagePublicId = await uploadImage(req.file, publicId);
     }
 
     await result.save();
@@ -338,11 +323,7 @@ async function handleItemUpdate(req, resp) {
   } catch (error) {
     await removeImage(publicId);
 
-    return handleError(
-      error,
-      resp,
-      "Unable to update item",
-    );
+    return handleError(error, resp, "Unable to update item");
   }
 }
 
@@ -371,11 +352,7 @@ async function handleItemDelete(req, resp) {
       message: "Item deleted successfully",
     });
   } catch (error) {
-    return handleError(
-      error,
-      resp,
-      "Unable to delete item",
-    );
+    return handleError(error, resp, "Unable to delete item");
   }
 }
 
@@ -384,14 +361,15 @@ async function handleItemOptions(req, resp) {
   return resp.status(200).json({
     status: true,
     message: "Item options found",
-
     data: {
       units,
+      itemTypes,
       pageLimits,
       defaultUnit: DEFAULT_UNIT,
       defaultTaxRate: DEFAULT_TAX_RATE,
       defaultPageLimit: DEFAULT_PAGE_LIMIT,
       maxImageSize: MAX_IMAGE_SIZE,
+      defaultItemType: "product",
     },
   });
 }
@@ -404,19 +382,3 @@ module.exports = {
   handleItemDelete,
   handleItemOptions,
 };
-
-
-
-// Function	Work
-// getItemFields()	Accept only allowed product fields
-// uploadImage()	Upload image to Cloudinary
-// removeImage()	Remove unused Cloudinary image
-// getImageUrl()	Generate temporary image URL
-// getItemData()	Return required item information
-// handleError()	Common API error handling
-// handleItemInsert()	Create new item
-// handleItemGetAll()	Search and pagination
-// handleItemGetSingle()	Fetch individual item
-// handleItemUpdate()	Update item and replace image if selected
-// handleItemDelete()	Soft delete item
-// handleItemOptions()	Provide units and pagination options
