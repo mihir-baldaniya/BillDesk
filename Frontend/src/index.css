@@ -1,15 +1,5 @@
-/* Global Theme */
-:root {
-  --bs-body-font-family: var(--bq-font);
-  --bs-body-font-size: var(--bq-font-base);
-  --bs-body-color: var(--bq-text);
-  --bs-body-bg: var(--bq-background);
-}
-
 /* Global Reset */
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
 }
 
@@ -20,24 +10,23 @@ body,
   margin: 0;
 }
 
-/* Global Body */
+/* Global Body Styling */
 body {
   min-width: 320px;
   min-height: 100vh;
-
-  font-family: var(--bq-font);
-  font-size: var(--bq-font-base);
-  color: var(--bq-text);
-  background: var(--bq-background);
-
-  /* -webkit-font-smoothing: antialiased; */
+  font-family: "Inter", Arial, sans-serif;
+  color: #101b36;
+  background: linear-gradient(
+    135deg,
+    #f6f8fc 0%,
+    #eaf2fa 50%,
+    #dcebf8 100%
+  );
 }
 
-/* Global Form Elements */
+/* Global Element Styling */
 button,
-input,
-select,
-textarea {
+input {
   font-family: inherit;
 }
 
@@ -47,25 +36,39 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Button Transition */
+/* Global Button Hover Transition */
 button,
 .billdesk-login-btn,
 .billdesk-register-btn {
   transition:
-    background-color var(--bq-transition),
-    color var(--bq-transition),
-    border-color var(--bq-transition);
+    background-color 0.70s ease,
+    color 0.70s ease,
+    border-color 0.70s ease !important;
 }
 
-/* Disable Button Movement */
+/* Disable Button Movement and Zoom */
 button:hover,
 .billdesk-login-btn:hover,
 .billdesk-register-btn:hover {
   transform: none !important;
   scale: 1 !important;
 }
+:root {
+  --bs-body-font-family: var(--bq-font);
+}
 
-/* Disabled Buttons */
-button:disabled {
-  cursor: not-allowed;
+body {
+  margin: 0;
+  font-family: var(--bq-font);
+  font-size: var(--bq-font-base);
+  color: var(--bq-text);
+  background: var(--bq-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }

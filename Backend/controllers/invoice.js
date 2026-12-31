@@ -11,16 +11,13 @@ const {
   validatePageNumber,
   getInvoiceId,
   InvoiceInputError,
-  validateInvoiceTaxSettings
 } = require("../utils/invoiceValidation");
 
 const {
   privateSelection,
-  businessProfileSelection,
   getBusinessType,
   getBusinessInfo,
   getPaymentInfo,
-  getSignature,
   applyInvoiceChanges,
   getInvoiceData,
   getInvoiceSummary,
@@ -106,15 +103,14 @@ async function handleInvoiceInsert(req, resp) {
   try {
     const userId = req.user.id;
 
-    // Validate Invoice Information
     validateInvoiceBody(req.body);
 
     const body = { ...req.body };
     const invoiceDate = validateDate(body.invoiceDate, "invoice date");
 
-    // Get Business Profile
     const details = await Details.findOne({ userId }).select(
-      businessProfileSelection,
+      "+phone +email +address +taxLabel +taxNumber " +
+      "+upiId +bankName +accountNumber +ifscSwiftCode +signature",
     );
 
     if (!details) {
@@ -124,20 +120,6 @@ async function handleInvoiceInsert(req, resp) {
       });
     }
 
-    // Check Legacy Business Profile
-    const legacyProfile =
-      details.setupStatus == null &&
-      details.schemaVersion == null;
-
-    // Validate Business Setup
-    if (!legacyProfile && details.setupStatus !== "completed") {
-      return resp.status(409).json({
-        status: false,
-        message: "Please complete your business setup first",
-      });
-    }
-
-    // Validate Invoice Setup
     if (!details.invoiceSetupCompleted) {
       return resp.status(409).json({
         status: false,
@@ -145,24 +127,13 @@ async function handleInvoiceInsert(req, resp) {
       });
     }
 
-    // Validate Business Country
-    if (!legacyProfile && !details.countryCode) {
-      return resp.status(409).json({
-        status: false,
-        message: "Please select your business country first",
-      });
-    }
-
-    // Get Business Category
     const business = getBusinessType(details.businessType);
 
-    // Configure Document Label
     const documentLabel =
       details.documentLabel === "Custom"
         ? details.customLabel
         : details.documentLabel;
 
-    // Configure Invoice Template
     let template = details.invoiceTemplate ?? defaultInvoiceTemplate;
 
     if (template === "elegant") {
@@ -173,7 +144,6 @@ async function handleInvoiceInsert(req, resp) {
       }
     }
 
-    // Create Invoice
     const result = new Invoice({
       userId,
       businessType: details.businessType,
@@ -188,15 +158,13 @@ async function handleInvoiceInsert(req, resp) {
       taxPricing: details.defaultTaxPricing,
       businessInfo: getBusinessInfo(details),
       paymentInfo: getPaymentInfo(details),
-      signature: getSignature(details),
+      signature: details.signature,
     });
 
-    // Apply and Validate Invoice Information
     await applyInvoiceChanges(result, body, business, userId);
 
     result.status = "draft";
 
-    // Validate Invoice Before Generating Number
     await result.validate({
       pathsToSkip: [
         "invoiceNumber",
@@ -206,7 +174,6 @@ async function handleInvoiceInsert(req, resp) {
       ],
     });
 
-    // Generate Invoice Number
     const invoiceIdentity = await generateInvoiceNumber(
       invoiceDate.getUTCFullYear(),
       details.invoicePrefix,
@@ -214,7 +181,6 @@ async function handleInvoiceInsert(req, resp) {
 
     result.set(invoiceIdentity);
 
-    // Save Invoice
     await result.save();
 
     return resp.status(201).json({
@@ -383,14 +349,12 @@ async function handleInvoiceUpdate(req, resp) {
     const userId = req.user.id;
     const invoiceId = getInvoiceId(req);
 
-    // Validate Invoice Information
     validateInvoiceBody(req.body);
 
-    // Find Invoice with Private Tax Information
     const result = await Invoice.findOne({
       _id: invoiceId,
       userId,
-    }).select("+businessInfo.taxNumber");
+    });
 
     if (!result) {
       return resp.status(404).json({
@@ -399,7 +363,6 @@ async function handleInvoiceUpdate(req, resp) {
       });
     }
 
-    // Allow Only Draft Invoice Updates
     if (result.status !== "draft") {
       return resp.status(409).json({
         status: false,
@@ -407,15 +370,12 @@ async function handleInvoiceUpdate(req, resp) {
       });
     }
 
-    // Get Business Category
     const business = getBusinessType(result.businessType);
 
-    // Apply and Validate Invoice Changes
     await applyInvoiceChanges(result, req.body, business, userId);
 
     result.status = "draft";
 
-    // Save Updated Invoice
     await result.save();
 
     return resp.status(200).json({
@@ -449,7 +409,6 @@ async function handleInvoiceStatusUpdate(req, resp) {
     const userId = req.user.id;
     const invoiceId = getInvoiceId(req);
 
-    // Validate Invoice Status
     validateObject(req.body, "Invoice status is required");
 
     const { status, cancellationReason = "" } = req.body;
@@ -458,11 +417,10 @@ async function handleInvoiceStatusUpdate(req, resp) {
       throw new InvoiceInputError("Invalid invoice status");
     }
 
-    // Find Invoice with Private Tax Information
     const result = await Invoice.findOne({
       _id: invoiceId,
       userId,
-    }).select("+businessInfo.taxNumber");
+    });
 
     if (!result) {
       return resp.status(404).json({
@@ -471,7 +429,6 @@ async function handleInvoiceStatusUpdate(req, resp) {
       });
     }
 
-    // Check Existing Status
     if (result.status === status) {
       return resp.status(200).json({
         status: true,
@@ -480,8 +437,7 @@ async function handleInvoiceStatusUpdate(req, resp) {
       });
     }
 
-    // Validate Status Transition
-    if (!statusChanges[result.status]?.includes(status)) {
+    if (!statusChanges[result.status].includes(status)) {
       return resp.status(409).json({
         status: false,
         message: "Invoice status cannot be changed",
@@ -513,7 +469,6 @@ async function handleInvoiceStatusUpdate(req, resp) {
       result.cancelledAt = now;
     }
 
-    // Update Invoice Status
     result.status = status;
 
     await result.save();
@@ -527,6 +482,7 @@ async function handleInvoiceStatusUpdate(req, resp) {
     return handleError(resp, error, "Failed to update invoice status");
   }
 }
+
 // DELETE - Draft Invoice
 async function handleInvoiceDelete(req, resp) {
   resp.set("Cache-Control", "no-store");

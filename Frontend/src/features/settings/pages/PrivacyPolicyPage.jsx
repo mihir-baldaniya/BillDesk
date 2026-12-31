@@ -1,59 +1,29 @@
 // Imports
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useReducedMotion } from "motion/react";
-import { FiArrowLeft, FiShield, FiMail, FiArrowUpRight } from "react-icons/fi";
-import Lenis from "lenis";
+import { FiArrowLeft, FiShield, FiMail } from "react-icons/fi";
 
-// Components
 import ContactSupportModal from "../components/ContactSupportModal";
 import PageTransition from "../../../shared/components/PageTransition";
 
-// Styles
-import "lenis/dist/lenis.css";
 import "../styles/PrivacyPolicyPage.css";
 
-// Support Information
-// Application Information
-const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
-const POLICY_REVISION_DATE = import.meta.env.VITE_POLICY_REVISION_DATE;
+const SUPPORT_EMAIL = "snapz.foundation@gmail.com";
+
 function PrivacyPolicyPage() {
   const navigate = useNavigate();
-  const { user, token } = useOutletContext() ?? {};
-
-  const reduceMotion = useReducedMotion();
+  const { user, token } = useOutletContext();
 
   // Contact Support State
   const [showSupport, setShowSupport] = useState(false);
   const [supportError, setSupportError] = useState("");
 
-  // Smooth Page Scrolling
-  useEffect(() => {
-    if (reduceMotion || showSupport) {
-      return;
-    }
-
-    const lenis = new Lenis({
-      autoRaf: true,
-      smoothWheel: true,
-      lerp: 0.075,
-      wheelMultiplier: 0.7,
-      syncTouch: false,
-
-      prevent: (node) => Boolean(node.closest(".modal, [data-lenis-prevent]")),
-    });
-
-    return () => {
-      lenis.destroy();
-    };
-  }, [reduceMotion, showSupport]);
-
-  // Return to Settings
+  // Return to Settings Page
   function handleBack() {
     navigate("/settings");
   }
 
-  // Verify Login and Open Support
+  // Verify Login and Open Support Modal
   function handleContactSupport() {
     setSupportError("");
 
@@ -64,56 +34,45 @@ function PrivacyPolicyPage() {
 
     if (!user) {
       setSupportError("Your profile is unavailable. Please try again.");
-
       return;
     }
 
     setShowSupport(true);
   }
 
-  // Close Support Modal
-  function handleCloseSupport() {
-    setShowSupport(false);
-    setSupportError("");
-  }
-
-  // Frontend UI
   return (
     <>
       <PageTransition>
         <main className="privacy-page">
           <div className="privacy-container">
+            {/* Back Button */}
+            <button
+              type="button"
+              className="privacy-back-btn"
+              onClick={handleBack}
+              aria-label="Back to settings"
+            >
+              <FiArrowLeft size={23} />
+            </button>
+
             {/* Page Heading */}
-            <div className="privacy-page-header">
-              <button
-                type="button"
-                className="privacy-back-btn"
-                onClick={handleBack}
-                aria-label="Back to settings"
-              >
-                <FiArrowLeft size={20} aria-hidden="true" />
-              </button>
-
-              <div className="privacy-heading">
-                <h1>Privacy Policy</h1>
-
-                <p>Understand how BillQuick handles your information.</p>
-              </div>
+            <div className="privacy-heading">
+              <h1>Privacy Policy</h1>
+              <p>Understand how BillQuick handles your information.</p>
             </div>
 
             {/* Privacy Policy Document */}
             <article className="privacy-card">
               <header className="privacy-card-header">
                 <div className="privacy-header-icon">
-                  <FiShield size={26} aria-hidden="true" />
+                  <FiShield size={28} />
                 </div>
 
-                <div className="privacy-document-heading">
+                <div>
                   <h2>Privacy Policy for BillQuick</h2>
 
                   <span className="privacy-updated">
-                    Draft revised:{" "}
-                    <time dateTime="2026-12-23">{POLICY_REVISION_DATE}</time>
+                    Draft revised: 23 December 2026
                   </span>
                 </div>
               </header>
@@ -190,13 +149,12 @@ function PrivacyPolicyPage() {
                     rel="noopener noreferrer"
                   >
                     Google Advertising Policy
-                    <FiArrowUpRight size={13} aria-hidden="true" />
                   </a>
                   .
                 </p>
               </section>
 
-              {/* Subscriptions and Payments */}
+              {/* Subscription and Payments */}
               <section className="privacy-section">
                 <h3>4. Subscriptions and Payments</h3>
 
@@ -306,15 +264,8 @@ function PrivacyPolicyPage() {
                   className="privacy-email-link"
                   onClick={handleContactSupport}
                 >
-                  <FiMail size={17} aria-hidden="true" />
-
-                  <span>{SUPPORT_EMAIL}</span>
-
-                  <FiArrowUpRight
-                    size={15}
-                    className="privacy-email-arrow"
-                    aria-hidden="true"
-                  />
+                  <FiMail size={18} />
+                  {SUPPORT_EMAIL}
                 </button>
 
                 {supportError && (
@@ -329,12 +280,12 @@ function PrivacyPolicyPage() {
       </PageTransition>
 
       {/* Contact Support Modal */}
-      {showSupport && user && token && (
+      {showSupport && (
         <ContactSupportModal
           show={showSupport}
           user={user}
           token={token}
-          onClose={handleCloseSupport}
+          onClose={() => setShowSupport(false)}
           initialRequestType="Privacy Policy Inquiry"
         />
       )}

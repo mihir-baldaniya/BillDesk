@@ -1,71 +1,28 @@
-// Imports
 const express = require("express");
 const route = express.Router();
-
 const verifyToken = require("../middleware/verifyToken");
 const uploadBusinessImages = require("../middleware/upload");
-
 const {
-  authenticatedLimiter,
-  imageUploadLimiter,
-} = require("../middleware/apiLimiter");
-
-// Business Controllers
-const {
-  handleInvoiceOptions,
-  handleDetailsStatus,
-  handleSetupGet,
-  handleSetupStep,
-  handleSetupSkip,
-  handleSetupResume,
-  handleSetupComplete,
   handleDetailsInsert,
   handleDetailsGet,
   handleDetailsUpdate,
+  handleDetailsStatus,
+  handleInvoiceOptions,
 } = require("../controllers/details");
 
-// Protected Business Routes
-route.use(verifyToken, authenticatedLimiter);
+// POST - Create Business Details
+route.post("/", verifyToken, uploadBusinessImages, handleDetailsInsert);
 
-// GET - Business Setup Options
-route.get("/options", handleInvoiceOptions);
+// GET - Business Details
+route.get("/", verifyToken, handleDetailsGet);
+
+// PUT - Update Business Details
+route.put("/", verifyToken, uploadBusinessImages, handleDetailsUpdate);
 
 // GET - Business Setup Status
-route.get("/status", handleDetailsStatus);
+route.get("/status", verifyToken, handleDetailsStatus);
 
-// GET - Saved Business Setup
-route.get("/setup", handleSetupGet);
+// GET - Invoice Options , Dropdown
+route.get("/options", verifyToken, handleInvoiceOptions);
 
-// PUT - Save Business Setup Step
-route.put(
-  "/setup/step/:step",
-  imageUploadLimiter,
-  uploadBusinessImages,
-  handleSetupStep,
-);
-
-// POST - Skip Business Setup
-route.post("/setup/skip", handleSetupSkip);
-
-// POST - Resume Business Setup
-route.post("/setup/resume", handleSetupResume);
-
-// POST - Complete Business Setup
-route.post("/setup/complete", handleSetupComplete);
-
-// POST - Legacy Profile Creation
-route.post("/", handleDetailsInsert);
-
-// GET - Business Profile
-route.get("/", handleDetailsGet);
-
-// PUT - Update Business Profile
-route.put(
-  "/",
-  imageUploadLimiter,
-  uploadBusinessImages,
-  handleDetailsUpdate,
-);
-
-// Export Routes
 module.exports = route;
