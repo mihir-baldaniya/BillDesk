@@ -1,76 +1,28 @@
-// Imports
 const admin = require("../config/firebaseAdmin");
 
 // Verify Firebase ID Token
-async function verifyFirebaseToken(req, resp, next) {
-  resp.set("Cache-Control", "no-store");
+const verifyFirebaseToken = async (req, resp, next) => {
+  const token = req.headers.authorization?.split(" ")[1];
 
-  const authorization = req.headers.authorization;
-
-  if (typeof authorization !== "string") {
+  if (!token) {
     return resp.status(401).json({
       status: false,
       message: "Firebase token not found",
     });
-  }
+  } else {
+    try {
+      const decode = await admin.auth().verifyIdToken(token, true);
 
-  // Validate Authorization Header
-  const match = authorization.match(/^Bearer ([^\s]+)$/i);
+      req.user = decode;
 
-  if (!match) {
-    return resp.status(401).json({
-      status: false,
-      message: "Invalid authorization header",
-    });
-  }
-
-  const token = match[1];
-
-  try {
-    // Verify Token and Revocation Status
-    const decoded = await admin.auth().verifyIdToken(
-      token,
-      true,
-    );
-
-    if (
-      !decoded ||
-      typeof decoded.uid !== "string" ||
-      !decoded.uid
-    ) {
-      return resp.status(401).json({
-        status: false,
-        message: "Invalid Firebase authentication",
-      });
-    }
-
-    req.user = decoded;
-  } catch (error) {
-    const authenticationErrors = [
-      "auth/argument-error",
-      "auth/invalid-argument",
-      "auth/invalid-id-token",
-      "auth/id-token-expired",
-      "auth/id-token-revoked",
-      "auth/user-disabled",
-      "auth/user-not-found",
-    ];
-
-    if (authenticationErrors.includes(error.code)) {
+      next();
+    } catch (error) {
       return resp.status(401).json({
         status: false,
         message: "Invalid or expired Firebase token",
       });
     }
-
-    return resp.status(503).json({
-      status: false,
-      message: "Google authentication is temporarily unavailable",
-    });
   }
+};
 
-  next();
-}
-
-// Export Middleware
-module.exports = verifyFirebaseToken; 
+module.exports = verifyFirebaseToken;

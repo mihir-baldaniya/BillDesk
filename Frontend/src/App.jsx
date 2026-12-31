@@ -1,8 +1,5 @@
-// Imports
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import SmoothScroll from "./shared/components/SmoothScroll";
 
-// Application Layout
 import Home from "./app/layouts/Home";
 import ProtectedRoute from "./app/routes/ProtectedRoute";
 
@@ -24,9 +21,11 @@ import InvoiceSetupPage from "./features/invoices/pages/InvoiceSetupPage";
 import InvoiceEditorPage from "./features/invoices/pages/InvoiceEditorPage";
 import InvoiceDetailsPage from "./features/invoices/pages/InvoiceDetailsPage";
 
-// Products, Clients and Expenses
+// Products and Clients
 import ItemsPage from "./features/items/pages/ItemsPage";
 import ClientsPage from "./features/clients/pages/ClientsPage";
+
+// Expenses Page
 import ExpensesPage from "./features/expenses/pages/ExpensesPage";
 
 // Settings Pages
@@ -35,73 +34,159 @@ import PrivacyPolicyPage from "./features/settings/pages/PrivacyPolicyPage";
 
 // Shared Pages
 import NotFoundPage from "./shared/components/NotFoundPage";
-import TermsAndConditionsPage from "./features/settings/pages/TermsAndConditionsPage";
 
-// Styles
 import "./App.css";
-
-// Protected Application Routes
-const protectedRoutes = [
-  { path: "/", element: <DashboardPage /> },
-  { path: "/reports", element: <ReportsPage /> },
-
-  { path: "/business-setup", element: <BusinessSetupPage /> },
-  { path: "/business-profile", element: <BusinessProfilePage /> },
-
-  { path: "/invoices", element: <InvoicesPage /> },
-  { path: "/invoices/setup", element: <InvoiceSetupPage /> },
-  { path: "/invoices/new", element: <InvoiceEditorPage /> },
-  { path: "/invoices/:id/edit", element: <InvoiceEditorPage /> },
-  { path: "/invoices/:id", element: <InvoiceDetailsPage /> },
-
-  { path: "/items", element: <ItemsPage /> },
-  { path: "/clients", element: <ClientsPage /> },
-
-  { path: "/settings", element: <SettingsPage /> },
-  { path: "/settings/expenses", element: <ExpensesPage /> },
-];
 
 function App() {
   return (
-    <>
-      <BrowserRouter>
-        <SmoothScroll />
-        <Routes>
-          <Route element={<Home />}>
-            {/* Authentication Routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Home />}>
+          {/* Authentication Routes */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-            {/* Protected Routes */}
-            {protectedRoutes.map((route) => (
-              <Route
-                key={route.path}
-                path={route.path}
-                element={
-                  <ProtectedRoute>
-                    {route.element}
-                  </ProtectedRoute>
-                }
-              />
-            ))}
+          {/* Dashboard */}
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Public Pages */}
-            <Route
-              path="/settings/privacy-policy"
-              element={<PrivacyPolicyPage />}
-            />
-            {/* Terms and Conditions */}
-            <Route
-              path="/terms-and-conditions"
-              element={<TermsAndConditionsPage />}
-            />
+          {/* Reports */}
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <ReportsPage />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Page Not Found */}
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </>
+          {/* Business Setup */}
+          <Route
+            path="/business-setup"
+            element={
+              <ProtectedRoute>
+                <BusinessSetupPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Business Profile */}
+          <Route
+            path="/business-profile"
+            element={
+              <ProtectedRoute>
+                <BusinessProfilePage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Invoice List */}
+          <Route
+            path="/invoices"
+            element={
+              <ProtectedRoute>
+                <InvoicesPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Invoice Setup */}
+          <Route
+            path="/invoices/setup"
+            element={
+              <ProtectedRoute>
+                <InvoiceSetupPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Create Invoice */}
+          <Route
+            path="/invoices/new"
+            element={
+              <ProtectedRoute>
+                <InvoiceEditorPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Edit Invoice */}
+          <Route
+            path="/invoices/:id/edit"
+            element={
+              <ProtectedRoute>
+                <InvoiceEditorPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Invoice Details */}
+          <Route
+            path="/invoices/:id"
+            element={
+              <ProtectedRoute>
+                <InvoiceDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Products and Services */}
+          <Route
+            path="/items"
+            element={
+              <ProtectedRoute>
+                <ItemsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Clients */}
+          <Route
+            path="/clients"
+            element={
+              <ProtectedRoute>
+                <ClientsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Settings */}
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Expenses */}
+          <Route
+            path="/settings/expenses"
+            element={
+              <ProtectedRoute>
+                <ExpensesPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Privacy Policy */}
+          <Route
+            path="/settings/privacy-policy"
+            element={<PrivacyPolicyPage />}
+          />
+
+          {/* Page Not Found */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

@@ -7,11 +7,6 @@ const verifyToken = require("../middleware/verifyToken");
 const verifyFirebaseToken = require("../middleware/verifyFirebaseToken");
 const authLimiter = require("../middleware/authLimiter");
 
-const {
-  authenticatedLimiter,
-  sensitiveLimiter,
-} = require("../middleware/apiLimiter");
-
 // User Controllers
 const {
   handleRegister,
@@ -27,33 +22,33 @@ const {
 
 // POST - Register User
 route.post("/register", authLimiter, handleRegister);
-
 // POST - Login User
 route.post("/login", authLimiter, handleLogin);
 
 // POST - Google Register and Login
-route.post("/google", authLimiter, verifyFirebaseToken, handleGoogleLogin);
-
-// Protected User Routes
-route.use(verifyToken, authenticatedLimiter);
-
+route.post(
+  "/google",
+  authLimiter,
+  verifyFirebaseToken,
+  handleGoogleLogin,
+);
 // POST - Link Google Account
-route.post("/link-google", sensitiveLimiter, handleLinkGoogle);
+route.post("/link-google", verifyToken, handleLinkGoogle);
 
 // POST - Set Password
-route.post("/set-password", sensitiveLimiter, handleSetPassword);
+route.post("/set-password", verifyToken, handleSetPassword);
 
 // PATCH - Change Password
-route.patch("/change-password", sensitiveLimiter, handleChangePassword);
+route.patch("/change-password", verifyToken, handleChangePassword);
 
 // POST - Get My Profile
-route.post("/myprofile", handleMyProfile);
+route.post("/myprofile", verifyToken, handleMyProfile);
 
 // PUT - Update User Profile
-route.put("/:id", handleUserUpdate);
+route.put("/:id", verifyToken, handleUserUpdate);
 
 // DELETE - Deactivate User Account
-route.delete("/:id", sensitiveLimiter, handleUserDelete);
+route.delete("/:id", verifyToken, handleUserDelete);
 
-// Export Routes
+// Export
 module.exports = route;

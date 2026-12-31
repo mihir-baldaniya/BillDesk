@@ -6,9 +6,6 @@ const route = express.Router();
 
 // Authentication Middleware
 const verifyToken = require("../middleware/verifyToken");
-const verifyBusinessSetup = require("../middleware/verifyBusinessSetup");
-
-const { authenticatedLimiter } = require("../middleware/apiLimiter");
 
 // Invoice Preferences Controllers
 const {
@@ -29,92 +26,78 @@ const {
 } = require("../controllers/Invoice");
 
 // Invoice PDF Controller
-const { handleInvoicePdfDownload } = require("../controllers/invoicePdf");
+const {
+  handleInvoicePdfDownload,
+} = require("../controllers/invoicePdf");
 
 // Invoice Sharing Controller
-const { handleInvoiceShareEmail } = require("../controllers/invoiceShare");
+const {
+  handleInvoiceShareEmail,
+} = require("../controllers/invoiceShare");
 
 // Invoice Payment Controllers
-const {
-  handlePaymentInsert,
-  handlePaymentGetAll,
-  handlePaymentVoid,
-} = require("../controllers/invoicePayment");
+const { handlePaymentInsert, handlePaymentGetAll, handlePaymentVoid, } = require("../controllers/invoicePayment");
 
-// Email Sharing Rate Limiter
+// Email Sharing Request Limit
 const shareLimiter = rateLimit({
-  identifier: "invoice-sharing",
   windowMs: 60 * 1000,
   limit: 5,
-  standardHeaders: "draft-8",
+  standardHeaders: true,
   legacyHeaders: false,
-  statusCode: 429,
   message: {
     status: false,
     message: "Too many sharing requests. Please try again later",
   },
 });
 
-// Verify Setup Before Issuing Invoice
-function verifySetupForInvoiceStatus(req, resp, next) {
-  if (["issued", "sent"].includes(req.body?.status)) {
-    return verifyBusinessSetup(req, resp, next);
-  }
-
-  next();
-}
-
-// Protected Invoice Routes
-route.use(verifyToken, authenticatedLimiter);
-
 // GET - Invoice Options
-route.get("/options", handleInvoiceOptions);
+route.get("/options", verifyToken, handleInvoiceOptions);
 
 // GET - Invoice Preferences
-route.get("/preferences", handleInvoicePreferencesGet);
+route.get("/preferences", verifyToken, handleInvoicePreferencesGet);
 
 // POST - Complete Invoice Setup
-route.post("/setup", verifyBusinessSetup, handleInvoiceSetup);
+route.post("/setup", verifyToken, handleInvoiceSetup);
 
 // PUT - Update Invoice Preferences
-route.put("/preferences", verifyBusinessSetup, handleInvoicePreferencesUpdate);
+route.put("/preferences", verifyToken, handleInvoicePreferencesUpdate);
 
 // POST - Create Invoice
-route.post("/", verifyBusinessSetup, handleInvoiceInsert);
+route.post("/", verifyToken, handleInvoiceInsert);
 
 // GET - All Invoices
-route.get("/", handleInvoiceGetAll);
+route.get("/", verifyToken, handleInvoiceGetAll);
 
 // GET - Single Invoice
-route.get("/:id", handleInvoiceGet);
+route.get("/:id", verifyToken, handleInvoiceGet);
 
 // PUT - Update Invoice
-route.put("/:id", handleInvoiceUpdate);
+route.put("/:id", verifyToken, handleInvoiceUpdate);
 
 // PATCH - Update Invoice Status
-route.patch(
-  "/:id/status",
-  verifySetupForInvoiceStatus,
-  handleInvoiceStatusUpdate
-);
+route.patch("/:id/status", verifyToken, handleInvoiceStatusUpdate);
 
 // DELETE - Draft Invoice
-route.delete("/:id", handleInvoiceDelete);
+route.delete("/:id", verifyToken, handleInvoiceDelete);
 
 // GET - Download Invoice PDF
-route.get("/:id/pdf", handleInvoicePdfDownload);
+route.get("/:id/pdf", verifyToken, handleInvoicePdfDownload);
 
 // POST - Share Invoice by Email
-route.post("/:id/share/email", shareLimiter, handleInvoiceShareEmail);
+route.post("/:id/share/email", verifyToken, shareLimiter, handleInvoiceShareEmail,);
 
 // POST - Record Invoice Payment
-route.post("/:id/payments", handlePaymentInsert);
+route.post("/:id/payments", verifyToken, handlePaymentInsert);
 
 // GET - Invoice Payment History
-route.get("/:id/payments", handlePaymentGetAll);
+route.get("/:id/payments", verifyToken, handlePaymentGetAll);
 
 // PATCH - Reverse Invoice Payment
-route.patch("/:id/payments/:paymentId/void", handlePaymentVoid);
+route.patch(
+  "/:id/payments/:paymentId/void",
+  verifyToken,
+  handlePaymentVoid,
+);
 
 // Export Routes
 module.exports = route;
