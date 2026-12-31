@@ -1,56 +1,112 @@
+// Imports
 const crypto = require("crypto");
+
 require("dotenv").config();
 
 // Encryption Configuration
-const algorithm = "aes-256-gcm";
+const ALGORITHM = "aes-256-gcm";
+const IV_LENGTH = 12;
+const AUTH_TAG_LENGTH = 16;
 
 // Validate Encryption Key
-if (!/^[a-fA-F0-9]{64}$/.test(process.env.ENCRYPTION_KEY || "")) {
+const encryptionKey = process.env.ENCRYPTION_KEY || "";
+
+if (!/^[a-fA-F0-9]{64}$/.test(encryptionKey)) {
   throw new Error("Invalid encryption key");
 }
 
-const key = Buffer.from(process.env.ENCRYPTION_KEY, "hex");
+const key = Buffer.from(encryptionKey, "hex");
 
 // Encrypt Private Data
 function encryptData(data) {
-  if (!data) {
+  if (data === "" || data === null || data === undefined) {
     return "";
   }
 
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv(algorithm, key, iv);
+  if (typeof data !== "string") {
+    throw new TypeError("Encryption data must be a string");
+  }
 
-  let encrypted = cipher.update(data, "utf8", "hex");
-  encrypted += cipher.final("hex");
+  // Encrypt Using Random IV
+  const iv = crypto.randomBytes(IV_LENGTH);
+
+  const cipher = crypto.createCipheriv(
+    ALGORITHM,
+    key,
+    iv,
+    {
+      authTagLength: AUTH_TAG_LENGTH,
+    },
+  );
+
+  const encrypted = Buffer.concat([
+    cipher.update(data, "utf8"),
+    cipher.final(),
+  ]);
 
   const authTag = cipher.getAuthTag();
 
-  return `${iv.toString("hex")}:${authTag.toString("hex")}:${encrypted}`;
+  return [
+    iv.toString("hex"),
+    authTag.toString("hex"),
+    encrypted.toString("hex"),
+  ].join(":");
 }
 
 // Decrypt Private Data
 function decryptData(data) {
-  if (!data) {
+  if (data === "" || data === null || data === undefined) {
     return "";
   }
 
-  const [iv, authTag, encrypted] = data.split(":");
+  if (typeof data !== "string") {
+    throw new TypeError("Invalid encrypted data");
+  }
 
-  const decipher = crypto.createDecipheriv(
-    algorithm,
-    key,
-    Buffer.from(iv, "hex"),
-    { authTagLength: 16 },
-  );
+  // Validate Encrypted Data Format
+  const parts = data.split(":");
 
-  decipher.setAuthTag(Buffer.from(authTag, "hex"));
-  
-  let decrypted = decipher.update(encrypted, "hex", "utf8");
-  decrypted += decipher.final("utf8");
+  if (parts.length !== 3) {
+    throw new Error("Invalid encrypted data format");
+  }
 
-  return decrypted;
+  const [iv, authTag, encrypted] = parts;
+
+  if (
+    !/^[a-fA-F0-9]{24}$/.test(iv) ||
+    !/^[a-fA-F0-9]{32}$/.test(authTag) ||
+    !/^(?:[a-fA-F0-9]{2})+$/.test(encrypted)
+  ) {
+    throw new Error("Invalid encrypted data format");
+  }
+
+  // Decrypt and Verify Data Integrity
+  try {
+    const decipher = crypto.createDecipheriv(
+      ALGORITHM,
+      key,
+      Buffer.from(iv, "hex"),
+      {
+        authTagLength: AUTH_TAG_LENGTH,
+      },
+    );
+
+    decipher.setAuthTag(
+      Buffer.from(authTag, "hex"),
+    );
+
+    const decrypted = Buffer.concat([
+      decipher.update(Buffer.from(encrypted, "hex")),
+      decipher.final(),
+    ]);
+
+    return decrypted.toString("utf8");
+  } catch (error) {
+    throw new Error("Unable to decrypt private data");
+  }
 }
 
+// Export Encryption Functions
 module.exports = {
   encryptData,
   decryptData,

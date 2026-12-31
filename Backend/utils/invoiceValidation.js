@@ -3,7 +3,11 @@ const {
   selectableInvoiceTemplateKeys,
 } = require("../constants/invoiceTemplates");
 
-// Allowed Invoice Request Fields
+const { getCountry } = require("../constants/countries");
+const { getTaxOptions } = require("../constants/taxOptions");
+const { validateTaxNumber } = require("./taxValidation");
+const { decryptData } = require("./encryption");
+
 // Allowed Invoice Fields
 const invoiceFields = [
   "invoiceDate",
@@ -22,6 +26,11 @@ const invoiceFields = [
   "notes",
   "termsAndConditions",
 ];
+
+// Supported Tax Settings
+const taxModes = ["none", "cgst-sgst", "igst"];
+const taxPricingOptions = ["inclusive", "exclusive"];
+
 // Custom Validation Error
 class InvoiceInputError extends Error {
   constructor(message) {
@@ -32,15 +41,14 @@ class InvoiceInputError extends Error {
 
 // Validate Object
 function validateObject(value, message) {
-  if (value === null) {
-    throw new InvoiceInputError(message);
-  }
-
-  if (typeof value !== "object") {
-    throw new InvoiceInputError(message);
-  }
-
-  if (Array.isArray(value)) {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    Array.isArray(value) ||
+    ![Object.prototype, null].includes(
+      Object.getPrototypeOf(value),
+    )
+  ) {
     throw new InvoiceInputError(message);
   }
 }
@@ -62,14 +70,14 @@ function validateInvoiceBody(body) {
 
 // Validate MongoDB ID
 function validateId(id, field) {
-  if (id == null) return null;
-  if (id === "") return null;
-
-  if (typeof id !== "string") {
-    throw new InvoiceInputError(`Invalid ${field}`);
+  if (id == null || id === "") {
+    return null;
   }
 
-  if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+  if (
+    typeof id !== "string" ||
+    !/^[a-fA-F0-9]{24}$/.test(id)
+  ) {
     throw new InvoiceInputError(`Invalid ${field}`);
   }
 
@@ -104,32 +112,32 @@ function validateText(value, field, maxLength = 500) {
 
 // Validate Date
 function validateDate(value, field) {
-  if (typeof value !== "string") {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (
+    typeof value !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
     throw new InvoiceInputError(`Invalid ${field}`);
   }
 
   const date = new Date(`${value}T00:00:00.000Z`);
 
-  if (Number.isNaN(date.getTime())) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-
-  if (date.toISOString().slice(0, 10) !== value) {
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== value
+  ) {
     throw new InvoiceInputError(`Invalid ${field}`);
   }
 
   return date;
 }
 
-// Validate Phone Number
+// Validate Optional Phone Number
 function validatePhone(value) {
   const phone = validateText(value, "client phone", 30);
 
-  if (phone === "") return "";
+  if (!phone) {
+    return "";
+  }
 
   if (!/^\+?[\d\s()-]+$/.test(phone)) {
     throw new InvoiceInputError("Invalid client phone number");
@@ -148,9 +156,11 @@ function validatePhone(value) {
 function validateEmail(value) {
   const email = validateText(value, "client email", 254);
 
-  if (email === "") return "";
+  if (!email) {
+    return "";
+  }
 
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new InvoiceInputError("Invalid client email");
   }
 
@@ -159,23 +169,27 @@ function validateEmail(value) {
 
 // Validate Additional Business Fields
 function validateAdditionalFields(fields, allowedFields) {
-  if (fields == null) return {};
+  if (fields == null) {
+    return {};
+  }
 
   validateObject(fields, "Invalid additional fields");
 
   const result = {};
 
   for (const [name, value] of Object.entries(fields)) {
+    if (
+      ["__proto__", "constructor", "prototype"].includes(name)
+    ) {
+      throw new InvoiceInputError("Invalid business field");
+    }
+
     const exists = allowedFields.some(
       (field) => field.name === name,
     );
 
     if (!exists) {
       throw new InvoiceInputError(`Invalid business field: ${name}`);
-    }
-
-    if (["__proto__", "constructor", "prototype"].includes(name)) {
-      throw new InvoiceInputError("Invalid business field");
     }
 
     result[name] = validateText(value, name);
@@ -188,11 +202,12 @@ function validateAdditionalFields(fields, allowedFields) {
 function validateTemplate(value, currentTemplate) {
   const template = validateText(value, "invoice template", 50);
 
-  // Preserve Previously Saved Elegant Invoices
-  if (template === "elegant") {
-    if (currentTemplate === "elegant") {
-      return template;
-    }
+  // Preserve Existing Elegant Invoices
+  if (
+    template === "elegant" &&
+    currentTemplate === "elegant"
+  ) {
+    return template;
   }
 
   if (!selectableInvoiceTemplateKeys.includes(template)) {
@@ -202,36 +217,144 @@ function validateTemplate(value, currentTemplate) {
   return template;
 }
 
+// Get Available Tax Modes
+function getAvailableInvoiceTaxModes(
+  business = {},
+  allowLegacy = false,
+) {
+  if (!business.countryCode) {
+    return allowLegacy ? [...taxModes] : ["none"];
+  }
+
+  const country = getCountry(business.countryCode);
+
+  if (!country) {
+    throw new InvoiceInputError("Invalid business country");
+  }
+
+  const configuration = getTaxOptions(country.code);
+
+  const availableModes = configuration.taxModes
+    .map((item) => item.key)
+    .filter((mode) => taxModes.includes(mode));
+
+  // Current GST Calculation Support
+  if (country.code !== "IN") {
+    return ["none"];
+  }
+
+  // Validate GST Registration Information
+  if (
+    business.taxRegistrationStatus !== "registered" ||
+    business.taxIdType !== "gstin" ||
+    business.taxType !== "gst"
+  ) {
+    return ["none"];
+  }
+
+  const taxNumber = decryptData(business.taxNumber);
+
+  if (!taxNumber) {
+    return ["none"];
+  }
+
+  const validation = validateTaxNumber(
+    taxNumber,
+    "gstin",
+    country.code,
+  );
+
+  if (!validation.status) {
+    return ["none"];
+  }
+
+  return availableModes;
+}
+
+// Validate Invoice Tax Settings
+function validateInvoiceTaxSettings(
+  business,
+  taxMode,
+  taxPricing,
+  allowLegacy = false,
+) {
+  if (!taxModes.includes(taxMode)) {
+    throw new InvoiceInputError("Invalid tax mode");
+  }
+
+  if (!taxPricingOptions.includes(taxPricing)) {
+    throw new InvoiceInputError("Invalid tax pricing");
+  }
+
+  if (!business.countryCode && !allowLegacy) {
+    throw new InvoiceInputError("Business country is required");
+  }
+
+  // Validate Country Configuration
+  if (business.countryCode) {
+    const country = getCountry(business.countryCode);
+
+    if (!country) {
+      throw new InvoiceInputError("Invalid business country");
+    }
+
+    const configuration = getTaxOptions(country.code);
+
+    const validPricing = configuration.taxPricingOptions.some(
+      (item) => item.key === taxPricing,
+    );
+
+    if (!validPricing) {
+      throw new InvoiceInputError(
+        "Tax pricing is unsupported for the selected country",
+      );
+    }
+  }
+
+  if (taxMode === "none") {
+    return;
+  }
+
+  const availableModes = getAvailableInvoiceTaxModes(
+    business,
+    allowLegacy,
+  );
+
+  if (!availableModes.includes(taxMode)) {
+    throw new InvoiceInputError(
+      business.countryCode === "IN"
+        ? "GST registration details and a correctly formatted GSTIN are required"
+        : "Tax mode is unsupported for the selected country",
+    );
+  }
+}
+
 // Protect Currency and Language Preferences
 function validateLockedPreferences(body, invoice) {
   const fields = ["currency", "language"];
 
   for (const field of fields) {
-    if (Object.hasOwn(body, field)) {
-      if (body[field] !== invoice[field]) {
-        throw new InvoiceInputError(`${field} cannot be changed`);
-      }
+    if (
+      Object.hasOwn(body, field) &&
+      body[field] !== invoice[field]
+    ) {
+      throw new InvoiceInputError(`${field} cannot be changed`);
     }
   }
 }
 
 // Validate Pagination Number
 function validatePageNumber(value, field) {
-  if (typeof value !== "string") {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-
-  if (!/^\d+$/.test(value)) {
+  if (
+    typeof value !== "string" ||
+    !/^\d+$/.test(value)
+  ) {
     throw new InvoiceInputError(`Invalid ${field}`);
   }
 
   const number = Number(value);
 
-  if (!Number.isSafeInteger(number)) {
-    throw new InvoiceInputError(`Invalid ${field}`);
-  }
-
-  if (number < 1) {
+  if (!Number.isSafeInteger(number) || number < 1) {
     throw new InvoiceInputError(`Invalid ${field}`);
   }
 
@@ -251,6 +374,8 @@ module.exports = {
   validateEmail,
   validateAdditionalFields,
   validateTemplate,
+  getAvailableInvoiceTaxModes,
+  validateInvoiceTaxSettings,
   validateLockedPreferences,
   validatePageNumber,
 };

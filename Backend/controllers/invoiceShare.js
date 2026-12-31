@@ -1,11 +1,32 @@
+// Imports
 const Invoice = require("../models/Invoice");
 const { getInvoiceId } = require("../utils/invoiceValidation");
-const { privateSelection, getInvoiceData, } = require("../services/invoiceDataService");
 
-// Invoice Services
-const { generateSavedInvoicePdf } = require("../services/invoicePdfService");
-const { sendInvoiceEmail } = require("../services/invoiceEmailService");
+const {
+  privateSelection,
+  getInvoiceData,
+} = require("../services/invoiceDataService");
+
+const {
+  generateSavedInvoicePdf,
+} = require("../services/invoicePdfService");
+
+const {
+  sendInvoiceEmail,
+} = require("../services/invoiceEmailService");
+
+// Allowed Invoice Statuses
 const shareableStatuses = ["issued", "sent"];
+
+// Validate Customer Email
+function isValidCustomerEmail(email) {
+  return (
+    typeof email === "string" &&
+    email.length <= 254 &&
+    !/[\u0000-\u001F\u007F]/.test(email) &&
+    /^[^\s@<>,;:"\\()]+@[^\s@<>,;:"\\()]+\.[^\s@<>,;:"\\()]+$/.test(email)
+  );
+}
 
 // POST - Share Invoice by Email
 async function handleInvoiceShareEmail(req, resp) {
@@ -16,7 +37,9 @@ async function handleInvoiceShareEmail(req, resp) {
     const result = await Invoice.findOne({
       _id: getInvoiceId(req),
       userId: req.user.id,
-    }).select(privateSelection).lean();
+    })
+      .select(privateSelection)
+      .lean();
 
     if (!result) {
       return resp.status(404).json({
@@ -26,7 +49,7 @@ async function handleInvoiceShareEmail(req, resp) {
     }
 
     // Validate Invoice Status
-    if (shareableStatuses.includes(result.status) === false) {
+    if (!shareableStatuses.includes(result.status)) {
       return resp.status(409).json({
         status: false,
         message: "Please issue the invoice before sharing",
@@ -38,21 +61,25 @@ async function handleInvoiceShareEmail(req, resp) {
 
     // Validate Customer Email
     const email = invoice.clientInfo?.email ?? "";
-    const emailPattern = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
-    if (emailPattern.test(email) === false) {
+    if (!isValidCustomerEmail(email)) {
       return resp.status(400).json({
         status: false,
         message: "Valid customer email is required",
       });
     }
 
-    // Generate Invoice PDF in Memory
+    // Generate Invoice PDF
     const pdf = await generateSavedInvoicePdf(invoice);
-    // Send Invoice PDF by Email
+
+    // Send Invoice Email
     const mail = await sendInvoiceEmail(invoice, pdf);
-    // Check Mail Server Response
-    if (mail.accepted.length === 0) {
+
+    // Validate Mail Server Response
+    if (
+      !Array.isArray(mail?.accepted) ||
+      mail.accepted.length === 0
+    ) {
       return resp.status(502).json({
         status: false,
         message: "Email was not accepted by the mail server",
@@ -72,6 +99,16 @@ async function handleInvoiceShareEmail(req, resp) {
       });
     }
 
+    // Handle PDF Generation Limit
+    if (error.name === "InvoicePdfBusyError") {
+      resp.set("Retry-After", "10");
+
+      return resp.status(503).json({
+        status: false,
+        message: "PDF service is busy. Please try again shortly",
+      });
+    }
+
     // Handle Server Errors
     console.error("Invoice Email Error:", error.name);
 
@@ -81,6 +118,8 @@ async function handleInvoiceShareEmail(req, resp) {
     });
   }
 }
+
+// Export Controller
 module.exports = {
   handleInvoiceShareEmail,
 };

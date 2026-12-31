@@ -1,27 +1,75 @@
 // Imports
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+
 require("dotenv").config();
 
+// JWT Configuration
+const JWT_SECRET = process.env.PRIVATE_KEY;
+const JWT_ISSUER = "billdesk-api";
+const JWT_AUDIENCE = "billdesk-client";
+
+// Validate JWT Secret
+if (
+  !JWT_SECRET ||
+  Buffer.byteLength(JWT_SECRET, "utf8") < 32
+) {
+  throw new Error(
+    "PRIVATE_KEY must contain at least 32 bytes",
+  );
+}
+
 // Verify JWT Token
-const verifyToken = async (req, resp, next) => {
+async function verifyToken(req, resp, next) {
+  resp.set("Cache-Control", "no-store");
+
   const authorization = req.headers.authorization;
 
-  if (!authorization?.startsWith("Bearer ")) {
+  // Validate Authorization Header
+  if (typeof authorization !== "string") {
     return resp.status(401).json({
       status: false,
       message: "Token not found",
     });
   }
 
-  const token = authorization.split(" ")[1];
-  let decode;
+  const match = authorization.match(
+    /^Bearer ([^\s]+)$/i,
+  );
 
-  // Verify Token
-  try {
-    decode = jwt.verify(token, process.env.PRIVATE_KEY, {
-      algorithms: ["HS256"],
+  if (!match) {
+    return resp.status(401).json({
+      status: false,
+      message: "Invalid authorization header",
     });
+  }
+
+  const token = match[1];
+
+  let decoded;
+
+  // Verify Token Signature and Claims
+  try {
+    decoded = jwt.verify(token, JWT_SECRET, {
+      algorithms: ["HS256"],
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    });
+
+    if (
+      !decoded ||
+      typeof decoded !== "object" ||
+      Array.isArray(decoded) ||
+      typeof decoded.id !== "string" ||
+      !/^[a-fA-F0-9]{24}$/.test(decoded.id) ||
+      !Number.isSafeInteger(decoded.exp) ||
+      !Number.isSafeInteger(decoded.iat) ||
+      decoded.exp <= decoded.iat ||
+      !Number.isSafeInteger(decoded.tokenVersion) ||
+      decoded.tokenVersion < 0
+    ) {
+      throw new Error("Invalid token payload");
+    }
   } catch (error) {
     return resp.status(401).json({
       status: false,
@@ -31,32 +79,46 @@ const verifyToken = async (req, resp, next) => {
 
   // Verify User Account
   try {
-    const user = await User.findById(decode.id).select("isActive");
+    const user = await User.findById(decoded.id).select(
+      "isActive tokenVersion",
+    );
 
     if (!user) {
-      return resp.status(404).json({
+      return resp.status(401).json({
         status: false,
-        message: "User not found",
+        message: "Invalid user authentication",
       });
     }
 
-    if (!user.isActive) {
+    if (user.isActive !== true) {
       return resp.status(403).json({
         status: false,
         message: "Your account is deactivated",
       });
     }
 
-    // Store Authenticated User and Continue
-    req.user = decode;
-    next();
+    // Verify Token Version
+    if (decoded.tokenVersion !== user.tokenVersion) {
+      return resp.status(401).json({
+        status: false,
+        message: "Session expired. Please login again",
+      });
+    }
+
+    // Store Authenticated User
+    req.user = {
+      id: user._id.toString(),
+      tokenVersion: user.tokenVersion,
+    };
   } catch (error) {
     return resp.status(500).json({
       status: false,
       message: "Unable to verify user account",
     });
   }
-};
 
-// Export
+  next();
+}
+
+// Export Middleware
 module.exports = verifyToken;

@@ -1,6 +1,7 @@
-// Default Invoice Settings
+// Default Settings
 const DEFAULT_CURRENCY = "INR";
 const DEFAULT_LANGUAGE = "en";
+const DEFAULT_APP_LANGUAGE = "en";
 const DEFAULT_DOCUMENT_LABEL = "Invoice";
 
 // Supported Currencies
@@ -37,7 +38,7 @@ const currencies = [
   { code: "RUB", name: "Russian Ruble", symbol: "₽" },
 ];
 
-// Invoice Language Options
+// Invoice Languages
 const languages = [
   { code: "en", name: "English" },
   { code: "hi", name: "Hindi" },
@@ -61,11 +62,35 @@ const languages = [
   { code: "ko", name: "Korean" },
 ];
 
-// Document Label Options
-const documentLabels = [
+// Application Languages
+const appLanguages = [
+  {
+    code: "en",
+    name: "English",
+    nativeName: "English",
+  },
+  {
+    code: "hi",
+    name: "Hindi",
+    nativeName: "हिन्दी",
+  },
+  {
+    code: "gu",
+    name: "Gujarati",
+    nativeName: "ગુજરાતી",
+  },
+];
+
+// Business Setup Document Types
+const setupDocumentLabels = [
   "Invoice",
   "Bill",
   "Receipt",
+];
+
+// Supported Document Types Including Legacy Records
+const documentLabels = [
+  ...setupDocumentLabels,
   "Donation Receipt",
   "Custom",
 ];
@@ -74,8 +99,11 @@ const documentLabels = [
 module.exports = {
   DEFAULT_CURRENCY,
   DEFAULT_LANGUAGE,
+  DEFAULT_APP_LANGUAGE,
   DEFAULT_DOCUMENT_LABEL,
   currencies,
   languages,
+  appLanguages,
+  setupDocumentLabels,
   documentLabels,
 };
