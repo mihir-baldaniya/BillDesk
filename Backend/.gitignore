@@ -50,3 +50,7 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Generated Invoice Renderer
+/generated/invoiceRenderer.cjs
+/generated/invoiceRenderer.css

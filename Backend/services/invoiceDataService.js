@@ -1,9 +1,16 @@
+// Imports
 const Client = require("../models/Client");
 const Item = require("../models/Item");
-const cloudinary = require("../config/cloudinary");
+
 const { businessTypes } = require("../constants/businessTypes");
-const { encryptData, decryptData } = require("../utils/encryption");
+
+const {
+  encryptData,
+  decryptData,
+} = require("../utils/encryption");
+
 const { calculateInvoice } = require("./invoiceCalculationService");
+const { getImageUrl } = require("./cloudinaryService");
 
 const {
   InvoiceInputError,
@@ -16,29 +23,92 @@ const {
   validateTemplate,
   validateAdditionalFields,
   validateLockedPreferences,
+  validateInvoiceTaxSettings
 } = require("../utils/invoiceValidation");
 
-// Private Invoice Fields
+// Private Business Fields
+const privateBusinessFields = [
+  "ownerName",
+  "phone",
+  "email",
+  "address",
+  "addressLine2",
+  "postalCode",
+  "taxLabel",
+  "taxNumber",
+];
+
+// Private Client Fields
+const privateClientFields = [
+  "phone",
+  "email",
+  "address",
+  "taxNumber",
+];
+
+// Private Banking Fields
+const privateBankFields = [
+  "accountHolderName",
+  "bankName",
+  "branchName",
+  "accountType",
+  "accountNumber",
+  "ifscCode",
+  "swiftCode",
+  "iban",
+  "routingNumber",
+  "sortCode",
+  "bsbCode",
+  "institutionNumber",
+  "transitNumber",
+];
+
+// Private Payment Fields
+const privatePaymentFields = [
+  ...privateBankFields,
+  "ifscSwiftCode",
+  "upiId",
+  "paymentInstructions",
+];
+
+// Select Private Business Profile Fields
+const businessProfileSelection = [
+  ...new Set([
+    ...privateBusinessFields,
+    ...privatePaymentFields,
+    "signature",
+  ]),
+]
+  .map((field) => `+${field}`)
+  .join(" ");
+
+// Select Private Invoice Fields
 const privateSelection = [
-  "+businessInfo.phone",
-  "+businessInfo.email",
-  "+businessInfo.address",
-  "+businessInfo.taxLabel",
-  "+businessInfo.taxNumber",
-  "+clientInfo.phone",
-  "+clientInfo.email",
-  "+clientInfo.address",
-  "+clientInfo.taxNumber",
-  "+paymentInfo.upiId",
-  "+paymentInfo.bankName",
-  "+paymentInfo.accountNumber",
-  "+paymentInfo.ifscSwiftCode",
+  ...privateBusinessFields.map(
+    (field) => `+businessInfo.${field}`,
+  ),
+  ...privateClientFields.map(
+    (field) => `+clientInfo.${field}`,
+  ),
+  ...privatePaymentFields.map(
+    (field) => `+paymentInfo.${field}`,
+  ),
   "+signature",
 ].join(" ");
 
+// Check Legacy Business Profile
+function isLegacyProfile(details) {
+  return (
+    details.setupStatus == null &&
+    details.schemaVersion == null
+  );
+}
+
 // Get Business Category
 function getBusinessType(key) {
-  const business = businessTypes.find((item) => item.key === key);
+  const business = businessTypes.find(
+    (item) => item.key === key,
+  );
 
   if (!business) {
     throw new InvoiceInputError("Invalid business category");
@@ -58,46 +128,104 @@ function getLayoutFromPaperSize(paperSize) {
 
 // Get Saved Invoice Layout
 function getDocumentLayout(invoice) {
-  return invoice.documentLayout ??
-    getLayoutFromPaperSize(invoice.paperSize);
+  return (
+    invoice.documentLayout ??
+    getLayoutFromPaperSize(invoice.paperSize)
+  );
 }
 
-// Generate Temporary Image URL
-function getImageUrl(publicId) {
-  if (!publicId) return "";
-
-  return cloudinary.utils.private_download_url(publicId, "webp", {
-    resource_type: "image",
-    type: "authenticated",
-    expires_at: Math.floor(Date.now() / 1000) + 300,
-    attachment: false,
-  });
-}
-
-// Prepare Business Information
+// Prepare Business Information Snapshot
 function getBusinessInfo(details) {
-  return {
+  const data = {
     businessName: details.businessName,
-    businessLogo: details.businessLogo,
-    phone: details.phone,
-    email: details.email,
-    address: details.address,
-    city: details.city,
-    state: details.state,
-    country: details.country,
-    taxLabel: details.taxLabel,
-    taxNumber: details.taxNumber,
+    businessLogo: details.businessLogo || "",
+    phoneCountryCode: details.phoneCountryCode || "",
+    website: details.website || "",
+
+    city: details.city || "",
+    state: details.state || "",
+    country: details.country || "",
+    countryCode: details.countryCode || "",
+
+    taxIdType: details.taxIdType || "",
+    taxType: details.taxType || "",
+    taxRegistrationStatus:
+      details.taxRegistrationStatus || "",
   };
+
+  // Copy Encrypted Business Information
+  for (const field of privateBusinessFields) {
+    data[field] = details[field] || "";
+  }
+
+  return data;
 }
 
-// Prepare Payment Information
+// Prepare Payment Information Snapshot
 function getPaymentInfo(details) {
-  return {
-    upiId: details.upiId,
-    bankName: details.bankName,
-    accountNumber: details.accountNumber,
-    ifscSwiftCode: details.ifscSwiftCode,
+  const legacy = isLegacyProfile(details);
+
+  const visibility = details.paymentVisibility;
+
+  const showBankDetails = visibility
+    ? visibility.showBankDetails === true
+    : legacy;
+
+  const showUpiId = visibility
+    ? visibility.showUpiId === true
+    : legacy;
+
+  const showPaymentInstructions =
+    visibility?.showPaymentInstructions === true;
+
+  const data = {
+    bankCountryCode: showBankDetails
+      ? details.bankCountryCode || ""
+      : "",
+
+    upiId: showUpiId
+      ? details.upiId || ""
+      : "",
+
+    paymentInstructions: showPaymentInstructions
+      ? details.paymentInstructions || ""
+      : "",
   };
+
+  // Copy Bank Details Only When Enabled
+  for (const field of privateBankFields) {
+    data[field] = showBankDetails
+      ? details[field] || ""
+      : "";
+  }
+
+  // Preserve Legacy Invoice Template Compatibility
+  data.ifscSwiftCode = "";
+
+  if (showBankDetails) {
+    data.ifscSwiftCode = legacy
+      ? details.ifscSwiftCode ||
+        details.ifscCode ||
+        details.swiftCode ||
+        ""
+      : details.ifscCode ||
+        details.swiftCode ||
+        "";
+  }
+
+  return data;
+}
+
+// Prepare Business Signature Snapshot
+function getSignature(details) {
+  const showSignature =
+    typeof details.showSignatureOnInvoice === "boolean"
+      ? details.showSignatureOnInvoice
+      : isLegacyProfile(details);
+
+  return showSignature
+    ? details.signature || ""
+    : "";
 }
 
 // Prepare Client Information
@@ -113,7 +241,9 @@ async function getClientInfo(client, userId, business) {
 
   if (isWalkIn) {
     if (business.allowWalkIn !== true) {
-      throw new InvoiceInputError("Walk-in customers are not supported");
+      throw new InvoiceInputError(
+        "Walk-in customers are not supported",
+      );
     }
 
     if (clientId !== null) {
@@ -139,16 +269,21 @@ async function getClientInfo(client, userId, business) {
     }
   }
 
-  if (isWalkIn) {
-    if (name === "") {
-      name = "Walk-in Customer";
-    }
+  if (isWalkIn && name === "") {
+    name = "Walk-in Customer";
   }
 
   const phone = validatePhone(client.phone);
   const email = validateEmail(client.email);
-  const address = validateText(client.address, "client address");
-  const taxNumber = validateText(client.taxNumber, "tax number");
+  const address = validateText(
+    client.address,
+    "client address",
+  );
+
+  const taxNumber = validateText(
+    client.taxNumber,
+    "tax number",
+  );
 
   return {
     clientId,
@@ -179,11 +314,18 @@ async function prepareItems(items, userId, business) {
     validateObject(item, "Invalid invoice item");
 
     const itemId = validateId(item.itemId, "item ID");
-    const description = validateText(item.description, "description");
+
+    const description = validateText(
+      item.description,
+      "description",
+    );
+
     const unit = validateText(item.unit, "unit", 30);
 
     if (!description) {
-      throw new InvoiceInputError("Item description is required");
+      throw new InvoiceInputError(
+        "Item description is required",
+      );
     }
 
     if (itemId !== null) {
@@ -198,7 +340,13 @@ async function prepareItems(items, userId, business) {
       unit: unit || business.defaultUnit,
       discountRate: item.discountRate ?? 0,
       taxRate: item.taxRate ?? 0,
-      hsnSacCode: validateText(item.hsnSacCode, "HSN/SAC code", 20),
+
+      hsnSacCode: validateText(
+        item.hsnSacCode,
+        "HSN/SAC code",
+        20,
+      ),
+
       additionalFields: validateAdditionalFields(
         item.additionalFields,
         business.itemFields,
@@ -215,7 +363,9 @@ async function prepareItems(items, userId, business) {
     });
 
     if (totalItems !== itemIds.size) {
-      throw new InvoiceInputError("One or more items are unavailable");
+      throw new InvoiceInputError(
+        "One or more items are unavailable",
+      );
     }
   }
 
@@ -225,11 +375,16 @@ async function prepareItems(items, userId, business) {
 // Update Invoice Dates
 function updateInvoiceDates(result, body) {
   if (Object.hasOwn(body, "invoiceDate")) {
-    const date = validateDate(body.invoiceDate, "invoice date");
+    const date = validateDate(
+      body.invoiceDate,
+      "invoice date",
+    );
 
     if (result.invoiceYear != null) {
       if (date.getUTCFullYear() !== result.invoiceYear) {
-        throw new InvoiceInputError("Invoice year cannot be changed");
+        throw new InvoiceInputError(
+          "Invoice year cannot be changed",
+        );
       }
     }
 
@@ -239,17 +394,21 @@ function updateInvoiceDates(result, body) {
   if (Object.hasOwn(body, "dueDate")) {
     result.dueDate = null;
 
-    if (body.dueDate != null) {
-      if (body.dueDate !== "") {
-        result.dueDate = validateDate(body.dueDate, "due date");
-      }
+    if (body.dueDate != null && body.dueDate !== "") {
+      result.dueDate = validateDate(
+        body.dueDate,
+        "due date",
+      );
     }
   }
 
-  if (result.dueDate != null) {
-    if (result.dueDate < result.invoiceDate) {
-      throw new InvoiceInputError("Due date cannot be before invoice date");
-    }
+  if (
+    result.dueDate != null &&
+    result.dueDate < result.invoiceDate
+  ) {
+    throw new InvoiceInputError(
+      "Due date cannot be before invoice date",
+    );
   }
 }
 
@@ -263,12 +422,16 @@ function validateDocumentLayout(layout, paperSize) {
   }
 
   if (!paperSizes.includes(paperSize)) {
-    throw new InvoiceInputError("Invalid invoice paper size");
+    throw new InvoiceInputError(
+      "Invalid invoice paper size",
+    );
   }
 
   if (layout === "long") {
     if (paperSize === "A4") {
-      throw new InvoiceInputError("Select 58mm or 80mm paper size");
+      throw new InvoiceInputError(
+        "Select 58mm or 80mm paper size",
+      );
     }
   } else if (paperSize !== "A4") {
     throw new InvoiceInputError("Select A4 paper size");
@@ -280,7 +443,10 @@ function updateInvoicePreferences(result, body) {
   validateLockedPreferences(body, result);
 
   if (Object.hasOwn(body, "template")) {
-    result.template = validateTemplate(body.template, result.template);
+    result.template = validateTemplate(
+      body.template,
+      result.template,
+    );
   }
 
   const previousPaperSize = result.paperSize;
@@ -296,7 +462,7 @@ function updateInvoicePreferences(result, body) {
     if (Object.hasOwn(body, field)) {
       const value = validateText(body[field], field);
 
-      if (value === "") {
+      if (!value) {
         throw new InvoiceInputError(`Invalid ${field}`);
       }
 
@@ -304,17 +470,27 @@ function updateInvoicePreferences(result, body) {
     }
   }
 
+  // Validate Tax Settings
+  validateInvoiceTaxSettings(
+    result.businessInfo,
+    result.taxMode,
+    result.taxPricing,
+    !result.businessInfo.countryCode,
+  );
+
+  // Configure Document Layout
   if (!Object.hasOwn(body, "documentLayout")) {
-    if (previousPaperSize !== result.paperSize) {
-      result.documentLayout = getLayoutFromPaperSize(result.paperSize);
-    } else {
-      result.documentLayout = getDocumentLayout(result);
-    }
+    result.documentLayout =
+      previousPaperSize !== result.paperSize
+        ? getLayoutFromPaperSize(result.paperSize)
+        : getDocumentLayout(result);
   }
 
-  validateDocumentLayout(result.documentLayout, result.paperSize);
+  validateDocumentLayout(
+    result.documentLayout,
+    result.paperSize,
+  );
 }
-
 // Update Invoice Text Fields
 function updateInvoiceText(result, body) {
   const fields = {
@@ -325,30 +501,47 @@ function updateInvoiceText(result, body) {
 
   for (const [field, maxLength] of Object.entries(fields)) {
     if (Object.hasOwn(body, field)) {
-      result[field] = validateText(body[field], field, maxLength);
+      result[field] = validateText(
+        body[field],
+        field,
+        maxLength,
+      );
     }
   }
 }
 
 // Update Items and Calculate Totals
-async function updateInvoiceItems(result, body, business, userId) {
+async function updateInvoiceItems(
+  result,
+  body,
+  business,
+  userId,
+) {
   const fields = ["items", "taxMode", "taxPricing"];
 
-  const recalculate = fields.some((field) =>
-    Object.hasOwn(body, field),
+  const recalculate = fields.some(
+    (field) => Object.hasOwn(body, field),
   );
 
-  if (!recalculate) return;
+  if (!recalculate) {
+    return;
+  }
 
   const hasNewItems = Object.hasOwn(body, "items");
 
   let items;
 
   if (hasNewItems) {
-    items = await prepareItems(body.items, userId, business);
+    items = await prepareItems(
+      body.items,
+      userId,
+      business,
+    );
   } else {
     items = result.items.map((item) =>
-      item.toObject({ flattenMaps: true }),
+      item.toObject({
+        flattenMaps: true,
+      }),
     );
   }
 
@@ -372,7 +565,12 @@ async function updateInvoiceItems(result, body, business, userId) {
 }
 
 // Apply Invoice Changes
-async function applyInvoiceChanges(result, body, business, userId) {
+async function applyInvoiceChanges(
+  result,
+  body,
+  business,
+  userId,
+) {
   updateInvoiceDates(result, body);
   updateInvoicePreferences(result, body);
   updateInvoiceText(result, body);
@@ -392,7 +590,12 @@ async function applyInvoiceChanges(result, body, business, userId) {
     );
   }
 
-  await updateInvoiceItems(result, body, business, userId);
+  await updateInvoiceItems(
+    result,
+    body,
+    business,
+    userId,
+  );
 }
 
 // Decrypt Private Fields
@@ -405,31 +608,30 @@ function decryptFields(data, fields) {
 // Prepare Complete Invoice Response
 function getInvoiceData(result) {
   result.documentLayout = getDocumentLayout(result);
+
+  result.businessInfo = result.businessInfo ?? {};
   result.clientInfo = result.clientInfo ?? {};
   result.paymentInfo = result.paymentInfo ?? {};
 
-  decryptFields(result.businessInfo, [
-    "phone",
-    "email",
-    "address",
-    "taxLabel",
-    "taxNumber",
-  ]);
+  // Decrypt Business Information
+  decryptFields(
+    result.businessInfo,
+    privateBusinessFields,
+  );
 
-  decryptFields(result.clientInfo, [
-    "phone",
-    "email",
-    "address",
-    "taxNumber",
-  ]);
+  // Decrypt Client Information
+  decryptFields(
+    result.clientInfo,
+    privateClientFields,
+  );
 
-  decryptFields(result.paymentInfo, [
-    "upiId",
-    "bankName",
-    "accountNumber",
-    "ifscSwiftCode",
-  ]);
+  // Decrypt Payment Information
+  decryptFields(
+    result.paymentInfo,
+    privatePaymentFields,
+  );
 
+  // Generate Temporary Image URLs
   result.businessInfo.businessLogo = getImageUrl(
     result.businessInfo.businessLogo,
   );
@@ -458,11 +660,14 @@ function getInvoiceSummary(result) {
   };
 }
 
+// Export Invoice Data Service
 module.exports = {
   privateSelection,
+  businessProfileSelection,
   getBusinessType,
   getBusinessInfo,
   getPaymentInfo,
+  getSignature,
   applyInvoiceChanges,
   getInvoiceData,
   getInvoiceSummary,

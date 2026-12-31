@@ -1,0 +1,253 @@
+/* Signature Description */
+
+.signature-upload-description {
+  margin: 0 0 20px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  line-height: 1.7;
+}
+
+/* Signature Preview Area */
+
+.signature-upload-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 180px;
+  padding: 24px;
+  background: var(--bq-background);
+  border: 1px dashed var(--bq-muted);
+  border-radius: var(--bq-radius-md);
+  overflow: hidden;
+}
+
+/* Empty Signature Placeholder */
+
+.signature-upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.signature-upload-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--bq-primary);
+  background: var(--bq-surface);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+  font-size: 22px;
+}
+
+.signature-upload-placeholder strong {
+  color: var(--bq-primary);
+  font-size: var(--bq-font-sm);
+  font-weight: 600;
+}
+
+.signature-upload-placeholder small {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.6;
+}
+
+/* Signature Preview */
+
+.signature-preview-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+}
+
+/* Signature Actions */
+
+.signature-upload-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.signature-draw-btn,
+.signature-change-btn,
+.signature-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--bq-radius-sm);
+  font-family: inherit;
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--bq-transition);
+}
+
+.signature-upload-actions svg {
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+/* Draw Signature Button */
+
+.signature-draw-btn {
+  color: var(--bq-paper);
+  background: var(--bq-primary);
+  border: 1px solid var(--bq-primary);
+}
+
+.signature-draw-btn:hover:not(:disabled) {
+  background: var(--bq-primary-hover);
+}
+
+/* Upload Signature Button */
+
+.signature-change-btn {
+  color: var(--bq-primary);
+  background: transparent;
+  border: 1px solid var(--bq-border);
+}
+
+.signature-change-btn:hover:not(:disabled) {
+  background: var(--bq-hover);
+  border-color: var(--bq-muted);
+}
+
+/* Remove Signature Button */
+
+.signature-remove-btn {
+  width: 44px;
+  padding: 0;
+  color: var(--bq-danger);
+  background: var(--bq-danger-bg);
+  border: 1px solid transparent;
+}
+
+.signature-remove-btn:hover:not(:disabled) {
+  border-color: var(--bq-danger);
+}
+
+/* Disabled Buttons */
+
+.signature-draw-btn:disabled,
+.signature-change-btn:disabled,
+.signature-remove-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* File Information */
+
+.signature-file-info {
+  margin: 14px 0 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* Upload Error */
+
+.signature-upload-error {
+  display: block;
+  margin-top: 14px;
+  color: var(--bq-danger);
+  font-size: var(--bq-font-xs);
+  line-height: 1.6;
+}
+
+/* Invoice Signature Visibility */
+
+.signature-visibility {
+  margin-top: 24px;
+}
+
+/* Processing Spinner */
+
+.signature-upload-spinner {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 3px solid var(--bq-border);
+  border-top-color: var(--bq-primary);
+  border-radius: 50%;
+  animation: signature-spin 0.8s linear infinite;
+}
+
+@keyframes signature-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Keyboard Focus */
+
+.signature-draw-btn:focus-visible,
+.signature-change-btn:focus-visible,
+.signature-remove-btn:focus-visible {
+  outline: 2px solid var(--bq-primary);
+  outline-offset: 3px;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 576px) {
+  .signature-upload-area {
+    min-height: 160px;
+    padding: 18px;
+  }
+
+  .signature-preview-image {
+    max-height: 120px;
+  }
+
+  .signature-upload-actions {
+    gap: 8px;
+  }
+
+  .signature-draw-btn,
+  .signature-change-btn {
+    padding: 10px 12px;
+    font-size: var(--bq-font-xs);
+  }
+
+  .signature-upload-actions svg {
+    font-size: 15px;
+  }
+}
+
+/* Small Mobile Layout */
+
+@media (max-width: 360px) {
+  .signature-draw-btn,
+  .signature-change-btn {
+    flex-basis: 100%;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-upload-spinner {
+    animation: none;
+  }
+
+  .signature-draw-btn,
+  .signature-change-btn,
+  .signature-remove-btn {
+    transition: none;
+  }
+}

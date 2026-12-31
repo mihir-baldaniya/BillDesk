@@ -1,64 +1,92 @@
+// Imports
 import { useEffect, useState } from "react";
-import { Navigate, useLocation, useOutletContext } from "react-router-dom";
+import {
+  Navigate,
+  useLocation,
+  useOutletContext,
+} from "react-router-dom";
 import axios from "axios";
 
+// Environment Variables
 const API_URL = import.meta.env.VITE_API_URL;
 
-// Loading and Error Message
+// Loading and Error Status
 function RouteStatus({ message, retry = false }) {
   return (
     <>
-      <div className="auth-status">
+      <div className="auth-status" role="status">
         <p>{message}</p>
 
         {retry && (
-          <button onClick={() => window.location.reload()}>Try Again</button>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            Try Again
+          </button>
         )}
       </div>
     </>
   );
 }
 
-// Verify Business Profile - details/status
+// Business Setup Protection
 function BusinessGuard({ children, token, pathname }) {
+  // Business Status
   const [isSetupComplete, setIsSetupComplete] = useState(null);
+
+  // Business Status Error
   const [error, setError] = useState("");
 
-  // Fetch Business Status
+  // Load Business Setup Status
   useEffect(() => {
     const controller = new AbortController();
 
-    setIsSetupComplete(null);
-    setError("");
+    async function loadBusinessStatus() {
+      setError("");
+      setIsSetupComplete(null);
 
-    axios
-      .get(`${API_URL}/details/status`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        signal: controller.signal,
-      })
-      .then((response) => {
-        const status = response.data.data?.isSetupComplete;
+      try {
+        const response = await axios.get(
+          `${API_URL}/details/status`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          },
+        );
 
-        if (typeof status !== "boolean") {
+        if (controller.signal.aborted) return;
+
+        const data = response.data.data;
+
+        if (
+          !response.data.status ||
+          typeof data?.isSetupComplete !== "boolean"
+        ) {
           throw new Error("Invalid business status");
         }
 
-        setIsSetupComplete(status);
-      })
-      .catch((error) => {
-        if (axios.isCancel(error)) return;
+        setIsSetupComplete(data.isSetupComplete);
+      } catch (error) {
+        if (controller.signal.aborted || axios.isCancel(error)) {
+          return;
+        }
 
         setError(
-          error.response?.data?.message || "Unable to check business status",
+          error.response?.data?.message ||
+            "Unable to check business status",
         );
-      });
+      }
+    }
+
+    loadBusinessStatus();
 
     return () => controller.abort();
   }, [token]);
 
-  // Business Status Loading Error
+  // Business Status Error
   if (error) {
     return (
       <>
@@ -67,6 +95,7 @@ function BusinessGuard({ children, token, pathname }) {
     );
   }
 
+  // Business Status Loading
   if (isSetupComplete === null) {
     return (
       <>
@@ -75,16 +104,17 @@ function BusinessGuard({ children, token, pathname }) {
     );
   }
 
-  // Redirect According to Business Status
-  if (!isSetupComplete) {
-    if (pathname !== "/business-setup") {
-      return (
-        <>
-          <Navigate to="/business-setup" replace />
-        </>
-      );
-    }
-  } else if (pathname === "/business-setup") {
+  // Redirect Incomplete Business Setup
+  if (!isSetupComplete && pathname !== "/business-setup") {
+    return (
+      <>
+        <Navigate to="/business-setup" replace />
+      </>
+    );
+  }
+
+  // Redirect Completed Business Setup
+  if (isSetupComplete && pathname === "/business-setup") {
     return (
       <>
         <Navigate to="/" replace />
@@ -95,12 +125,18 @@ function BusinessGuard({ children, token, pathname }) {
   return <>{children}</>;
 }
 
-// Verify User Authentication
+// Authentication Protection
 function ProtectedRoute({ children }) {
-  const { user, token, loadingProfile, profileError } = useOutletContext();
+  const {
+    user,
+    token,
+    loadingProfile,
+    profileError,
+  } = useOutletContext();
 
   const { pathname } = useLocation();
 
+  // Verify Authentication
   if (!token) {
     return (
       <>
@@ -109,6 +145,7 @@ function ProtectedRoute({ children }) {
     );
   }
 
+  // Profile Loading
   if (loadingProfile) {
     return (
       <>
@@ -117,6 +154,7 @@ function ProtectedRoute({ children }) {
     );
   }
 
+  // Profile Error
   if (profileError) {
     return (
       <>
@@ -125,6 +163,7 @@ function ProtectedRoute({ children }) {
     );
   }
 
+  // Verify User Profile
   if (!user) {
     return (
       <>
@@ -133,7 +172,7 @@ function ProtectedRoute({ children }) {
     );
   }
 
-  // Check Business Profile After Authentication
+  // Verify Business Setup
   return (
     <>
       <BusinessGuard

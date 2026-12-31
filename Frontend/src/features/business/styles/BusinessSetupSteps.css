@@ -1,0 +1,608 @@
+/* Step Card Heading */
+
+.business-step-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.business-step-card-heading h3 {
+  margin: 0;
+  color: var(--bq-primary);
+  font-size: var(--bq-font-lg);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Step Icons */
+
+.business-step-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  color: var(--bq-primary);
+  background: var(--bq-hover);
+  border-radius: var(--bq-radius-md);
+  font-size: 18px;
+}
+
+/* Form Layout */
+
+.business-setup-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.business-setup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+/* Form Fields */
+
+.business-setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.business-setup-field label {
+  color: var(--bq-text);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Form Inputs and Selectors */
+
+.business-setup-input,
+.business-selector-button {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 14px;
+  color: var(--bq-text);
+  background: #ffffff;
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+  font-family: inherit;
+  font-size: var(--bq-font-base);
+  line-height: 1.5;
+  transition:
+    border-color var(--bq-transition),
+    box-shadow var(--bq-transition),
+    background-color var(--bq-transition);
+}
+
+.business-setup-input {
+  outline: none;
+}
+
+.business-setup-input::placeholder {
+  color: var(--bq-muted);
+}
+
+.business-setup-input:hover:not(:disabled):not([readonly]),
+.business-selector-button:hover:not(:disabled) {
+  border-color: var(--bq-muted);
+}
+
+.business-setup-input:focus {
+  border-color: var(--bq-primary);
+  box-shadow: 0 0 0 3px #1816250d;
+}
+
+.business-setup-input:disabled,
+.business-selector-button:disabled {
+  background: var(--bq-background);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+select.business-setup-input {
+  cursor: pointer;
+}
+
+textarea.business-setup-input {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* Read-Only Input */
+
+.business-setup-input[readonly] {
+  background: var(--bq-background);
+  color: var(--bq-muted);
+  cursor: default;
+}
+
+/* Field Messages */
+
+.business-field-hint {
+  margin: 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.7;
+}
+
+.business-field-error {
+  margin: 0;
+  color: var(--bq-danger);
+  font-size: var(--bq-font-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Invalid Fields */
+
+.business-setup-input.invalid,
+.business-selector-button.invalid,
+.business-setup-input[aria-invalid="true"],
+.business-selector-button[aria-invalid="true"] {
+  border-color: var(--bq-danger);
+}
+
+.business-setup-input.invalid:focus,
+.business-setup-input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px #b33b4312;
+}
+
+/* Selector Button */
+
+.business-selector-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.business-selector-button > svg {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--bq-muted);
+  font-size: 17px;
+}
+
+.business-selector-symbol {
+  flex-shrink: 0;
+  color: var(--bq-primary);
+  font-size: var(--bq-font-md);
+  font-weight: 500;
+}
+
+.business-selector-value,
+.business-selector-placeholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.business-selector-placeholder {
+  color: var(--bq-muted);
+}
+
+/* Selector Modal */
+
+.business-selector-modal .modal-dialog {
+  max-width: 500px;
+}
+
+.business-selector-modal .modal-content {
+  overflow: hidden;
+  color: var(--bq-text);
+  background: var(--bq-surface);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-lg);
+  box-shadow: var(--bq-shadow-md);
+}
+
+.business-selector-modal .modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--bq-border);
+}
+
+.business-selector-modal .modal-title {
+  color: var(--bq-primary);
+  font-size: var(--bq-font-lg);
+  font-weight: 600;
+}
+
+.business-selector-modal .modal-body {
+  padding: 20px;
+}
+
+/* Search Input */
+
+.business-selector-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+  transition:
+    border-color var(--bq-transition),
+    box-shadow var(--bq-transition);
+}
+
+.business-selector-search:focus-within {
+  border-color: var(--bq-primary);
+  box-shadow: 0 0 0 3px #1816250d;
+}
+
+.business-selector-search svg {
+  flex-shrink: 0;
+  color: var(--bq-muted);
+  font-size: 18px;
+}
+
+.business-selector-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 0;
+  color: var(--bq-text);
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: var(--bq-font-base);
+}
+
+.business-selector-search input::placeholder {
+  color: var(--bq-muted);
+}
+
+/* Scrollable Options List */
+
+.business-selector-options {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: min(380px, 50vh);
+  padding-right: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bq-border) transparent;
+}
+
+.business-selector-options::-webkit-scrollbar {
+  width: 5px;
+}
+
+.business-selector-options::-webkit-scrollbar-thumb {
+  background: var(--bq-border);
+  border-radius: var(--bq-radius-pill);
+}
+
+/* Individual Selector Option */
+
+.business-selector-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 62px;
+  flex-shrink: 0;
+  padding: 12px 14px;
+  color: var(--bq-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--bq-radius-md);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--bq-transition);
+}
+
+.business-selector-option:hover:not(:disabled) {
+  background: var(--bq-hover);
+}
+
+.business-selector-option.selected {
+  background: var(--bq-success-bg);
+  border-color: #03865024;
+}
+
+.business-selector-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Option Information */
+
+.business-option-symbol {
+  min-width: 36px;
+  flex-shrink: 0;
+  color: var(--bq-primary);
+  font-size: var(--bq-font-md);
+  font-weight: 500;
+}
+
+.business-option-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.business-option-info span {
+  color: var(--bq-text);
+  font-size: var(--bq-font-base);
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.business-option-info small {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.business-option-check {
+  flex-shrink: 0;
+  color: var(--bq-accent);
+  font-size: 18px;
+}
+
+/* Empty Options */
+
+.business-selector-empty {
+  padding: 32px 16px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Keyboard Focus */
+
+.business-selector-button:focus-visible {
+  outline: 2px solid var(--bq-primary);
+  outline-offset: 3px;
+}
+
+.business-selector-option:focus-visible {
+  outline: 2px solid var(--bq-primary);
+  outline-offset: -2px;
+}
+
+/* Business Address */
+
+.business-address-full {
+  grid-column: 1 / -1;
+}
+
+/* Tax and Banking Notices */
+
+.business-tax-notice,
+.business-bank-security {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bq-background);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+}
+
+.business-bank-security {
+  margin-top: 20px;
+}
+
+.business-tax-notice svg,
+.business-bank-security svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--bq-muted);
+  font-size: 18px;
+}
+
+.business-tax-notice strong {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--bq-text);
+  font-size: var(--bq-font-sm);
+  font-weight: 600;
+}
+
+.business-tax-notice p,
+.business-bank-security p {
+  margin: 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Payment Visibility */
+
+.business-visibility-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.business-visibility-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+  background: var(--bq-surface);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+  cursor: pointer;
+  transition: border-color var(--bq-transition);
+}
+
+.business-visibility-option:hover {
+  border-color: var(--bq-muted);
+}
+
+.business-visibility-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.business-visibility-content span {
+  color: var(--bq-text);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.business-visibility-content small {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.6;
+}
+
+/* Toggle Switch */
+
+.business-switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  min-width: 44px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background: var(--bq-border);
+  border: none;
+  border-radius: var(--bq-radius-pill);
+  cursor: pointer;
+  transition: background-color var(--bq-transition);
+}
+
+.business-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--bq-paper);
+  border-radius: 50%;
+  box-shadow: var(--bq-shadow-sm);
+  transition: transform var(--bq-transition);
+}
+
+.business-switch:checked {
+  background: var(--bq-primary);
+}
+
+.business-switch:checked::before {
+  transform: translateX(20px);
+}
+
+.business-switch:focus-visible {
+  outline: 2px solid var(--bq-primary);
+  outline-offset: 3px;
+}
+
+.business-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Tablet Layout */
+
+@media (max-width: 768px) {
+  .business-setup-grid {
+    gap: 18px;
+  }
+}
+
+/* Mobile Layout */
+
+@media (max-width: 576px) {
+  .business-setup-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .business-setup-fields {
+    gap: 18px;
+  }
+
+  .business-step-card-heading {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .business-step-card-heading h3 {
+    font-size: var(--bq-font-md);
+  }
+
+  .business-step-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .business-setup-input,
+  .business-selector-button,
+  .business-selector-search input {
+    font-size: 16px;
+  }
+
+  .business-selector-modal .modal-dialog {
+    margin: 12px;
+  }
+
+  .business-selector-modal .modal-header,
+  .business-selector-modal .modal-body {
+    padding: 16px;
+  }
+
+  .business-selector-options {
+    max-height: 48vh;
+  }
+
+  .business-selector-option {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .business-tax-notice,
+  .business-bank-security,
+  .business-visibility-option {
+    padding: 14px;
+    gap: 12px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .business-setup-input,
+  .business-selector-button,
+  .business-selector-search,
+  .business-selector-option,
+  .business-visibility-option,
+  .business-switch,
+  .business-switch::before {
+    transition: none;
+  }
+}
