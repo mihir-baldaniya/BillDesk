@@ -1,0 +1,70 @@
+/* Terms Content */
+
+.business-terms-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Terms Acceptance Checkbox */
+
+.business-terms-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.business-terms-checkbox input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: var(--bq-primary);
+  cursor: pointer;
+}
+
+.business-terms-checkbox span {
+  color: var(--bq-text);
+  font-size: var(--bq-font-sm);
+  line-height: 1.8;
+}
+
+/* Terms Link */
+
+.business-terms-checkbox a {
+  color: var(--bq-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.business-terms-checkbox a:hover {
+  color: var(--bq-accent);
+}
+
+.business-terms-checkbox input:focus-visible,
+.business-terms-checkbox a:focus-visible {
+  outline: 2px solid var(--bq-accent);
+  outline-offset: 3px;
+}
+
+/* Terms Version */
+
+.business-terms-version {
+  margin: 0;
+  padding-left: 30px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+}
+
+/* Unavailable Terms */
+
+.business-terms-unavailable {
+  padding: 12px 14px;
+  background: var(--bq-warning-bg);
+  color: var(--bq-warning);
+  border-radius: var(--bq-radius-sm);
+  font-size: var(--bq-font-sm);
+  line-height: 1.6;
+}

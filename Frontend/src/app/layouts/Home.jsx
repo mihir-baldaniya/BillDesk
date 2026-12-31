@@ -1,11 +1,16 @@
-// Imports
-import { useEffect, useState } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
+
 import axios from "axios";
 import { signOut } from "firebase/auth";
 
 // Configuration
 import { auth } from "../../config/firebase";
+
+// API Services
+import { getMyProfile } from "../../services/userApi";
+import { getBusinessStatus } from "../../features/business/services/businessApi";
 
 // Shared Components
 import StoreNavbar from "../../shared/components/StoreNavbar";
@@ -13,8 +18,10 @@ import PageTransition from "../../shared/components/PageTransition";
 import Footer from "../../shared/components/Footer";
 
 // Environment Variables
-const API_URL = import.meta.env.VITE_API_URL;
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_KEY;
+
+// Business Setup Statuses
+const setupStatuses = ["not_started", "in_progress", "skipped", "completed"];
 
 // Routes Without Footer
 const hiddenFooterRoutes = ["/login", "/register"];
@@ -24,18 +31,46 @@ function Home() {
   const location = useLocation();
 
   // Authentication States
-  const [token, setToken] = useState(localStorage.getItem(TOKEN_KEY) || "");
+  const [token, setToken] = useState(
+    () => localStorage.getItem(TOKEN_KEY) || ""
+  );
 
   const [user, setUser] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(Boolean(token));
   const [profileError, setProfileError] = useState("");
 
-  // Business Logo States
-  const [businessLogo, setBusinessLogo] = useState("");
-  const [logoRefresh, setLogoRefresh] = useState(0);
+  // Business Status States
+  const [businessStatus, setBusinessStatus] = useState(null);
+  const [loadingBusiness, setLoadingBusiness] = useState(Boolean(token));
+  const [businessError, setBusinessError] = useState("");
+
+  // Active Business API Request
+  const businessRequest = useRef(null);
+
+  // Business Logo
+  const businessLogo = businessStatus?.businessLogo || "";
 
   // Footer Visibility
   const showFooter = !hiddenFooterRoutes.includes(location.pathname);
+
+  // Clear Authentication and Business Information
+  const clearAuthentication = useCallback(() => {
+    businessRequest.current?.abort();
+    businessRequest.current = null;
+
+    localStorage.removeItem(TOKEN_KEY);
+
+    setToken("");
+    setUser(null);
+    setLoadingProfile(false);
+    setProfileError("");
+    setBusinessStatus(null);
+    setLoadingBusiness(false);
+    setBusinessError("");
+    signOut(auth).catch(() => {
+      console.error("Firebase sign-out failed");
+    });
+  }, []);
 
   // Load Authenticated User Profile
   useEffect(() => {
@@ -45,139 +80,167 @@ function Home() {
       return;
     }
 
-    let active = true;
+    const controller = new AbortController();
 
-    setLoadingProfile(true);
-    setProfileError("");
+    async function loadProfile() {
+      setLoadingProfile(true);
+      setProfileError("");
 
-    axios
-      .post(
-        `${API_URL}/user/myprofile`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      )
-      .then((response) => {
-        if (!active) return;
+      try {
+        const response = await getMyProfile(token, controller.signal);
+
+        if (
+          controller.signal.aborted ||
+          localStorage.getItem(TOKEN_KEY) !== token
+        ) {
+          return;
+        }
 
         if (response.data.status) {
           setUser(response.data.data);
         } else {
-          setProfileError(response.data.message || "User not found.");
+          setProfileError(response.data.message || "User not found");
         }
-      })
-      .catch((error) => {
-        if (!active) return;
+      } catch (error) {
+        if (
+          controller.signal.aborted ||
+          axios.isCancel(error) ||
+          localStorage.getItem(TOKEN_KEY) !== token
+        ) {
+          return;
+        }
+
+        // Handle Invalid Authentication
+        if ([401, 403, 404].includes(error.response?.status)) {
+          clearAuthentication();
+          return;
+        }
 
         setProfileError(
-          error.response?.data?.message || "Unable to load user profile.",
+          error.response?.data?.message || "Unable to load user profile"
         );
-
-        const status = error.response?.status;
-
-        // Clear Invalid or Expired Authentication
-        if ([401, 403, 404].includes(status)) {
-          localStorage.removeItem(TOKEN_KEY);
-
-          setToken("");
-          setUser(null);
-          setBusinessLogo("");
-
-          signOut(auth).catch(() => {
-            console.log("Firebase sign-out failed");
-          });
-
-          navigate("/login", { replace: true });
-        }
-      })
-      .finally(() => {
-        if (active) {
+      } finally {
+        if (!controller.signal.aborted) {
           setLoadingProfile(false);
         }
-      });
+      }
+    }
 
-    return () => {
-      active = false;
-    };
-  }, [token, navigate]);
+    loadProfile();
 
-  // Load and Refresh Business Logo
+    return () => controller.abort();
+  }, [token, clearAuthentication]);
+
+  // Load and Refresh Business Status
+  const refreshBusinessStatus = useCallback(async () => {
+    if (!token || localStorage.getItem(TOKEN_KEY) !== token) {
+      return null;
+    }
+
+    businessRequest.current?.abort();
+
+    const controller = new AbortController();
+    businessRequest.current = controller;
+
+    setLoadingBusiness(true);
+    setBusinessError("");
+
+    try {
+      const response = await getBusinessStatus(token, controller.signal);
+
+      if (controller.signal.aborted) {
+        return null;
+      }
+
+      const data = response.data.data;
+
+      // Validate Business Status
+      if (!response.data.status || !setupStatuses.includes(data?.setupStatus)) {
+        throw new Error("Invalid business setup status");
+      }
+
+      setBusinessStatus(data);
+
+      return data;
+    } catch (error) {
+      if (controller.signal.aborted || axios.isCancel(error)) {
+        return null;
+      }
+
+      // Handle Invalid Authentication
+      if ([401, 403].includes(error.response?.status)) {
+        clearAuthentication();
+        return null;
+      }
+
+      setBusinessError(
+        error.response?.data?.message || "Unable to load business details"
+      );
+
+      return null;
+    } finally {
+      if (businessRequest.current === controller) {
+        businessRequest.current = null;
+        setLoadingBusiness(false);
+      }
+    }
+  }, [token, clearAuthentication]);
+
+  // Initialize Business Status and Refresh Logo
   useEffect(() => {
     if (!token) {
-      setBusinessLogo("");
+      setBusinessStatus(null);
+      setLoadingBusiness(false);
       return;
     }
 
-    let active = true;
+    refreshBusinessStatus();
 
-    const loadBusinessLogo = () => {
-      axios
-        .get(`${API_URL}/details/status`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-        .then((response) => {
-          if (!active) return;
-
-          if (response.data.status) {
-            setBusinessLogo(response.data.data.businessLogo || "");
-          }
-        })
-        .catch(() => {
-          if (active) {
-            console.log("Unable to load business logo");
-          }
-        });
-    };
-
-    loadBusinessLogo();
-
-    // Refresh Temporary Cloudinary Image URL
-    const interval = setInterval(loadBusinessLogo, 4 * 60 * 1000);
+    // Refresh Temporary Cloudinary URL
+    const interval = setInterval(() => {
+      if (!businessRequest.current) {
+        refreshBusinessStatus();
+      }
+    }, 4 * 60 * 1000);
 
     return () => {
-      active = false;
+      businessRequest.current?.abort();
+      businessRequest.current = null;
+
       clearInterval(interval);
     };
-  }, [token, location.pathname, logoRefresh]);
+  }, [token, refreshBusinessStatus]);
 
-  // Refresh Navbar Logo After Business Update
-  const refreshBusinessLogo = () => {
-    setLogoRefresh((previous) => previous + 1);
-  };
+  // Refresh Navbar After Business Profile Update
+  function refreshBusinessLogo() {
+    return refreshBusinessStatus();
+  }
 
-  // Store Authentication After Successful Login
-  const login = (accessToken, userData) => {
+  // Store Authentication After Login
+  function login(accessToken, userData) {
+    if (accessToken !== token) {
+      businessRequest.current?.abort();
+      businessRequest.current = null;
+
+      setBusinessStatus(null);
+      setLoadingBusiness(true);
+      setLoadingProfile(true);
+    }
+
     localStorage.setItem(TOKEN_KEY, accessToken);
 
     setToken(accessToken);
     setUser(userData);
-    setBusinessLogo("");
     setProfileError("");
-  };
+    setBusinessError("");
+  }
 
-  // Clear Authentication After Logout
-  const logout = () => {
-    localStorage.removeItem(TOKEN_KEY);
+  // Logout User
+  function logout() {
+    clearAuthentication();
 
-    setToken("");
-    setUser(null);
-    setBusinessLogo("");
-    setProfileError("");
-    setLoadingProfile(false);
-
-    signOut(auth)
-      .catch(() => {
-        console.log("Firebase sign-out failed");
-      })
-      .finally(() => {
-        navigate("/login", { replace: true });
-      });
-  };
+    navigate("/login", { replace: true });
+  }
 
   // Application Layout
   return (
@@ -190,7 +253,7 @@ function Home() {
         businessLogo={businessLogo}
       />
 
-      {/* Page Content with Transition */}
+      {/* Application Pages */}
       <PageTransition key={location.pathname}>
         <Outlet
           context={{
@@ -198,9 +261,15 @@ function Home() {
             token,
             loadingProfile,
             profileError,
+
+            businessStatus,
+            loadingBusiness,
+            businessError,
+            businessLogo,
+
             login,
             logout,
-            businessLogo,
+            refreshBusinessStatus,
             refreshBusinessLogo,
           }}
         />

@@ -1,0 +1,214 @@
+/* Modal Container */
+
+.logo-crop-modal .modal-content {
+  background: var(--bq-surface);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-lg);
+  box-shadow: var(--bq-shadow-md);
+  overflow: hidden;
+}
+
+.logo-crop-modal .modal-header,
+.logo-crop-modal .modal-footer {
+  padding: 18px 24px;
+  border-color: var(--bq-border);
+}
+
+.logo-crop-modal .modal-title {
+  color: var(--bq-primary);
+  font-size: var(--bq-font-lg);
+  font-weight: 600;
+}
+
+.logo-crop-modal .modal-body {
+  padding: 24px;
+}
+
+/* Image Preview */
+
+.logo-crop-preview {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  border: 1px dashed var(--bq-border);
+  border-radius: var(--bq-radius-md);
+  background: repeating-conic-gradient(
+    var(--bq-hover) 0% 25%,
+    var(--bq-surface) 0% 50%
+  ) 50% / 20px 20px;
+  overflow: hidden;
+}
+
+.logo-crop-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.logo-crop-preview canvas:active {
+  cursor: grabbing;
+}
+
+.logo-crop-hint {
+  margin: 12px 0 20px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  text-align: center;
+}
+
+/* Fit and Fill Controls */
+
+.logo-crop-modes {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bq-background);
+  border-radius: var(--bq-radius-sm);
+}
+
+.logo-crop-modes button {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--bq-radius-sm);
+  background: transparent;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+}
+
+.logo-crop-modes button.active {
+  background: var(--bq-surface);
+  border-color: var(--bq-border);
+  color: var(--bq-primary);
+  box-shadow: var(--bq-shadow-sm);
+}
+
+/* Zoom Controls */
+
+.logo-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  color: var(--bq-muted);
+}
+
+.logo-crop-zoom svg {
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.logo-crop-zoom input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--bq-primary);
+  cursor: pointer;
+}
+
+/* Image Information */
+
+.logo-crop-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.logo-crop-info span {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+}
+
+.logo-crop-info button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--bq-primary);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+}
+
+/* Modal Buttons */
+
+.logo-crop-cancel,
+.logo-crop-save {
+  min-height: 42px;
+  padding: 10px 22px;
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-sm);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+}
+
+.logo-crop-cancel {
+  background: var(--bq-surface);
+  color: var(--bq-primary);
+}
+
+.logo-crop-cancel:hover:not(:disabled) {
+  background: var(--bq-hover);
+}
+
+.logo-crop-save {
+  background: var(--bq-primary);
+  border-color: var(--bq-primary);
+  color: var(--bq-paper);
+}
+
+.logo-crop-save:hover:not(:disabled) {
+  background: var(--bq-primary-hover);
+}
+
+.logo-crop-modal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.logo-crop-modal button:focus-visible,
+.logo-crop-preview canvas:focus-visible {
+  outline: 2px solid var(--bq-accent);
+  outline-offset: 2px;
+}
+
+/* Loading and Error States */
+
+.logo-crop-loading {
+  padding: 40px 15px;
+  color: var(--bq-muted);
+  text-align: center;
+}
+
+.logo-crop-error {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--bq-danger-bg);
+  border-radius: var(--bq-radius-sm);
+  color: var(--bq-danger);
+  font-size: var(--bq-font-sm);
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+  .logo-crop-modal .modal-body {
+    padding: 18px;
+  }
+
+  .logo-crop-modal .modal-header,
+  .logo-crop-modal .modal-footer {
+    padding: 16px;
+  }
+
+  .logo-crop-cancel,
+  .logo-crop-save {
+    flex: 1;
+  }
+}

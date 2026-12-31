@@ -1,0 +1,31 @@
+/* Page Layout */
+
+.terms-page {
+  width: 100%;
+  min-height: 80vh;
+  padding: 40px 20px 60px;
+  background: var(--bq-background);
+}
+
+.terms-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px;
+  background: var(--bq-surface);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-lg);
+  box-shadow: var(--bq-shadow-sm);
+}
+
+/* Back Navigation */
+
+.terms-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 30px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  text-decoration: none;
+}

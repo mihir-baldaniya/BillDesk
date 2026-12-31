@@ -52,9 +52,9 @@ const {
 } = require("../services/cloudinaryService");
 
 // Business Setup Configuration add in .env file
-const TERMS_VERSION = "1.0";
-const SCHEMA_VERSION = 1;
-const TOTAL_STEPS = 4;
+const TERMS_VERSION = process.env.TERMS_VERSION;
+const SCHEMA_VERSION = process.env.SCHEMA_VERSION;
+const TOTAL_STEPS = process.env.TOTAL_STEPS;
 
 // Step 1 - Business Configuration Fields
 const configurationFields = [
@@ -700,12 +700,15 @@ function handleError(resp, error) {
 }
 
 // Execute Authorized Business Operation
+// Handle Authenticated Business Requests
+// Handle Authenticated Business Requests
 async function handleRequest(req, resp, callback) {
   resp.set("Cache-Control", "no-store");
 
   try {
     const userId = String(req.user?.id || "");
 
+    // Validate User Authentication
     if (!/^[a-fA-F0-9]{24}$/.test(userId)) {
       throw new DetailsError(
         401,
@@ -718,7 +721,6 @@ async function handleRequest(req, resp, callback) {
     return handleError(resp, error);
   }
 }
-
 // GET - Setup Options
 // Endpoint: /details/options
 async function handleInvoiceOptions(req, resp) {
@@ -839,10 +841,12 @@ async function handleSetupGet(req, resp) {
 
 // PUT - Save Business Setup Step
 // Endpoint: /details/setup/step/:step
+// PUT - Save Business Setup Step
 async function handleSetupStep(req, resp) {
   return handleRequest(req, resp, async (userId) => {
     const body = getRequestBody(req);
 
+    // Validate Setup Step
     if (!/^[1-4]$/.test(req.params.step || "")) {
       throw new DetailsError(
         400,
@@ -854,6 +858,7 @@ async function handleSetupStep(req, resp) {
 
     let result = await findDetails(userId);
 
+    // Create Business Setup
     if (!result) {
       if (step !== 1) {
         throw new DetailsError(
@@ -865,6 +870,7 @@ async function handleSetupStep(req, resp) {
       result = createSetup(userId);
     }
 
+    // Validate Setup Status
     if (
       !result.setupStatus ||
       result.setupStatus === "completed"
@@ -914,6 +920,7 @@ async function handleSetupStep(req, resp) {
         ),
       );
 
+      // Reset Dependent Steps After Country Change
       if (
         data.countryCode &&
         existing.countryCode &&
@@ -966,11 +973,12 @@ async function handleSetupStep(req, resp) {
       );
     }
 
+    // Apply Validated Business Information
     applyDetails(result, data);
 
     validateSignature(req, result);
 
-    // Update Setup Progress
+    // Update Completed Steps
     const completedSteps = [
       ...new Set([
         ...result.completedSteps,
@@ -981,11 +989,14 @@ async function handleSetupStep(req, resp) {
     result.completedSteps = completedSteps;
     result.setupStatus = "in_progress";
 
-    result.currentStep =
-      [1, 2, 3, 4].find(
-        (item) => !completedSteps.includes(item),
-      ) || TOTAL_STEPS;
+    // Find Next Incomplete Setup Step
+    const nextStep = [1, 2, 3, 4].find(
+      (item) => !completedSteps.includes(item),
+    );
 
+    result.currentStep = nextStep ?? TOTAL_STEPS;
+
+    // Save Business Setup Information
     await saveDetails(req, result);
 
     return resp.status(200).json({
@@ -994,8 +1005,14 @@ async function handleSetupStep(req, resp) {
 
       data: {
         ...getSetupProgress(result),
-        businessLogo: getImageUrl(result.businessLogo),
-        signature: getImageUrl(result.signature),
+
+        businessLogo: getImageUrl(
+          result.businessLogo,
+        ),
+
+        signature: getImageUrl(
+          result.signature,
+        ),
       },
     });
   });

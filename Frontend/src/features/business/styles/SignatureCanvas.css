@@ -1,0 +1,223 @@
+/* Signature Modal */
+
+.signature-canvas-modal .modal-dialog {
+  max-width: 620px;
+}
+
+.signature-canvas-modal .modal-content {
+  overflow: hidden;
+  background: var(--bq-surface);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-lg);
+  box-shadow: var(--bq-shadow-md);
+}
+
+.signature-canvas-modal .modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--bq-border);
+}
+
+.signature-canvas-modal .modal-title {
+  color: var(--bq-primary);
+  font-size: var(--bq-font-lg);
+  font-weight: 600;
+}
+
+.signature-canvas-modal .modal-body {
+  padding: 24px;
+}
+
+.signature-canvas-modal .modal-footer {
+  padding: 18px 24px;
+  border-top: 1px solid var(--bq-border);
+}
+
+/* Drawing Description */
+
+.signature-canvas-description {
+  margin: 0 0 18px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  line-height: 1.7;
+}
+
+/* Canvas Drawing Area */
+
+.signature-canvas-wrapper {
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+}
+
+.signature-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Drawing Tools */
+
+.signature-canvas-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.signature-canvas-tool-btn,
+.signature-canvas-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-sm);
+  font-family: inherit;
+  font-size: var(--bq-font-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--bq-transition);
+}
+
+.signature-canvas-tool-btn {
+  color: var(--bq-primary);
+}
+
+.signature-canvas-tool-btn:hover:not(:disabled) {
+  background: var(--bq-hover);
+}
+
+.signature-canvas-clear-btn {
+  color: var(--bq-danger);
+}
+
+.signature-canvas-clear-btn:hover:not(:disabled) {
+  background: var(--bq-danger-bg);
+}
+
+/* Drawing Hint and Error */
+
+.signature-canvas-hint {
+  margin: 16px 0 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.7;
+}
+
+.signature-canvas-error {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  color: var(--bq-danger);
+  background: var(--bq-danger-bg);
+  border-radius: var(--bq-radius-sm);
+  font-size: var(--bq-font-sm);
+  line-height: 1.6;
+}
+
+/* Modal Action Buttons */
+
+.signature-canvas-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.signature-canvas-cancel-btn,
+.signature-canvas-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 12px 20px;
+  border-radius: var(--bq-radius-md);
+  font-family: inherit;
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--bq-transition);
+}
+
+.signature-canvas-cancel-btn {
+  color: var(--bq-primary);
+  background: transparent;
+  border: 1px solid var(--bq-border);
+}
+
+.signature-canvas-cancel-btn:hover:not(:disabled) {
+  background: var(--bq-hover);
+}
+
+.signature-canvas-save-btn {
+  color: var(--bq-paper);
+  background: var(--bq-primary);
+  border: 1px solid var(--bq-primary);
+}
+
+.signature-canvas-save-btn:hover:not(:disabled) {
+  background: var(--bq-primary-hover);
+}
+
+/* Button States */
+
+.signature-canvas-modal button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.signature-canvas-modal button:focus-visible {
+  outline: 2px solid var(--bq-primary);
+  outline-offset: 3px;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 576px) {
+  .signature-canvas-modal .modal-dialog {
+    margin: 12px;
+  }
+
+  .signature-canvas-modal .modal-header,
+  .signature-canvas-modal .modal-body,
+  .signature-canvas-modal .modal-footer {
+    padding: 18px;
+  }
+
+  .signature-canvas-modal .modal-title {
+    font-size: var(--bq-font-md);
+  }
+
+  .signature-canvas-actions {
+    gap: 10px;
+  }
+
+  .signature-canvas-actions button {
+    flex: 1;
+    padding: 12px;
+  }
+
+  .signature-canvas-tools button {
+    min-height: 44px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-canvas-modal button {
+    transition: none;
+  }
+}
