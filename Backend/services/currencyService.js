@@ -2,8 +2,8 @@
 const { currencies } = require("../constants/invoiceOptions");
 
 // Exchange Rate Configuration
-const API_URL = "https://api.frankfurter.dev/v2/rates";
-const CACHE_DURATION = 60 * 60 * 1000;
+const API_URL = process.env.API_URL;
+const CACHE_DURATION = process.env.CACHE_DURATION;
 
 // Supported Currencies
 const supportedCurrencies = new Set(
