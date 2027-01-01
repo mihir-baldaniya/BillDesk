@@ -1,0 +1,285 @@
+/* Migration Card */
+
+.legacy-migration-card {
+  min-width: 0;
+  margin-bottom: 20px;
+  padding: 26px;
+  background: var(--bq-surface);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-lg);
+  box-shadow: var(--bq-shadow-sm);
+}
+
+/* Migration Header */
+
+.legacy-migration-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.legacy-migration-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  color: var(--bq-primary);
+  background: var(--bq-hover);
+  border-radius: var(--bq-radius-md);
+  font-size: 20px;
+}
+
+.legacy-migration-header h3 {
+  margin: 0 0 6px;
+  color: var(--bq-primary);
+  font-size: var(--bq-font-lg);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.legacy-migration-header p {
+  margin: 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  line-height: 1.7;
+}
+
+/* Migration Benefits */
+
+.legacy-migration-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.legacy-migration-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bq-text);
+  font-size: var(--bq-font-sm);
+}
+
+.legacy-migration-benefits svg {
+  flex-shrink: 0;
+  color: var(--bq-accent);
+  font-size: 17px;
+}
+
+/* Migration Progress */
+
+.legacy-migration-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.legacy-migration-progress li {
+  min-width: 0;
+}
+
+.legacy-migration-progress li > div {
+  height: 5px;
+  margin-bottom: 8px;
+  background: var(--bq-border);
+  border-radius: var(--bq-radius-pill);
+}
+
+.legacy-migration-progress li.active > div {
+  background: var(--bq-primary);
+}
+
+.legacy-migration-progress span {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.legacy-migration-progress li.active span {
+  color: var(--bq-primary);
+  font-weight: 500;
+}
+
+/* Migration Form */
+
+.legacy-migration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* Review Information */
+
+.legacy-migration-notice {
+  margin: 16px 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  line-height: 1.7;
+}
+
+.legacy-migration-code {
+  padding: 14px;
+  color: var(--bq-primary);
+  background: var(--bq-background);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+  font-size: var(--bq-font-base);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Confirmation Checkboxes */
+
+.legacy-migration-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: var(--bq-text);
+  font-size: var(--bq-font-sm);
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.legacy-migration-checkbox input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: var(--bq-primary);
+  cursor: pointer;
+}
+
+.legacy-migration-terms {
+  display: inline-block;
+  color: var(--bq-primary);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+/* Migration Navigation */
+
+.legacy-migration-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--bq-border);
+}
+
+/* Action Buttons */
+
+.legacy-migration-primary-btn,
+.legacy-migration-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 18px;
+  border-radius: var(--bq-radius-md);
+  font-family: inherit;
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--bq-transition);
+}
+
+.legacy-migration-primary-btn {
+  color: var(--bq-paper);
+  background: var(--bq-primary);
+  border: 1px solid var(--bq-primary);
+}
+
+.legacy-migration-primary-btn:hover:not(:disabled) {
+  background: var(--bq-primary-hover);
+}
+
+.legacy-migration-secondary-btn {
+  color: var(--bq-primary);
+  background: transparent;
+  border: 1px solid var(--bq-border);
+}
+
+.legacy-migration-secondary-btn:hover:not(:disabled) {
+  background: var(--bq-hover);
+}
+
+/* Button States */
+
+.legacy-migration-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.legacy-migration-card button:focus-visible {
+  outline: 2px solid var(--bq-primary);
+  outline-offset: 3px;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 576px) {
+  .legacy-migration-card {
+    padding: 18px;
+  }
+
+  .legacy-migration-header {
+    gap: 12px;
+  }
+
+  .legacy-migration-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .legacy-migration-header h3 {
+    font-size: var(--bq-font-md);
+  }
+
+  .legacy-migration-progress {
+    gap: 6px;
+  }
+
+  .legacy-migration-progress span {
+    font-size: 10px;
+  }
+
+  .legacy-migration-actions {
+    gap: 8px;
+  }
+
+  .legacy-migration-actions button {
+    flex: 1;
+    padding: 12px;
+    font-size: var(--bq-font-xs);
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .legacy-migration-card button {
+    transition: none;
+  }
+}

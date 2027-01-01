@@ -94,3 +94,16 @@ export const updateBusinessDetails = (data, token, signal) => {
     authConfig(token, signal),
   );
 };
+
+// POST - Migrate Legacy Business Profile
+export function migrateBusinessProfile(
+  data,
+  token,
+  signal,
+) {
+  return axios.post(
+    `${API_URL}/details/setup/migrate`,
+    data,
+    authConfig(token, signal),
+  );
+}

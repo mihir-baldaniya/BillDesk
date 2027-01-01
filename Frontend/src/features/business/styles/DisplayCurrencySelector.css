@@ -1,0 +1,181 @@
+/* Section Heading */
+.display-currency-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--bq-primary);
+}
+
+.display-currency-heading svg {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.display-currency-heading h3 {
+  margin: 0;
+  font-size: var(--bq-font-lg);
+  font-weight: 600;
+}
+
+.display-currency-description {
+  margin: 0 0 24px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  line-height: 1.7;
+}
+
+/* Currency Form Layout */
+.display-currency-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.display-currency-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.display-currency-field label {
+  color: var(--bq-primary);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+}
+
+/* Currency Inputs */
+.display-currency-field input,
+.display-currency-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+
+  color: var(--bq-text);
+  background: var(--bq-surface);
+
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-sm);
+
+  font-size: var(--bq-font-base);
+  outline: none;
+}
+
+.display-currency-field input[readonly] {
+  background: var(--bq-hover);
+}
+
+.display-currency-field select {
+  cursor: pointer;
+}
+
+.display-currency-field select:focus {
+  border-color: var(--bq-primary);
+}
+
+.display-currency-field select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.display-currency-field small {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.6;
+}
+
+/* Active Currency Status */
+.display-currency-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 20px;
+  padding: 14px 16px;
+
+  background: var(--bq-hover);
+  border-radius: var(--bq-radius-sm);
+
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+}
+
+.display-currency-status strong {
+  color: var(--bq-primary);
+  font-weight: 600;
+}
+
+.display-currency-status small {
+  margin-left: auto;
+  font-size: var(--bq-font-xs);
+}
+
+/* Save Button */
+.display-currency-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+.display-currency-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+  padding: 10px 20px;
+
+  color: var(--bq-paper);
+  background: var(--bq-primary);
+
+  border: 1px solid var(--bq-primary);
+  border-radius: var(--bq-radius-sm);
+
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.display-currency-save-btn:hover:not(:disabled) {
+  background: var(--bq-primary-hover);
+}
+
+.display-currency-save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Error Message */
+.display-currency-error {
+  margin-top: 16px;
+  padding: 12px 14px;
+
+  color: var(--bq-danger);
+  background: var(--bq-danger-bg);
+
+  border-radius: var(--bq-radius-sm);
+
+  font-size: var(--bq-font-sm);
+  line-height: 1.6;
+}
+
+/* Mobile Layout */
+@media (max-width: 576px) {
+  .display-currency-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .display-currency-save-btn {
+    width: 100%;
+  }
+
+  .display-currency-status small {
+    width: 100%;
+    margin-left: 0;
+  }
+}

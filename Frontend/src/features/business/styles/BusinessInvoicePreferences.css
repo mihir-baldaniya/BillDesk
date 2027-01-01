@@ -1,0 +1,119 @@
+/* Invoice Preference Form */
+
+.business-invoice-form {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* Form Layout */
+
+.business-invoice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 20px;
+}
+
+.business-invoice-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.business-invoice-field label {
+  color: var(--bq-text);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Invoice Number Preview */
+
+.business-invoice-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 18px;
+  background: var(--bq-background);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+}
+
+.business-invoice-preview span {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  font-weight: 500;
+}
+
+.business-invoice-preview strong {
+  color: var(--bq-primary);
+  font-size: var(--bq-font-md);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  overflow-wrap: anywhere;
+}
+
+/* Invoice Preference Notice */
+
+.business-invoice-notice {
+  margin: 16px 0 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  line-height: 1.7;
+}
+
+/* Loading State */
+
+.business-invoice-state {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  text-align: center;
+}
+
+/* Loading Error */
+
+.business-invoice-load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  color: var(--bq-danger);
+  background: var(--bq-danger-bg);
+  border-radius: var(--bq-radius-md);
+  font-size: var(--bq-font-sm);
+  line-height: 1.6;
+}
+
+.business-invoice-load-error p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile Layout */
+
+@media (max-width: 576px) {
+  .business-invoice-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .business-invoice-preview {
+    margin-top: 18px;
+    padding: 14px;
+  }
+
+  .business-invoice-preview strong {
+    font-size: var(--bq-font-base);
+  }
+
+  .business-invoice-field .business-setup-input {
+    font-size: 16px;
+  }
+}

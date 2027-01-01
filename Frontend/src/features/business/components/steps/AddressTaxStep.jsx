@@ -1,9 +1,9 @@
 // Imports
 import { FiMapPin, FiFileText } from "react-icons/fi";
-
+// Components
+import CustomDropdown from "../../../../shared/components/CustomDropdown";
 // Styles
 import "../../styles/BusinessSetupSteps.css";
-
 // Address Fields
 const addressFields = [
   {
@@ -42,8 +42,7 @@ const addressFields = [
     autoComplete: "postal-code",
   },
 ];
-
-// Step 3 - Address and Tax Information
+// Address and Tax Information
 function AddressTaxStep({
   data,
   country = null,
@@ -56,13 +55,12 @@ function AddressTaxStep({
   const taxIdTypes = taxOptions?.taxIdTypes || [];
   const taxTypes = taxOptions?.taxTypes || [];
   const registrationStatuses = taxOptions?.taxRegistrationStatuses || [];
-
   const taxModes = taxOptions?.taxModes || [];
   const taxPricingOptions = taxOptions?.taxPricingOptions || [];
-
   // Selected Tax Identification Type
-  const selectedTaxId = taxIdTypes.find((item) => item.key === data.taxIdType);
-
+  const selectedTaxId = taxIdTypes.find(
+    (item) => item.key === data.taxIdType,
+  );
   // Tax Fields
   const taxFields = [
     {
@@ -76,12 +74,14 @@ function AddressTaxStep({
       label: "Tax identification type",
       placeholder: "Select tax identification type",
       options: taxIdTypes,
+      optional: true,
     },
     {
       name: "taxType",
       label: "Tax type",
       placeholder: "Select tax type",
       options: taxTypes,
+      optional: true,
     },
     {
       name: "defaultTaxMode",
@@ -96,14 +96,25 @@ function AddressTaxStep({
       options: taxPricingOptions,
     },
   ];
-
+  // Prepare Dropdown Options
+  function getDropdownOptions(field) {
+    const options = field.options.map((option) => ({
+      value: option.key,
+      label: option.name || option.label || option.key,
+    }));
+    if (field.optional) {
+      options.unshift({
+        value: "",
+        label: "Not specified",
+      });
+    }
+    return options;
+  }
   // Handle Form Input
   function handleChange(event) {
     const { name, value } = event.target;
-
     onChange(name, value);
   }
-
   // Frontend UI
   return (
     <>
@@ -113,15 +124,12 @@ function AddressTaxStep({
           <div className="business-step-icon">
             <FiMapPin aria-hidden="true" />
           </div>
-
           <h3>Business address</h3>
         </div>
-
         <div className="business-setup-fields">
           {/* Selected Country */}
           <div className="business-setup-field">
             <label htmlFor="businessCountry">Country</label>
-
             <input
               id="businessCountry"
               type="text"
@@ -129,18 +137,15 @@ function AddressTaxStep({
               value={country?.name || ""}
               readOnly
             />
-
             <small className="business-field-hint">
               You can change your country in Step 1.
             </small>
-
             {errors.countryCode && (
               <small className="business-field-error">
                 {errors.countryCode}
               </small>
             )}
           </div>
-
           {/* Address Fields */}
           <div className="business-setup-grid">
             {addressFields.map((field) => (
@@ -153,7 +158,6 @@ function AddressTaxStep({
                 }`}
               >
                 <label htmlFor={field.name}>{field.label}</label>
-
                 <input
                   id={field.name}
                   name={field.name}
@@ -169,7 +173,6 @@ function AddressTaxStep({
                   aria-invalid={Boolean(errors[field.name])}
                   disabled={loading}
                 />
-
                 {errors[field.name] && (
                   <small className="business-field-error">
                     {errors[field.name]}
@@ -180,17 +183,14 @@ function AddressTaxStep({
           </div>
         </div>
       </section>
-
       {/* Tax Information */}
       <section className="business-setup-card">
         <div className="business-step-card-heading">
           <div className="business-step-icon">
             <FiFileText aria-hidden="true" />
           </div>
-
           <h3>Tax information</h3>
         </div>
-
         {!taxOptions ? (
           <p className="business-field-hint">
             {loading
@@ -202,50 +202,22 @@ function AddressTaxStep({
             {/* Country-Based Tax Settings */}
             {taxFields.map((field) => (
               <div key={field.name} className="business-setup-field">
-                <label htmlFor={field.name}>{field.label}</label>
-
-                <select
+                <CustomDropdown
                   id={field.name}
-                  name={field.name}
-                  className={`business-setup-input ${
-                    errors[field.name] ? "invalid" : ""
-                  }`}
+                  label={field.label}
                   value={data[field.name] ?? ""}
-                  onChange={handleChange}
-                  aria-invalid={Boolean(errors[field.name])}
+                  options={getDropdownOptions(field)}
+                  placeholder={field.placeholder}
+                  error={errors[field.name]}
                   disabled={loading}
-                >
-                  <option
-                    value=""
-                    disabled={[
-                      "taxRegistrationStatus",
-                      "defaultTaxMode",
-                      "defaultTaxPricing",
-                    ].includes(field.name)}
-                  >
-                    {field.placeholder}
-                  </option>
-
-                  {field.options.map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {option.name || option.label || option.key}
-                    </option>
-                  ))}
-                </select>
-
-                {errors[field.name] && (
-                  <small className="business-field-error">
-                    {errors[field.name]}
-                  </small>
-                )}
+                  onChange={(value) => onChange(field.name, value)}
+                />
               </div>
             ))}
-
             {/* Custom Tax Label */}
             {data.taxIdType === "custom" && (
               <div className="business-setup-field">
                 <label htmlFor="taxLabel">Custom tax label</label>
-
                 <input
                   id="taxLabel"
                   name="taxLabel"
@@ -260,7 +232,6 @@ function AddressTaxStep({
                   aria-invalid={Boolean(errors.taxLabel)}
                   disabled={loading}
                 />
-
                 {errors.taxLabel && (
                   <small className="business-field-error">
                     {errors.taxLabel}
@@ -268,7 +239,6 @@ function AddressTaxStep({
                 )}
               </div>
             )}
-
             {/* Tax Identification Number */}
             <div className="business-setup-field">
               <label htmlFor="taxNumber">
@@ -276,7 +246,6 @@ function AddressTaxStep({
                   selectedTaxId?.label ||
                   "Tax identification number"}
               </label>
-
               <input
                 id="taxNumber"
                 name="taxNumber"
@@ -301,21 +270,17 @@ function AddressTaxStep({
                 aria-invalid={Boolean(errors.taxNumber)}
                 disabled={loading}
               />
-
               {errors.taxNumber && (
                 <small className="business-field-error">
                   {errors.taxNumber}
                 </small>
               )}
             </div>
-
             {/* Tax Pricing Information */}
             <div className="business-tax-notice">
               <FiFileText aria-hidden="true" />
-
               <div>
                 <strong>Tax pricing</strong>
-
                 <p>
                   Inclusive pricing includes tax in the item price. Exclusive
                   pricing adds tax to the item price.
@@ -328,5 +293,4 @@ function AddressTaxStep({
     </>
   );
 }
-
 export default AddressTaxStep;

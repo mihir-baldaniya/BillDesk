@@ -26,6 +26,7 @@ const supportRoute = require("./routes/support");
 const invoiceRoute = require("./routes/invoice");
 const dashboardRoute = require("./routes/dashboard");
 const reportsRoute = require("./routes/reports");
+const currencyRoute = require("./routes/currency");
 
 // Server Configuration
 const PORT = Number(process.env.PORT || 3000);
@@ -94,6 +95,7 @@ app.use("/support", supportRoute);
 app.use("/invoice", invoiceRoute);
 app.use("/dashboard", dashboardRoute);
 app.use("/reports", reportsRoute);
+app.use("/currency", currencyRoute);
 
 // Handle Unknown API Routes
 app.use((req, resp) => {

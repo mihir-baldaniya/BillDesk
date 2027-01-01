@@ -1,8 +1,5 @@
 const Details = require("../models/Details");
-const {
-  encryptData,
-  decryptData,
-} = require("../utils/encryption");
+const { encryptData, decryptData } = require("../utils/encryption");
 const {
   currencies,
   languages,
@@ -14,16 +11,9 @@ const {
   DEFAULT_APP_LANGUAGE,
   DEFAULT_DOCUMENT_LABEL,
 } = require("../constants/invoiceOptions");
-const {
-  businessTypes,
-} = require("../constants/businessTypes");
-const {
-  countries,
-  getCountry,
-} = require("../constants/countries");
-const {
-  getTaxOptions,
-} = require("../constants/taxOptions");
+const { businessTypes } = require("../constants/businessTypes");
+const { countries, getCountry } = require("../constants/countries");
+const { getTaxOptions } = require("../constants/taxOptions");
 const {
   getBankingOptions,
   defaultPaymentVisibility,
@@ -34,9 +24,7 @@ const {
   validateBusinessInformation,
   isValidEmail,
 } = require("../utils/businessValidation");
-const {
-  validateAddressTax,
-} = require("../utils/taxValidation");
+const { validateAddressTax } = require("../utils/taxValidation");
 const {
   validateBankingInformation,
   maskAccountNumber,
@@ -157,15 +145,10 @@ const profileFields = [
     "invoiceTemplate",
     "invoicePrefix",
   ]),
-].filter(
-  (field) =>
-    !["confirmAccountNumber", "confirmIban"].includes(field),
-);
+].filter((field) => !["confirmAccountNumber", "confirmIban"].includes(field));
 // Select Private Database Fields
-const privateSelection = [
-  ...privateFields,
-  "signature",
-].map((field) => `+${field}`)
+const privateSelection = [...privateFields, "signature"]
+  .map((field) => `+${field}`)
   .join(" ");
 // Legacy Business Fields
 const legacyFieldLimits = {
@@ -207,9 +190,7 @@ function getRequestBody(req) {
   if (
     typeof body !== "object" ||
     Array.isArray(body) ||
-    ![Object.prototype, null].includes(
-      Object.getPrototypeOf(body),
-    )
+    ![Object.prototype, null].includes(Object.getPrototypeOf(body))
   ) {
     throw new DetailsError(400, "Invalid request body");
   }
@@ -218,10 +199,7 @@ function getRequestBody(req) {
 
   // Convert Multipart Form Values
   if (req.is("multipart/form-data")) {
-    for (const field of [
-      "showSignatureOnInvoice",
-      "termsAccepted",
-    ]) {
+    for (const field of ["showSignatureOnInvoice", "termsAccepted"]) {
       if (data[field] === "true") {
         data[field] = true;
       } else if (data[field] === "false") {
@@ -231,14 +209,9 @@ function getRequestBody(req) {
 
     if (typeof data.paymentVisibility === "string") {
       try {
-        data.paymentVisibility = JSON.parse(
-          data.paymentVisibility,
-        );
+        data.paymentVisibility = JSON.parse(data.paymentVisibility);
       } catch {
-        throw new DetailsError(
-          400,
-          "Invalid payment visibility settings",
-        );
+        throw new DetailsError(400, "Invalid payment visibility settings");
       }
     }
   }
@@ -248,25 +221,19 @@ function getRequestBody(req) {
 // Validate Allowed Request Fields
 function validateAllowedFields(body, allowedFields) {
   const invalidFields = Object.keys(body).filter(
-    (field) => !allowedFields.includes(field),
+    (field) => !allowedFields.includes(field)
   );
 
   if (invalidFields.length) {
-    throw new DetailsError(
-      400,
-      "Request contains unsupported fields",
-      {
-        body: "Please check the submitted fields",
-      },
-    );
+    throw new DetailsError(400, "Request contains unsupported fields", {
+      body: "Please check the submitted fields",
+    });
   }
 }
 // Pick Required Fields
 function pickFields(body, fields) {
   return Object.fromEntries(
-    Object.entries(body).filter(([field]) =>
-      fields.includes(field),
-    ),
+    Object.entries(body).filter(([field]) => fields.includes(field))
   );
 }
 // Check Validation Result
@@ -275,7 +242,7 @@ function validateResult(result) {
     throw new DetailsError(
       400,
       result.message || "Please check the entered information",
-      result.errors,
+      result.errors
     );
   }
 
@@ -285,21 +252,14 @@ function validateResult(result) {
 function validateImageFields(req, allowedFields = []) {
   const files = Object.keys(req.files || {});
 
-  if (
-    files.some((field) => !allowedFields.includes(field))
-  ) {
-    throw new DetailsError(
-      400,
-      "Unexpected image upload for this operation",
-    );
+  if (files.some((field) => !allowedFields.includes(field))) {
+    throw new DetailsError(400, "Unexpected image upload for this operation");
   }
 }
 
 // Find Business Profile
 async function findDetails(userId) {
-  return Details.findOne({ userId }).select(
-    privateSelection,
-  );
+  return Details.findOne({ userId }).select(privateSelection);
 }
 
 // Create New Business Setup
@@ -380,28 +340,20 @@ function getSetupProgress(result) {
 
   const isLegacyProfile = !result.setupStatus;
 
-  const setupStatus = isLegacyProfile
-    ? "completed"
-    : result.setupStatus;
+  const setupStatus = isLegacyProfile ? "completed" : result.setupStatus;
 
   const completedSteps = isLegacyProfile
     ? [1, 2, 3, 4]
-    : [...new Set(result.completedSteps || [])].sort(
-        (a, b) => a - b,
-      );
+    : [...new Set(result.completedSteps || [])].sort((a, b) => a - b);
 
   return {
     setupStatus,
-    currentStep: isLegacyProfile
-      ? TOTAL_STEPS
-      : result.currentStep || 1,
+    currentStep: isLegacyProfile ? TOTAL_STEPS : result.currentStep || 1,
 
     completedSteps,
     totalSteps: TOTAL_STEPS,
 
-    progress: Math.round(
-      (completedSteps.length / TOTAL_STEPS) * 100,
-    ),
+    progress: Math.round((completedSteps.length / TOTAL_STEPS) * 100),
 
     isSetupComplete: setupStatus === "completed",
     isSkipped: setupStatus === "skipped",
@@ -413,10 +365,7 @@ function getSetupProgress(result) {
 }
 
 // Return Authorized Business Information
-function getDetailsData(
-  result,
-  includeBankDetails = false,
-) {
+function getDetailsData(result, includeBankDetails = false) {
   const data = getDecryptedDetails(result);
 
   const accountNumber = data.accountNumber || "";
@@ -450,10 +399,7 @@ function getDetailsData(
 
 // Accept Terms and Conditions
 function acceptTerms(result, body) {
-  if (
-    result.termsAccepted === true &&
-    result.termsVersion === TERMS_VERSION
-  ) {
+  if (result.termsAccepted === true && result.termsVersion === TERMS_VERSION) {
     return;
   }
 
@@ -461,14 +407,9 @@ function acceptTerms(result, body) {
     ![true, "true"].includes(body.termsAccepted) ||
     body.termsVersion !== TERMS_VERSION
   ) {
-    throw new DetailsError(
-      400,
-      "Please accept the terms and conditions",
-      {
-        termsAccepted:
-          "Please accept the latest terms and conditions",
-      },
-    );
+    throw new DetailsError(400, "Please accept the terms and conditions", {
+      termsAccepted: "Please accept the latest terms and conditions",
+    });
   }
 
   result.termsAccepted = true;
@@ -478,10 +419,7 @@ function acceptTerms(result, body) {
 
 // Validate Country Changes
 function validateCountryChange(existing, countryCode) {
-  if (
-    !existing.countryCode ||
-    existing.countryCode === countryCode
-  ) {
+  if (!existing.countryCode || existing.countryCode === countryCode) {
     return;
   }
 
@@ -494,20 +432,18 @@ function validateCountryChange(existing, countryCode) {
   ].some((field) => Boolean(existing[field]));
 
   const hasActiveTaxMode =
-    existing.defaultTaxMode &&
-    existing.defaultTaxMode !== "none";
+    existing.defaultTaxMode && existing.defaultTaxMode !== "none";
 
-  const hasRegisteredTax =
-    existing.taxRegistrationStatus === "registered";
+  const hasRegisteredTax = existing.taxRegistrationStatus === "registered";
 
   const hasBankWithoutCountry =
     !existing.bankCountryCode &&
     Boolean(
       existing.accountNumber ||
-        existing.iban ||
-        existing.ifscSwiftCode ||
-        existing.upiId ||
-        existing.bankName,
+      existing.iban ||
+      existing.ifscSwiftCode ||
+      existing.upiId ||
+      existing.bankName
     );
 
   if (
@@ -522,23 +458,17 @@ function validateCountryChange(existing, countryCode) {
       {
         countryCode:
           "Existing tax, postal or banking details need to be reviewed",
-      },
+      }
     );
   }
 }
 
-// Prepare Business Configuration for set default value 
-function prepareConfiguration(
-  body,
-  existing,
-  useCountryDefaults = false,
-) {
+// Prepare Business Configuration for set default value
+function prepareConfiguration(body, existing, useCountryDefaults = false) {
   const data = { ...body };
 
   if (typeof data.countryCode === "string") {
-    const countryCode = data.countryCode
-      .trim()
-      .toUpperCase();
+    const countryCode = data.countryCode.trim().toUpperCase();
 
     const country = getCountry(countryCode);
 
@@ -547,49 +477,31 @@ function prepareConfiguration(
 
       const firstSelection = !existing.countryCode;
 
-      const countryChanged =
-        existing.countryCode !== countryCode;
+      const countryChanged = existing.countryCode !== countryCode;
 
-      if (
-        firstSelection ||
-        (useCountryDefaults && countryChanged)
-      ) {
+      if (firstSelection || (useCountryDefaults && countryChanged)) {
         if (!Object.hasOwn(data, "defaultCurrency")) {
-          data.defaultCurrency =
-            country.defaultCurrency || "";
+          data.defaultCurrency = country.defaultCurrency || "";
         }
 
-        if (
-          !Object.hasOwn(data, "displayCurrency")
-        ) {
+        if (!Object.hasOwn(data, "displayCurrency")) {
           data.displayCurrency = "";
         }
 
-        if (
-          firstSelection &&
-          !Object.hasOwn(data, "appLanguage")
-        ) {
-          data.appLanguage =
-            country.appLanguage || DEFAULT_APP_LANGUAGE;
+        if (firstSelection && !Object.hasOwn(data, "appLanguage")) {
+          data.appLanguage = country.appLanguage || DEFAULT_APP_LANGUAGE;
         }
 
-        if (
-          firstSelection &&
-          !Object.hasOwn(data, "invoiceLanguage")
-        ) {
-          data.invoiceLanguage =
-            country.invoiceLanguage || DEFAULT_LANGUAGE;
+        if (firstSelection && !Object.hasOwn(data, "invoiceLanguage")) {
+          data.invoiceLanguage = country.invoiceLanguage || DEFAULT_LANGUAGE;
         }
 
         if (!Object.hasOwn(data, "locale")) {
-          data.locale =
-            `${data.appLanguage || existing.appLanguage || DEFAULT_APP_LANGUAGE}-${country.code}`;
+          data.locale = `${data.appLanguage || existing.appLanguage || DEFAULT_APP_LANGUAGE
+            }-${country.code}`;
         }
 
-        if (
-          firstSelection &&
-          !Object.hasOwn(data, "invoicePaperSize")
-        ) {
+        if (firstSelection && !Object.hasOwn(data, "invoicePaperSize")) {
           data.invoicePaperSize = country.paperSize || "A4";
         }
       }
@@ -601,22 +513,16 @@ function prepareConfiguration(
 
 // Validate Signature Visibility
 function validateSignature(req, result) {
-  const uploadedSignature =
-    req.files?.signature?.[0];
+  const uploadedSignature = req.files?.signature?.[0];
 
   if (
     result.showSignatureOnInvoice === true &&
     !result.signature &&
     !uploadedSignature
   ) {
-    throw new DetailsError(
-      400,
-      "Please upload a signature",
-      {
-        signature:
-          "Signature is required before displaying it",
-      },
-    );
+    throw new DetailsError(400, "Please upload a signature", {
+      signature: "Signature is required before displaying it",
+    });
   }
 }
 
@@ -656,9 +562,7 @@ function handleError(resp, error) {
     return resp.status(error.statusCode).json({
       status: false,
       message: error.message,
-      ...(error.errors
-        ? { errors: error.errors }
-        : {}),
+      ...(error.errors ? { errors: error.errors } : {}),
       data: null,
     });
   }
@@ -671,10 +575,7 @@ function handleError(resp, error) {
     });
   }
 
-  if (
-    error.name === "VersionError" ||
-    error.name === "DocumentNotFoundError"
-  ) {
+  if (error.name === "VersionError" || error.name === "DocumentNotFoundError") {
     return resp.status(409).json({
       status: false,
       message: "Business profile changed. Please try again",
@@ -699,6 +600,248 @@ function handleError(resp, error) {
   });
 }
 
+// Validate Migration Section
+function getMigrationSection(body, section, allowedFields) {
+  const data = body[section];
+
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    ![Object.prototype, null].includes(Object.getPrototypeOf(data))
+  ) {
+    throw new DetailsError(400, `Invalid ${section} information`);
+  }
+
+  validateAllowedFields(data, allowedFields);
+
+  return { ...data };
+}
+
+// POST - Migrate Legacy Business Profile
+async function handleSetupMigrate(req, resp) {
+  return handleRequest(req, resp, async (userId) => {
+    const body = getRequestBody(req);
+
+    // Validate Migration Request
+    validateAllowedFields(body, [
+      "configuration",
+      "business",
+      "addressTax",
+      "banking",
+      "legacyBankCodeAction",
+      "confirmMigration",
+      "termsAccepted",
+      "termsVersion",
+    ]);
+
+    if (body.confirmMigration !== true) {
+      throw new DetailsError(400, "Please confirm business profile migration");
+    }
+
+    validateImageFields(req);
+
+    // Find Existing Business Profile
+    const result = await findDetails(userId);
+
+    if (!result) {
+      throw new DetailsError(404, "Business profile not found");
+    }
+
+    // Verify Legacy Profile
+    if (result.setupStatus != null || result.schemaVersion != null) {
+      throw new DetailsError(
+        409,
+        "This business profile does not require legacy migration"
+      );
+    }
+
+    const existing = getDecryptedDetails(result);
+
+    const legacyBankCode = (existing.ifscSwiftCode || "")
+      .trim()
+      .toUpperCase()
+      .replace(/\s/g, "");
+
+    // Prepare Migration Sections
+    const configuration = getMigrationSection(
+      body,
+      "configuration",
+      configurationFields
+    );
+
+    const business = getMigrationSection(body, "business", businessFields);
+
+    const addressTax = getMigrationSection(
+      body,
+      "addressTax",
+      addressTaxFields
+    );
+
+    const banking = getMigrationSection(body, "banking", bankingFields);
+
+    // Validate Business Configuration
+    if (
+      !configuration.countryCode ||
+      !configuration.businessType ||
+      !configuration.defaultCurrency
+    ) {
+      throw new DetailsError(400, "Please complete business configuration");
+    }
+
+    const preparedConfiguration = prepareConfiguration(
+      configuration,
+      existing,
+      true
+    );
+
+    const configurationData = validateResult(
+      validateBusinessConfiguration(preparedConfiguration, existing)
+    );
+
+    applyDetails(result, configurationData);
+
+    Object.assign(existing, configurationData);
+
+    // Validate Business Information
+    const businessData = validateResult(
+      validateBusinessInformation(business, existing)
+    );
+
+    // Clear Unused Custom Document Label
+    const documentLabel = businessData.documentLabel ?? existing.documentLabel;
+
+    if (documentLabel !== "Custom") {
+      businessData.customLabel = "";
+    }
+
+    applyDetails(result, businessData);
+
+    Object.assign(existing, businessData);
+
+    // Validate Address and Tax Information
+    const addressTaxData = validateResult(
+      validateAddressTax(addressTax, existing)
+    );
+
+    applyDetails(result, addressTaxData);
+
+    Object.assign(existing, addressTaxData);
+
+    // Validate Payment Visibility
+    const visibility = banking.paymentVisibility;
+
+    const visibilityFields = [
+      "showBankDetails",
+      "showUpiId",
+      "showPaymentInstructions",
+    ];
+
+    if (
+      !visibility ||
+      typeof visibility !== "object" ||
+      Array.isArray(visibility)
+    ) {
+      throw new DetailsError(
+        400,
+        "Please review invoice payment visibility settings"
+      );
+    }
+
+    validateAllowedFields(visibility, visibilityFields);
+
+    for (const field of visibilityFields) {
+      if (
+        !Object.hasOwn(visibility, field) ||
+        typeof visibility[field] !== "boolean"
+      ) {
+        throw new DetailsError(400, "Invalid payment visibility settings");
+      }
+    }
+
+    // Validate Signature Visibility
+    if (typeof banking.showSignatureOnInvoice !== "boolean") {
+      throw new DetailsError(400, "Please review signature visibility");
+    }
+
+    // Validate Bank Country
+    if (
+      typeof banking.bankCountryCode !== "string" ||
+      !banking.bankCountryCode.trim()
+    ) {
+      throw new DetailsError(400, "Please confirm your bank country");
+    }
+
+    // Review Legacy Banking Code
+    if (legacyBankCode) {
+      if (!["transfer", "remove"].includes(body.legacyBankCodeAction)) {
+        throw new DetailsError(
+          400,
+          "Please review your existing IFSC or SWIFT code",
+          {
+            legacyBankCodeAction:
+              "Transfer or explicitly remove the old banking code",
+          }
+        );
+      }
+    }
+
+    // Validate International Banking Information
+    const bankingData = validateResult(
+      validateBankingInformation(banking, existing)
+    );
+
+    // Verify Legacy Banking Code Transfer
+    if (legacyBankCode && body.legacyBankCodeAction === "transfer") {
+      const transferredCodes = [bankingData.ifscCode, bankingData.swiftCode]
+        .filter((value) => typeof value === "string")
+        .map((value) => value.trim().toUpperCase().replace(/\s/g, ""));
+
+      if (!transferredCodes.includes(legacyBankCode)) {
+        throw new DetailsError(
+          400,
+          "Please transfer the existing banking code",
+          {
+            legacyBankCodeAction:
+              "Transfer the old code to a valid IFSC or SWIFT field",
+          }
+        );
+      }
+    }
+
+    applyDetails(result, bankingData);
+
+    // Remove Obsolete Banking Field After Review
+    if (legacyBankCode) {
+      applyDetails(result, {
+        ifscSwiftCode: "",
+      });
+    }
+
+    // Validate Business Signature
+    validateSignature(req, result);
+
+    // Validate Terms and Conditions
+    acceptTerms(result, body);
+
+    // Complete Legacy Profile Migration
+    result.setupStatus = "completed";
+    result.schemaVersion = Number(SCHEMA_VERSION);
+    result.currentStep = TOTAL_STEPS;
+    result.completedSteps = [1, 2, 3, 4];
+    result.setupCompletedAt = new Date();
+    result.setupSkippedAt = null;
+
+    // Save Profile Without Changing Invoice Preferences
+    await saveDetails(req, result);
+
+    return resp.status(200).json({
+      status: true,
+      message: "Business profile migrated successfully",
+      data: getSetupProgress(result),
+    });
+  });
+}
 // Execute Authorized Business Operation
 // Handle Authenticated Business Requests
 // Handle Authenticated Business Requests
@@ -710,10 +853,7 @@ async function handleRequest(req, resp, callback) {
 
     // Validate User Authentication
     if (!/^[a-fA-F0-9]{24}$/.test(userId)) {
-      throw new DetailsError(
-        401,
-        "Invalid user authentication",
-      );
+      throw new DetailsError(401, "Invalid user authentication");
     }
 
     return await callback(userId);
@@ -729,19 +869,13 @@ async function handleInvoiceOptions(req, resp) {
 
     if (req.query.countryCode !== undefined) {
       if (typeof req.query.countryCode !== "string") {
-        throw new DetailsError(
-          400,
-          "Invalid country code",
-        );
+        throw new DetailsError(400, "Invalid country code");
       }
 
       country = getCountry(req.query.countryCode);
 
       if (!country) {
-        throw new DetailsError(
-          400,
-          "Invalid country code",
-        );
+        throw new DetailsError(400, "Invalid country code");
       }
     }
 
@@ -768,13 +902,9 @@ async function handleInvoiceOptions(req, resp) {
 
         selectedCountry: country,
 
-        taxOptions: country
-          ? getTaxOptions(country.code)
-          : null,
+        taxOptions: country ? getTaxOptions(country.code) : null,
 
-        bankingOptions: country
-          ? getBankingOptions(country.code)
-          : null,
+        bankingOptions: country ? getBankingOptions(country.code) : null,
       },
     });
   });
@@ -797,13 +927,14 @@ async function handleDetailsStatus(req, resp) {
 
         businessName: result?.businessName || "",
 
-        businessLogo: getImageUrl(
-          result?.businessLogo,
-        ),
-
+        businessLogo: getImageUrl(result?.businessLogo),
+      
+        // Currency and Regional Preferences
         businessType: result?.businessType || "",
         countryCode: result?.countryCode || "",
         defaultCurrency: result?.defaultCurrency || "",
+        displayCurrency: result?.displayCurrency || "",
+        locale: result?.locale || "",
         appLanguage: result?.appLanguage || "",
         invoiceLanguage: result?.invoiceLanguage || "",
         documentLabel: result?.documentLabel || "",
@@ -831,10 +962,7 @@ async function handleSetupGet(req, resp) {
       status: true,
       message: "Business setup found",
 
-      data: getDetailsData(
-        result,
-        req.query.includeBankDetails === "true",
-      ),
+      data: getDetailsData(result, req.query.includeBankDetails === "true"),
     });
   });
 }
@@ -848,10 +976,7 @@ async function handleSetupStep(req, resp) {
 
     // Validate Setup Step
     if (!/^[1-4]$/.test(req.params.step || "")) {
-      throw new DetailsError(
-        400,
-        "Invalid business setup step",
-      );
+      throw new DetailsError(400, "Invalid business setup step");
     }
 
     const step = Number(req.params.step);
@@ -861,40 +986,25 @@ async function handleSetupStep(req, resp) {
     // Create Business Setup
     if (!result) {
       if (step !== 1) {
-        throw new DetailsError(
-          409,
-          "Please complete step 1 first",
-        );
+        throw new DetailsError(409, "Please complete step 1 first");
       }
 
       result = createSetup(userId);
     }
 
     // Validate Setup Status
-    if (
-      !result.setupStatus ||
-      result.setupStatus === "completed"
-    ) {
-      throw new DetailsError(
-        409,
-        "Business setup is already completed",
-      );
+    if (!result.setupStatus || result.setupStatus === "completed") {
+      throw new DetailsError(409, "Business setup is already completed");
     }
 
     if (result.setupStatus === "skipped") {
-      throw new DetailsError(
-        409,
-        "Please resume business setup first",
-      );
+      throw new DetailsError(409, "Please resume business setup first");
     }
 
     // Validate Previous Steps
     for (let previous = 1; previous < step; previous++) {
       if (!result.completedSteps.includes(previous)) {
-        throw new DetailsError(
-          409,
-          `Please complete step ${previous} first`,
-        );
+        throw new DetailsError(409, `Please complete step ${previous} first`);
       }
     }
 
@@ -907,17 +1017,10 @@ async function handleSetupStep(req, resp) {
       validateImageFields(req);
       validateAllowedFields(body, configurationFields);
 
-      const configuration = prepareConfiguration(
-        body,
-        existing,
-        true,
-      );
+      const configuration = prepareConfiguration(body, existing, true);
 
       data = validateResult(
-        validateBusinessConfiguration(
-          configuration,
-          existing,
-        ),
+        validateBusinessConfiguration(configuration, existing)
       );
 
       // Reset Dependent Steps After Country Change
@@ -926,10 +1029,9 @@ async function handleSetupStep(req, resp) {
         existing.countryCode &&
         data.countryCode !== existing.countryCode
       ) {
-        result.completedSteps =
-          result.completedSteps.filter(
-            (item) => item < 3,
-          );
+        result.completedSteps = result.completedSteps.filter(
+          (item) => item < 3
+        );
       }
     }
 
@@ -939,14 +1041,9 @@ async function handleSetupStep(req, resp) {
 
       validateAllowedFields(body, businessFields);
 
-      data = validateResult(
-        validateBusinessInformation(body, existing),
-      );
+      data = validateResult(validateBusinessInformation(body, existing));
 
-      if (
-        data.documentLabel &&
-        data.documentLabel !== "Custom"
-      ) {
+      if (data.documentLabel && data.documentLabel !== "Custom") {
         data.customLabel = "";
       }
     }
@@ -957,9 +1054,7 @@ async function handleSetupStep(req, resp) {
 
       validateAllowedFields(body, addressTaxFields);
 
-      data = validateResult(
-        validateAddressTax(body, existing),
-      );
+      data = validateResult(validateAddressTax(body, existing));
     }
 
     // Step 4 - Banking Information and Signature
@@ -968,9 +1063,7 @@ async function handleSetupStep(req, resp) {
 
       validateAllowedFields(body, bankingFields);
 
-      data = validateResult(
-        validateBankingInformation(body, existing),
-      );
+      data = validateResult(validateBankingInformation(body, existing));
     }
 
     // Apply Validated Business Information
@@ -979,19 +1072,16 @@ async function handleSetupStep(req, resp) {
     validateSignature(req, result);
 
     // Update Completed Steps
-    const completedSteps = [
-      ...new Set([
-        ...result.completedSteps,
-        step,
-      ]),
-    ].sort((a, b) => a - b);
+    const completedSteps = [...new Set([...result.completedSteps, step])].sort(
+      (a, b) => a - b
+    );
 
     result.completedSteps = completedSteps;
     result.setupStatus = "in_progress";
 
     // Find Next Incomplete Setup Step
     const nextStep = [1, 2, 3, 4].find(
-      (item) => !completedSteps.includes(item),
+      (item) => !completedSteps.includes(item)
     );
 
     result.currentStep = nextStep ?? TOTAL_STEPS;
@@ -1006,13 +1096,9 @@ async function handleSetupStep(req, resp) {
       data: {
         ...getSetupProgress(result),
 
-        businessLogo: getImageUrl(
-          result.businessLogo,
-        ),
+        businessLogo: getImageUrl(result.businessLogo),
 
-        signature: getImageUrl(
-          result.signature,
-        ),
+        signature: getImageUrl(result.signature),
       },
     });
   });
@@ -1028,14 +1114,8 @@ async function handleSetupSkip(req, resp) {
 
     if (!result) {
       result = createSetup(userId, "skipped");
-    } else if (
-      !result.setupStatus ||
-      result.setupStatus === "completed"
-    ) {
-      throw new DetailsError(
-        409,
-        "Completed business setup cannot be skipped",
-      );
+    } else if (!result.setupStatus || result.setupStatus === "completed") {
+      throw new DetailsError(409, "Completed business setup cannot be skipped");
     }
 
     result.setupStatus = "skipped";
@@ -1060,20 +1140,11 @@ async function handleSetupResume(req, resp) {
     const result = await findDetails(userId);
 
     if (!result) {
-      throw new DetailsError(
-        404,
-        "Business setup not found",
-      );
+      throw new DetailsError(404, "Business setup not found");
     }
 
-    if (
-      !result.setupStatus ||
-      result.setupStatus === "completed"
-    ) {
-      throw new DetailsError(
-        409,
-        "Business setup is already completed",
-      );
+    if (!result.setupStatus || result.setupStatus === "completed") {
+      throw new DetailsError(409, "Business setup is already completed");
     }
 
     result.setupStatus = "in_progress";
@@ -1094,24 +1165,15 @@ async function handleSetupComplete(req, resp) {
   return handleRequest(req, resp, async (userId) => {
     const body = getRequestBody(req);
 
-    validateAllowedFields(body, [
-      "termsAccepted",
-      "termsVersion",
-    ]);
+    validateAllowedFields(body, ["termsAccepted", "termsVersion"]);
 
     const result = await findDetails(userId);
 
     if (!result) {
-      throw new DetailsError(
-        404,
-        "Business setup not found",
-      );
+      throw new DetailsError(404, "Business setup not found");
     }
 
-    if (
-      !result.setupStatus ||
-      result.setupStatus === "completed"
-    ) {
+    if (!result.setupStatus || result.setupStatus === "completed") {
       return resp.status(200).json({
         status: true,
         message: "Business setup is already completed",
@@ -1120,10 +1182,7 @@ async function handleSetupComplete(req, resp) {
     }
 
     if (result.setupStatus === "skipped") {
-      throw new DetailsError(
-        409,
-        "Please resume business setup first",
-      );
+      throw new DetailsError(409, "Please resume business setup first");
     }
 
     if (
@@ -1132,20 +1191,16 @@ async function handleSetupComplete(req, resp) {
     ) {
       throw new DetailsError(
         409,
-        "Please complete required business setup steps",
+        "Please complete required business setup steps"
       );
     }
 
     const existing = getDecryptedDetails(result);
 
     // Validate Required Business Information
-    validateResult(
-      validateBusinessConfiguration({}, existing),
-    );
+    validateResult(validateBusinessConfiguration({}, existing));
 
-    validateResult(
-      validateBusinessInformation({}, existing),
-    );
+    validateResult(validateBusinessInformation({}, existing));
 
     validateSignature(req, result);
 
@@ -1159,9 +1214,7 @@ async function handleSetupComplete(req, resp) {
     };
 
     if (!result.invoiceSetupCompleted) {
-      result.invoicePrefix =
-        documentPrefixes[result.documentLabel] ||
-        "INV";
+      result.invoicePrefix = documentPrefixes[result.documentLabel] || "INV";
     }
 
     // Complete Business and Invoice Setup
@@ -1195,10 +1248,7 @@ async function handleSetupComplete(req, resp) {
 
 // Validate Legacy Business Information
 function validateLegacyDetails(body, existing = {}) {
-  const { data, errors } = validateTextFields(
-    body,
-    legacyFieldLimits,
-  );
+  const { data, errors } = validateTextFields(body, legacyFieldLimits);
 
   const values = {
     ...existing,
@@ -1209,16 +1259,10 @@ function validateLegacyDetails(body, existing = {}) {
     errors.businessName = "Business name is required";
   }
 
-  if (
-    Object.hasOwn(data, "phone") &&
-    data.phone
-  ) {
+  if (Object.hasOwn(data, "phone") && data.phone) {
     const digits = data.phone.replace(/\D/g, "");
 
-    if (
-      !/^\+?[\d\s()-]+$/.test(data.phone) ||
-      !/^\d{7,15}$/.test(digits)
-    ) {
+    if (!/^\+?[\d\s()-]+$/.test(data.phone) || !/^\d{7,15}$/.test(digits)) {
       errors.phone = "Invalid phone number";
     }
   }
@@ -1227,49 +1271,32 @@ function validateLegacyDetails(body, existing = {}) {
     errors.email = "Invalid email address";
   }
 
-  const documentLabel =
-    values.documentLabel || DEFAULT_DOCUMENT_LABEL;
+  const documentLabel = values.documentLabel || DEFAULT_DOCUMENT_LABEL;
 
   if (!documentLabels.includes(documentLabel)) {
     errors.documentLabel = "Invalid document label";
   }
 
-  if (
-    documentLabel === "Custom" &&
-    !values.customLabel
-  ) {
+  if (documentLabel === "Custom" && !values.customLabel) {
     errors.customLabel = "Custom label is required";
   }
 
   if (
     documentLabel !== "Custom" &&
-    (
-      Object.hasOwn(data, "documentLabel") ||
-      Object.hasOwn(data, "customLabel")
-    )
+    (Object.hasOwn(data, "documentLabel") || Object.hasOwn(data, "customLabel"))
   ) {
     data.customLabel = "";
   }
 
-  const currency =
-    values.defaultCurrency || DEFAULT_CURRENCY;
+  const currency = values.defaultCurrency || DEFAULT_CURRENCY;
 
-  if (
-    !currencies.some(
-      (item) => item.code === currency,
-    )
-  ) {
+  if (!currencies.some((item) => item.code === currency)) {
     errors.defaultCurrency = "Invalid currency";
   }
 
-  const language =
-    values.invoiceLanguage || DEFAULT_LANGUAGE;
+  const language = values.invoiceLanguage || DEFAULT_LANGUAGE;
 
-  if (
-    !languages.some(
-      (item) => item.code === language,
-    )
-  ) {
+  if (!languages.some((item) => item.code === language)) {
     errors.invoiceLanguage = "Invalid invoice language";
   }
 
@@ -1279,38 +1306,22 @@ function validateLegacyDetails(body, existing = {}) {
   }
 
   if (data.ifscSwiftCode) {
-    data.ifscSwiftCode = data.ifscSwiftCode
-      .toUpperCase()
-      .replace(/ /g, "");
+    data.ifscSwiftCode = data.ifscSwiftCode.toUpperCase().replace(/ /g, "");
 
-    if (
-      !isValidIfsc(data.ifscSwiftCode) &&
-      !isValidSwift(data.ifscSwiftCode)
-    ) {
+    if (!isValidIfsc(data.ifscSwiftCode) && !isValidSwift(data.ifscSwiftCode)) {
       errors.ifscSwiftCode = "Invalid IFSC or SWIFT code";
     }
   }
 
   if (Object.hasOwn(data, "accountNumber")) {
-    data.accountNumber = data.accountNumber.replace(
-      / /g,
-      "",
-    );
+    data.accountNumber = data.accountNumber.replace(/ /g, "");
 
-    if (
-      data.accountNumber &&
-      !/^[A-Z0-9-]{1,34}$/i.test(data.accountNumber)
-    ) {
+    if (data.accountNumber && !/^[A-Z0-9-]{1,34}$/i.test(data.accountNumber)) {
       errors.accountNumber = "Invalid account number";
     }
 
-    if (
-      data.accountNumber &&
-      data.accountNumber !== existing.accountNumber
-    ) {
-      const confirmation = (
-        data.confirmAccountNumber || ""
-      ).replace(/ /g, "");
+    if (data.accountNumber && data.accountNumber !== existing.accountNumber) {
+      const confirmation = (data.confirmAccountNumber || "").replace(/ /g, "");
 
       if (confirmation !== data.accountNumber) {
         errors.confirmAccountNumber =
@@ -1322,11 +1333,7 @@ function validateLegacyDetails(body, existing = {}) {
   delete data.confirmAccountNumber;
 
   if (Object.keys(errors).length) {
-    throw new DetailsError(
-      400,
-      "Please check the entered information",
-      errors,
-    );
+    throw new DetailsError(400, "Please check the entered information", errors);
   }
 
   return data;
@@ -1361,20 +1368,14 @@ async function handleDetailsGet(req, resp) {
     const result = await findDetails(userId);
 
     if (!result) {
-      throw new DetailsError(
-        404,
-        "Business details not found",
-      );
+      throw new DetailsError(404, "Business details not found");
     }
 
     return resp.status(200).json({
       status: true,
       message: "Business details found",
 
-      data: getDetailsData(
-        result,
-        req.query.includeBankDetails === "true",
-      ),
+      data: getDetailsData(result, req.query.includeBankDetails === "true"),
     });
   });
 }
@@ -1385,18 +1386,12 @@ async function handleDetailsUpdate(req, resp) {
   return handleRequest(req, resp, async (userId) => {
     const body = getRequestBody(req);
 
-    validateImageFields(req, [
-      "businessLogo",
-      "signature",
-    ]);
+    validateImageFields(req, ["businessLogo", "signature"]);
 
     const result = await findDetails(userId);
 
     if (!result) {
-      throw new DetailsError(
-        404,
-        "Business details not found",
-      );
+      throw new DetailsError(404, "Business details not found");
     }
 
     const existing = getDecryptedDetails(result);
@@ -1410,21 +1405,15 @@ async function handleDetailsUpdate(req, resp) {
       ]);
 
       const data = validateLegacyDetails(
-        pickFields(
-          body,
-          Object.keys(legacyFieldLimits),
-        ),
-        existing,
+        pickFields(body, Object.keys(legacyFieldLimits)),
+        existing
       );
 
       applyDetails(result, data);
     } else {
       // Require Completed Business Setup
       if (result.setupStatus !== "completed") {
-        throw new DetailsError(
-          409,
-          "Please complete business setup first",
-        );
+        throw new DetailsError(409, "Please complete business setup first");
       }
 
       validateAllowedFields(body, [
@@ -1437,22 +1426,13 @@ async function handleDetailsUpdate(req, resp) {
       ]);
 
       // Update Business Configuration
-      const configuration = pickFields(
-        body,
-        configurationFields,
-      );
+      const configuration = pickFields(body, configurationFields);
 
       if (Object.keys(configuration).length) {
-        const prepared = prepareConfiguration(
-          configuration,
-          existing,
-        );
+        const prepared = prepareConfiguration(configuration, existing);
 
         const data = validateResult(
-          validateBusinessConfiguration(
-            prepared,
-            existing,
-          ),
+          validateBusinessConfiguration(prepared, existing)
         );
 
         applyDetails(result, data);
@@ -1460,17 +1440,11 @@ async function handleDetailsUpdate(req, resp) {
       }
 
       // Update Business Information
-      const business = pickFields(
-        body,
-        businessFields,
-      );
+      const business = pickFields(body, businessFields);
 
       if (Object.keys(business).length) {
         const data = validateResult(
-          validateBusinessInformation(
-            business,
-            existing,
-          ),
+          validateBusinessInformation(business, existing)
         );
 
         applyDetails(result, data);
@@ -1478,32 +1452,21 @@ async function handleDetailsUpdate(req, resp) {
       }
 
       // Update Address and Tax Information
-      const addressTax = pickFields(
-        body,
-        addressTaxFields,
-      );
+      const addressTax = pickFields(body, addressTaxFields);
 
       if (Object.keys(addressTax).length) {
-        const data = validateResult(
-          validateAddressTax(addressTax, existing),
-        );
+        const data = validateResult(validateAddressTax(addressTax, existing));
 
         applyDetails(result, data);
         Object.assign(existing, data);
       }
 
       // Update Banking Information
-      const banking = pickFields(
-        body,
-        bankingFields,
-      );
+      const banking = pickFields(body, bankingFields);
 
       if (Object.keys(banking).length) {
         const data = validateResult(
-          validateBankingInformation(
-            banking,
-            existing,
-          ),
+          validateBankingInformation(banking, existing)
         );
 
         applyDetails(result, data);
@@ -1535,4 +1498,5 @@ module.exports = {
   handleDetailsInsert,
   handleDetailsGet,
   handleDetailsUpdate,
+  handleSetupMigrate,
 };

@@ -1,12 +1,10 @@
 // Imports
 import { FiGlobe, FiBriefcase, FiSettings } from "react-icons/fi";
-
 // Components
 import BusinessSelector from "../BusinessSelector";
-
+import CustomDropdown from "../../../../shared/components/CustomDropdown";
 // Styles
 import "../../styles/BusinessSetupSteps.css";
-
 // Date Format Options
 const dateFormats = [
   { value: "locale", label: "Country default" },
@@ -14,15 +12,13 @@ const dateFormats = [
   { value: "MM/DD/YYYY", label: "MM/DD/YYYY" },
   { value: "YYYY-MM-DD", label: "YYYY-MM-DD" },
 ];
-
 // Paper Size Options
 const paperSizes = [
   { value: "A4", label: "A4 paper" },
   { value: "58mm", label: "58mm thermal paper" },
   { value: "80mm", label: "80mm thermal paper" },
 ];
-
-// Common Select Field
+// Common Dropdown Field
 function SelectField({
   label,
   name,
@@ -35,41 +31,21 @@ function SelectField({
   return (
     <>
       <div className="business-setup-field">
-        <label htmlFor={name}>{label}</label>
-
-        <select
+        <CustomDropdown
           id={name}
-          name={name}
+          label={label}
           value={value || ""}
-          className={`business-setup-input ${error ? "invalid" : ""}`}
-          onChange={(event) => onChange(name, event.target.value)}
+          options={options}
+          placeholder={`Select ${label.toLowerCase()}`}
+          error={error}
           disabled={disabled}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${name}-error` : undefined}
-          required
-        >
-          <option value="" disabled>
-            Select {label.toLowerCase()}
-          </option>
-
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        {error && (
-          <small id={`${name}-error`} className="business-field-error">
-            {error}
-          </small>
-        )}
+          onChange={(value) => onChange(name, value)}
+        />
       </div>
     </>
   );
 }
-
-// Step 1 - Business Configuration
+// Business Configuration Step
 function BusinessConfigurationStep({
   data,
   options = {},
@@ -84,7 +60,6 @@ function BusinessConfigurationStep({
     label: country.name,
     description: country.code,
   }));
-
   // Currency Options
   const currencies = (options.currencies || []).map((currency) => ({
     value: currency.code,
@@ -92,25 +67,20 @@ function BusinessConfigurationStep({
     description: currency.code,
     symbol: currency.symbol,
   }));
-
   // Business Categories
   const businessTypes = (options.businessTypes || []).map((business) => ({
     value: business.key,
     label: business.name,
   }));
-
-  // Application Languages
+  // Language Options
   const appLanguages = (options.appLanguages || []).map((language) => ({
     value: language.code,
     label: language.name,
   }));
-
-  // Invoice Languages
   const invoiceLanguages = (options.languages || []).map((language) => ({
     value: language.code,
     label: language.name,
   }));
-
   // Frontend UI
   return (
     <>
@@ -120,10 +90,8 @@ function BusinessConfigurationStep({
           <div className="business-step-icon">
             <FiGlobe aria-hidden="true" />
           </div>
-
           <h3>Country and currency</h3>
         </div>
-
         <div className="business-setup-fields">
           <BusinessSelector
             id="countryCode"
@@ -136,7 +104,6 @@ function BusinessConfigurationStep({
             disabled={loading}
             onChange={onCountryChange}
           />
-
           <BusinessSelector
             id="defaultCurrency"
             label="Currency"
@@ -148,23 +115,19 @@ function BusinessConfigurationStep({
             disabled={loading}
             onChange={(value) => onChange("defaultCurrency", value)}
           />
-
           <p className="business-field-hint">
             Your selected currency will be used for new billing documents.
           </p>
         </div>
       </section>
-
       {/* Business Type */}
       <section className="business-setup-card">
         <div className="business-step-card-heading">
           <div className="business-step-icon">
             <FiBriefcase aria-hidden="true" />
           </div>
-
           <h3>Type of business</h3>
         </div>
-
         <div className="business-setup-fields">
           <SelectField
             label="Business category"
@@ -175,24 +138,20 @@ function BusinessConfigurationStep({
             disabled={loading}
             onChange={onChange}
           />
-
           <p className="business-field-hint">
             Your business category determines which billing fields are
             available.
           </p>
         </div>
       </section>
-
-      {/* Language and Regional Settings */}
+      {/* Language and Regional Preferences */}
       <section className="business-setup-card">
         <div className="business-step-card-heading">
           <div className="business-step-icon">
             <FiSettings aria-hidden="true" />
           </div>
-
           <h3>Language and preferences</h3>
         </div>
-
         <div className="business-setup-grid">
           <SelectField
             label="Application language"
@@ -203,7 +162,6 @@ function BusinessConfigurationStep({
             disabled={loading}
             onChange={onChange}
           />
-
           <SelectField
             label="Invoice language"
             name="invoiceLanguage"
@@ -213,7 +171,6 @@ function BusinessConfigurationStep({
             disabled={loading}
             onChange={onChange}
           />
-
           <SelectField
             label="Date format"
             name="dateFormat"
@@ -223,7 +180,6 @@ function BusinessConfigurationStep({
             disabled={loading}
             onChange={onChange}
           />
-
           <SelectField
             label="Paper size"
             name="invoicePaperSize"
@@ -238,5 +194,4 @@ function BusinessConfigurationStep({
     </>
   );
 }
-
 export default BusinessConfigurationStep;

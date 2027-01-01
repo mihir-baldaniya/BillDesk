@@ -1,0 +1,277 @@
+/* Dropdown Field */
+.bq-dropdown-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* Dropdown Label */
+.bq-dropdown-label {
+  margin: 0;
+
+  color: var(--bq-primary);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+}
+
+/* Dropdown Container */
+.bq-dropdown {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Dropdown Toggle */
+.bq-dropdown .bq-dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+
+  color: var(--bq-text);
+  background: #ffffff;
+
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+
+  font-family: var(--bq-font);
+  font-size: var(--bq-font-base);
+  font-weight: 400;
+  text-align: left;
+
+  box-shadow: none;
+  cursor: pointer;
+
+  transition:
+    border-color var(--bq-transition),
+    background-color var(--bq-transition);
+}
+
+/* Remove Default Bootstrap Arrow */
+.bq-dropdown-toggle::after {
+  display: none;
+}
+
+/* Dropdown Interaction States */
+.bq-dropdown .bq-dropdown-toggle:hover:not(:disabled) {
+  color: var(--bq-primary);
+  background: #ffffff;
+  border-color: var(--bq-primary);
+}
+
+.bq-dropdown .bq-dropdown-toggle.show,
+.bq-dropdown .bq-dropdown-toggle:focus-visible {
+  color: var(--bq-primary);
+  background: #ffffff;
+
+  border-color: var(--bq-primary);
+  box-shadow: 0 0 0 3px #1816250d;
+
+  outline: none;
+}
+
+/* Selected Value */
+.bq-dropdown-value,
+.bq-dropdown-placeholder {
+  flex: 1;
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bq-dropdown-placeholder {
+  color: var(--bq-muted);
+}
+
+/* Dropdown Chevron */
+.bq-dropdown-chevron {
+  flex-shrink: 0;
+
+  color: var(--bq-muted);
+  font-size: 16px;
+
+  transition: transform var(--bq-transition);
+}
+
+.bq-dropdown-toggle[aria-expanded="true"]
+  .bq-dropdown-chevron {
+  color: var(--bq-primary);
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.bq-dropdown .bq-dropdown-menu {
+  width: 100%;
+  min-width: 0;
+  max-height: 280px;
+
+  margin-top: 6px;
+  padding: 6px;
+
+  background: #ffffff;
+
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+
+  box-shadow: 0 10px 30px #18162515;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  z-index: 1050;
+}
+
+.bq-dropdown .bq-dropdown-menu.show {
+  animation: bq-dropdown-open 160ms ease;
+}
+
+/* Dropdown Option */
+.bq-dropdown .bq-dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  min-height: 42px;
+  padding: 10px 12px;
+
+  color: var(--bq-text);
+  background: transparent;
+
+  border: none;
+  border-radius: var(--bq-radius-sm);
+
+  font-family: var(--bq-font);
+  font-size: var(--bq-font-base);
+  font-weight: 400;
+
+  white-space: normal;
+  cursor: pointer;
+
+  transition:
+    background-color var(--bq-transition),
+    color var(--bq-transition);
+}
+
+.bq-dropdown-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Hover and Keyboard Navigation */
+.bq-dropdown .bq-dropdown-option:hover,
+.bq-dropdown .bq-dropdown-option:focus {
+  color: var(--bq-primary);
+  background: var(--bq-hover);
+}
+
+.bq-dropdown .bq-dropdown-option:focus-visible {
+  outline: 2px solid var(--bq-primary);
+  outline-offset: -2px;
+}
+
+/* Selected Option */
+.bq-dropdown .bq-dropdown-option.active,
+.bq-dropdown .bq-dropdown-option:active {
+  color: var(--bq-primary);
+  background: var(--bq-hover);
+  font-weight: 500;
+}
+
+/* Selected Option Icon */
+.bq-dropdown-check {
+  flex-shrink: 0;
+
+  color: var(--bq-accent);
+  font-size: 17px;
+}
+
+/* Disabled States */
+.bq-dropdown .bq-dropdown-toggle:disabled {
+  color: var(--bq-muted);
+  background: var(--bq-hover);
+  border-color: var(--bq-border);
+
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.bq-dropdown .bq-dropdown-option.disabled {
+  color: var(--bq-disabled);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+/* Validation Error */
+.bq-dropdown .bq-dropdown-toggle.invalid {
+  border-color: var(--bq-danger);
+}
+
+.bq-dropdown-error {
+  color: var(--bq-danger);
+  font-size: var(--bq-font-xs);
+  line-height: 1.5;
+}
+
+/* Empty Options */
+.bq-dropdown-empty {
+  padding: 16px 12px;
+
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  text-align: center;
+}
+
+/* Dropdown Scrollbar */
+.bq-dropdown-menu {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bq-border) transparent;
+}
+
+/* Opening Animation */
+@keyframes bq-dropdown-open {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+  .bq-dropdown .bq-dropdown-toggle {
+    min-height: 46px;
+    padding: 12px 14px;
+  }
+
+  .bq-dropdown .bq-dropdown-menu {
+    max-height: 240px;
+  }
+
+  .bq-dropdown .bq-dropdown-option {
+    min-height: 44px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .bq-dropdown .bq-dropdown-menu.show {
+    animation: none;
+  }
+
+  .bq-dropdown-toggle,
+  .bq-dropdown-option,
+  .bq-dropdown-chevron {
+    transition: none;
+  }
+}

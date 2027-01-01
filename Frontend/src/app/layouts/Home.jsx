@@ -1,3 +1,4 @@
+// Imports
 import { useState, useEffect, useCallback, useRef } from "react";
 
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
@@ -11,6 +12,10 @@ import { auth } from "../../config/firebase";
 // API Services
 import { getMyProfile } from "../../services/userApi";
 import { getBusinessStatus } from "../../features/business/services/businessApi";
+import ConfirmProvider from "../providers/ConfirmProvider";
+
+// Global Providers
+import CurrencyProvider from "../providers/CurrencyProvider";
 
 // Shared Components
 import StoreNavbar from "../../shared/components/StoreNavbar";
@@ -50,6 +55,11 @@ function Home() {
   // Business Logo
   const businessLogo = businessStatus?.businessLogo || "";
 
+  // Currency and Regional Preferences
+  const defaultCurrency = businessStatus?.defaultCurrency || "";
+  const displayCurrency = businessStatus?.displayCurrency || defaultCurrency;
+  const locale = businessStatus?.locale || "en";
+
   // Footer Visibility
   const showFooter = !hiddenFooterRoutes.includes(location.pathname);
 
@@ -64,9 +74,11 @@ function Home() {
     setUser(null);
     setLoadingProfile(false);
     setProfileError("");
+
     setBusinessStatus(null);
     setLoadingBusiness(false);
     setBusinessError("");
+
     signOut(auth).catch(() => {
       console.error("Firebase sign-out failed");
     });
@@ -140,6 +152,7 @@ function Home() {
     businessRequest.current?.abort();
 
     const controller = new AbortController();
+
     businessRequest.current = controller;
 
     setLoadingBusiness(true);
@@ -181,6 +194,7 @@ function Home() {
     } finally {
       if (businessRequest.current === controller) {
         businessRequest.current = null;
+
         setLoadingBusiness(false);
       }
     }
@@ -196,7 +210,7 @@ function Home() {
 
     refreshBusinessStatus();
 
-    // Refresh Temporary Cloudinary URL
+    // Refresh Temporary Cloudinary Image URL
     const interval = setInterval(() => {
       if (!businessRequest.current) {
         refreshBusinessStatus();
@@ -239,44 +253,61 @@ function Home() {
   function logout() {
     clearAuthentication();
 
-    navigate("/login", { replace: true });
+    navigate("/login", {
+      replace: true,
+    });
   }
 
   // Application Layout
+  // Application Layout
   return (
     <>
-      {/* Application Navbar */}
-      <StoreNavbar
-        user={user}
-        token={token}
-        logout={logout}
-        businessLogo={businessLogo}
-      />
+      <ConfirmProvider>
+        <CurrencyProvider
+          token={token}
+          defaultCurrency={defaultCurrency}
+          displayCurrency={displayCurrency}
+          locale={locale}
+        >
+          {/* Application Navbar */}
+          <StoreNavbar
+            user={user}
+            token={token}
+            logout={logout}
+            businessLogo={businessLogo}
+          />
 
-      {/* Application Pages */}
-      <PageTransition key={location.pathname}>
-        <Outlet
-          context={{
-            user,
-            token,
-            loadingProfile,
-            profileError,
+          {/* Application Pages */}
+          <PageTransition key={location.pathname}>
+            <Outlet
+              context={{
+                user,
+                token,
+                loadingProfile,
+                profileError,
 
-            businessStatus,
-            loadingBusiness,
-            businessError,
-            businessLogo,
+                businessStatus,
+                loadingBusiness,
+                businessError,
+                businessLogo,
 
-            login,
-            logout,
-            refreshBusinessStatus,
-            refreshBusinessLogo,
-          }}
-        />
-      </PageTransition>
+                login,
+                logout,
+                refreshBusinessStatus,
+                refreshBusinessLogo,
+              }}
+            />
+          </PageTransition>
 
-      {/* Application Footer */}
-      {showFooter && <Footer user={user} token={token} />}
+          {/* Application Footer */}
+          {showFooter && (
+            <Footer
+              user={user}
+              token={token}
+            />
+          )}
+        </CurrencyProvider>
+      </ConfirmProvider>
     </>
   );
 }

@@ -3,21 +3,26 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { FiEdit2, FiCheck, FiBriefcase } from "react-icons/fi";
 import axios from "axios";
-
+// Global Confirmation
+import { useConfirm } from "../../../app/providers/ConfirmProvider";
+import MessageModal from "../../../shared/components/MessageModal";
 // Business Components
 import BusinessConfigurationStep from "../components/steps/BusinessConfigurationStep";
 import BusinessInformationStep from "../components/steps/BusinessInformationStep";
 import AddressTaxStep from "../components/steps/AddressTaxStep";
 import BankingStep from "../components/steps/BankingStep";
 import SignatureUploader from "../components/SignatureUploader";
-
+import BusinessInvoicePreferences from "../components/BusinessInvoicePreferences";
+import LegacyBusinessMigration from "../components/LegacyBusinessMigration";
+import DisplayCurrencySelector from "../components/DisplayCurrencySelector";
+// Business Hooks
+import useBusinessImageRefresh from "../hooks/useBusinessImageRefresh";
 // API Services
 import {
   getBusinessOptions,
   getBusinessDetails,
   updateBusinessDetails,
 } from "../services/businessApi";
-
 // Business Utilities
 import {
   createBusinessConfiguration,
@@ -28,21 +33,17 @@ import {
   applyCountryDefaults,
   updateBusinessConfiguration,
 } from "../utils/businessDefaults";
-
 // Validation
 import {
   validateBusinessConfiguration,
   validateBusinessInformation,
   validateBusinessLogo,
 } from "../utils/businessValidation";
-
 import { validateAddressTax } from "../utils/taxValidation";
 import { validateBankingInformation } from "../utils/bankingValidation";
-
 // Styles
 import "../styles/BusinessProfilePage.css";
 import "../styles/BusinessSetupSteps.css";
-
 // Business Profile Sections
 const profileSections = [
   {
@@ -113,54 +114,41 @@ const profileSections = [
     ],
   },
 ];
-
 function BusinessProfilePage() {
   const { user, token, refreshBusinessStatus } = useOutletContext();
-
   // Profile Information
   const [details, setDetails] = useState(null);
   const [options, setOptions] = useState(null);
-
   // Page States
   const [loading, setLoading] = useState(true);
   const [editingSection, setEditingSection] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-
   // Response Messages
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-
-  // Load Business Profile and Options
+  // Load Business Profile
   useEffect(() => {
     const controller = new AbortController();
-
     async function loadProfile() {
       setLoading(true);
       setError("");
-
       try {
         const [detailsResponse, optionsResponse] = await Promise.all([
           getBusinessDetails(token, false, controller.signal),
           getBusinessOptions(token, {}, controller.signal),
         ]);
-
         if (controller.signal.aborted) return;
-
         if (!detailsResponse.data.status || !optionsResponse.data.status) {
           throw new Error("Unable to load business profile");
         }
-
         setDetails(detailsResponse.data.data);
         setOptions(optionsResponse.data.data);
       } catch (error) {
-        if (controller.signal.aborted || axios.isCancel(error)) {
-          return;
-        }
-
+        if (controller.signal.aborted || axios.isCancel(error)) return;
         setError(
           error.response?.data?.message ||
             error.message ||
-            "Unable to load business profile"
+            "Unable to load business profile",
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -168,33 +156,32 @@ function BusinessProfilePage() {
         }
       }
     }
-
     loadProfile();
-
     return () => controller.abort();
   }, [token, reloadKey]);
-
-  // Edit Selected Profile Section
+  // Refresh Business Images
+  useBusinessImageRefresh({
+    token,
+    loading,
+    reloadKey,
+    setDetails,
+  });
+  // Edit Profile Section
   function handleEdit(section) {
     setEditingSection(section);
     setNotice("");
   }
-
-  // Cancel Profile Editing
+  // Cancel Editing
   function handleCancel() {
     setEditingSection("");
   }
-
-  // Refresh Profile After Successful Update
+  // Refresh Profile After Update
   function handleSaved(message) {
     setEditingSection("");
-    setNotice(message);
-
+    setNotice(message || "Business profile updated successfully");
     setReloadKey((previous) => previous + 1);
-
     refreshBusinessStatus?.().catch(() => {});
   }
-
   // Loading State
   if (loading) {
     return (
@@ -203,14 +190,12 @@ function BusinessProfilePage() {
       </>
     );
   }
-
-  // Profile Loading Error
+  // Loading Error
   if (error || !details || !options) {
     return (
       <>
         <div className="auth-status">
           <p>{error || "Business profile not found"}</p>
-
           <button
             type="button"
             onClick={() => setReloadKey((previous) => previous + 1)}
@@ -221,16 +206,15 @@ function BusinessProfilePage() {
       </>
     );
   }
-
+  // Profile Permissions
   const isLegacyProfile = details.isLegacyProfile === true;
-
   const termsAccepted =
     details.termsAccepted === true &&
     details.termsVersion === options.termsVersion;
-
   const canEdit =
-    !isLegacyProfile && details.setupStatus === "completed" && termsAccepted;
-
+    !isLegacyProfile &&
+    details.setupStatus === "completed" &&
+    termsAccepted;
   // Frontend UI
   return (
     <>
@@ -239,26 +223,17 @@ function BusinessProfilePage() {
           {/* Page Heading */}
           <header className="business-profile-heading">
             <h1>My business profile</h1>
-
             <p>Manage your business information and billing preferences.</p>
           </header>
-
-          {/* Success Message */}
-          {notice && (
-            <div className="business-profile-notice" role="status">
-              <FiCheck aria-hidden="true" />
-              {notice}
-            </div>
-          )}
-
-          {/* Legacy Profile Notice */}
+          {/* Legacy Profile Migration */}
           {isLegacyProfile && (
-            <div className="business-profile-warning">
-              This profile uses the previous business setup format. Profile
-              editing requires migration to the new format.
-            </div>
+            <LegacyBusinessMigration
+              details={details}
+              options={options}
+              token={token}
+              onSaved={handleSaved}
+            />
           )}
-
           {/* Terms Notice */}
           {!termsAccepted && (
             <div className="business-profile-warning">
@@ -266,7 +241,6 @@ function BusinessProfilePage() {
               updating your profile.
             </div>
           )}
-
           {/* Business Profile Header */}
           <section className="business-profile-card">
             <div className="business-profile-header">
@@ -277,13 +251,10 @@ function BusinessProfilePage() {
                   fallback={<FiBriefcase />}
                 />
               </div>
-
               <div className="business-profile-identity">
                 <h2>{details.businessName}</h2>
-
                 <p>{user?.name}</p>
                 <p>{user?.email}</p>
-
                 {details.setupStatus === "completed" && (
                   <span className="business-profile-status">
                     <FiCheck aria-hidden="true" />
@@ -293,13 +264,20 @@ function BusinessProfilePage() {
               </div>
             </div>
           </section>
-
-          {/* Business Profile Sections */}
+          {/* Currency Preferences */}
+          <DisplayCurrencySelector
+            details={details}
+            options={options}
+            token={token}
+            canEdit={canEdit}
+            disabled={Boolean(editingSection)}
+            onSaved={handleSaved}
+          />
+          {/* Profile Sections */}
           {profileSections.map((section) => (
             <section key={section.key} className="business-profile-card">
               <div className="business-profile-section-header">
                 <h3>{section.title}</h3>
-
                 {canEdit && (
                   <button
                     type="button"
@@ -312,18 +290,15 @@ function BusinessProfilePage() {
                   </button>
                 )}
               </div>
-
               {editingSection === section.key ? (
-                <>
-                  <BusinessProfileEditor
-                    section={section.key}
-                    details={details}
-                    options={options}
-                    token={token}
-                    onCancel={handleCancel}
-                    onSaved={handleSaved}
-                  />
-                </>
+                <BusinessProfileEditor
+                  section={section.key}
+                  details={details}
+                  options={options}
+                  token={token}
+                  onCancel={handleCancel}
+                  onSaved={handleSaved}
+                />
               ) : (
                 <>
                   <div className="business-profile-grid">
@@ -334,11 +309,9 @@ function BusinessProfilePage() {
                       ) {
                         return null;
                       }
-
                       if (section.key === "banking" && !details[name]) {
                         return null;
                       }
-
                       return (
                         <ProfileField
                           key={name}
@@ -348,54 +321,36 @@ function BusinessProfilePage() {
                       );
                     })}
                   </div>
-
                   {section.key === "banking" && (
                     <>
-                      {![
-                        details.bankName,
-                        details.accountNumber,
-                        details.iban,
-                        details.upiId,
-                        details.paymentInstructions,
-                      ].some(Boolean) && (
+                      {![details.bankName, details.accountNumber,
+                        details.iban, details.upiId,
+                        details.paymentInstructions].some(Boolean) && (
                         <p className="business-profile-empty">
                           No payment information added.
                         </p>
                       )}
-
                       <div className="business-profile-visibility">
                         <ProfileField
                           label="Show bank details on invoice"
-                          value={
-                            details.paymentVisibility
-                              ? details.paymentVisibility.showBankDetails
-                                ? "Enabled"
-                                : "Disabled"
-                              : "Previous default"
-                          }
+                          value={getVisibilityValue(
+                            details.paymentVisibility,
+                            "showBankDetails",
+                          )}
                         />
-
                         <ProfileField
                           label="Show UPI ID on invoice"
-                          value={
-                            details.paymentVisibility
-                              ? details.paymentVisibility.showUpiId
-                                ? "Enabled"
-                                : "Disabled"
-                              : "Previous default"
-                          }
+                          value={getVisibilityValue(
+                            details.paymentVisibility,
+                            "showUpiId",
+                          )}
                         />
-
                         <ProfileField
                           label="Show payment instructions"
-                          value={
-                            details.paymentVisibility
-                              ? details.paymentVisibility
-                                  .showPaymentInstructions
-                                ? "Enabled"
-                                : "Disabled"
-                              : "Previous default"
-                          }
+                          value={getVisibilityValue(
+                            details.paymentVisibility,
+                            "showPaymentInstructions",
+                          )}
                         />
                       </div>
                     </>
@@ -404,12 +359,22 @@ function BusinessProfilePage() {
               )}
             </section>
           ))}
-
+          {/* Invoice Preferences */}
+          <BusinessInvoicePreferences
+            token={token}
+            editing={editingSection === "invoice"}
+            disabled={
+              Boolean(editingSection) && editingSection !== "invoice"
+            }
+            canEdit={canEdit}
+            onEdit={() => handleEdit("invoice")}
+            onCancel={handleCancel}
+            onSaved={handleSaved}
+          />
           {/* Business Signature */}
           <section className="business-profile-card">
             <div className="business-profile-section-header">
               <h3>Business signature</h3>
-
               {canEdit && (
                 <button
                   type="button"
@@ -422,18 +387,15 @@ function BusinessProfilePage() {
                 </button>
               )}
             </div>
-
             {editingSection === "signature" ? (
-              <>
-                <BusinessProfileEditor
-                  section="signature"
-                  details={details}
-                  options={options}
-                  token={token}
-                  onCancel={handleCancel}
-                  onSaved={handleSaved}
-                />
-              </>
+              <BusinessProfileEditor
+                section="signature"
+                details={details}
+                options={options}
+                token={token}
+                onCancel={handleCancel}
+                onSaved={handleSaved}
+              />
             ) : (
               <>
                 <div className="business-profile-signature">
@@ -443,11 +405,11 @@ function BusinessProfilePage() {
                     fallback="Signature not uploaded"
                   />
                 </div>
-
                 <ProfileField
                   label="Show signature on invoice"
                   value={
-                    details.showSignatureOnInvoice ?? Boolean(details.signature)
+                    (details.showSignatureOnInvoice ??
+                    Boolean(details.signature))
                       ? "Enabled"
                       : "Disabled"
                   }
@@ -455,49 +417,23 @@ function BusinessProfilePage() {
               </>
             )}
           </section>
-
-          {/* Invoice Preferences */}
-          <section className="business-profile-card">
-            <div className="business-profile-section-header">
-              <h3>Invoice preferences</h3>
-            </div>
-
-            <div className="business-profile-grid">
-              <ProfileField
-                label="Invoice prefix"
-                value={details.invoicePrefix}
-              />
-
-              <ProfileField
-                label="Invoice template"
-                value={details.invoiceTemplate}
-              />
-
-              <ProfileField
-                label="Document label"
-                value={
-                  details.documentLabel === "Custom"
-                    ? details.customLabel
-                    : details.documentLabel
-                }
-              />
-
-              <ProfileField
-                label="Invoice paper size"
-                value={details.invoicePaperSize}
-              />
-            </div>
-          </section>
         </div>
       </main>
+      {/* Success Message */}
+      <MessageModal
+        show={Boolean(notice)}
+        type="success"
+        title="Saved successfully"
+        message={notice}
+        confirmText="Done"
+        onClose={() => setNotice("")}
+      />
     </>
   );
 }
-
 // Prepare Display Values
 function getDisplayValue(name, details, options) {
   const value = details[name];
-
   const optionLists = {
     countryCode: options.countries,
     bankCountryCode: options.countries,
@@ -506,31 +442,30 @@ function getDisplayValue(name, details, options) {
     appLanguage: options.appLanguages,
     invoiceLanguage: options.languages,
   };
-
   const selected = optionLists[name]?.find(
-    (item) => item.code === value || item.key === value
+    (item) => item.code === value || item.key === value,
   );
-
   return selected?.name || value || "";
 }
-
-// Reusable Profile Field
+// Prepare Payment Visibility
+function getVisibilityValue(visibility, field) {
+  if (!visibility) return "Previous default";
+  return visibility[field] ? "Enabled" : "Disabled";
+}
+// Profile Field
 function ProfileField({ label, value }) {
   return (
     <>
       <div className="business-profile-field">
         <span>{label}</span>
-
         <p>{value || "Not provided"}</p>
       </div>
     </>
   );
 }
-
-// Display Business Image
+// Business Image
 function ProfileImage({ imageUrl, alt, fallback }) {
   const [failedImage, setFailedImage] = useState("");
-
   return (
     <>
       {imageUrl && failedImage !== imageUrl ? (
@@ -546,32 +481,25 @@ function ProfileImage({ imageUrl, alt, fallback }) {
     </>
   );
 }
-
-// Prepare Editable Section Information
+// Prepare Editable Section Data
 function createSectionData(section, details, options) {
-  if (section === "configuration") {
-    return createBusinessConfiguration(options, details);
+  switch (section) {
+    case "configuration":
+      return createBusinessConfiguration(options, details);
+    case "business":
+      return createBusinessInformation(options, details);
+    case "address":
+      return createAddressTax({}, details);
+    case "banking":
+      return createBankingInformation({}, details);
+    default:
+      return {
+        showSignatureOnInvoice:
+          details.showSignatureOnInvoice ?? Boolean(details.signature),
+      };
   }
-
-  if (section === "business") {
-    return createBusinessInformation(options, details);
-  }
-
-  if (section === "address") {
-    return createAddressTax({}, details);
-  }
-
-  if (section === "banking") {
-    return createBankingInformation({}, details);
-  }
-
-  return {
-    showSignatureOnInvoice:
-      details.showSignatureOnInvoice ?? Boolean(details.signature),
-  };
 }
-
-// Business Profile Section Editor
+// Business Profile Editor
 function BusinessProfileEditor({
   section,
   details,
@@ -580,77 +508,62 @@ function BusinessProfileEditor({
   onCancel,
   onSaved,
 }) {
+  const confirm = useConfirm();
   // Editable Information
   const [data, setData] = useState(() =>
-    createSectionData(section, details, options)
+    createSectionData(section, details, options),
   );
-
-  // Selected Images
+  // Image States
   const [logoFile, setLogoFile] = useState(null);
   const [signatureFile, setSignatureFile] = useState(null);
   const [processingSignature, setProcessingSignature] = useState(false);
-
   // Banking Information
   const [savedBank] = useState(() => createSavedBankInfo(details));
-
   const [resetBankDetails, setResetBankDetails] = useState(false);
-
-  // Country Configuration
+  const [confirmingCountry, setConfirmingCountry] = useState(false);
+  // Regional Options
   const [regionalOptions, setRegionalOptions] = useState(null);
-
   const [loadingRegional, setLoadingRegional] = useState(false);
-
   const [regionalError, setRegionalError] = useState("");
   const [regionalReloadKey, setRegionalReloadKey] = useState(0);
-
   // Request States
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
-
-  const busy = saving || processingSignature;
-
+  const busy = saving || processingSignature || confirmingCountry;
   const regionalType =
     section === "address"
       ? "taxOptions"
       : section === "banking"
-      ? "bankingOptions"
-      : "";
-
+        ? "bankingOptions"
+        : "";
   const regionalCountry =
     section === "banking"
       ? data.bankCountryCode || details.countryCode
       : details.countryCode;
-
   const country = options.countries.find(
-    (item) => item.code === details.countryCode
+    (item) => item.code === details.countryCode,
   );
-
   const validRegionalOptions =
-    regionalOptions?.countryCode === regionalCountry ? regionalOptions : null;
-
+    regionalOptions?.countryCode === regionalCountry
+      ? regionalOptions
+      : null;
   // Load Country-Specific Options
   useEffect(() => {
     if (!regionalType || !regionalCountry) return;
-
     const controller = new AbortController();
-
     async function loadRegionalOptions() {
       setLoadingRegional(true);
       setRegionalOptions(null);
       setRegionalError("");
-
       try {
         const response = await getBusinessOptions(
           token,
           { countryCode: regionalCountry },
-          controller.signal
+          controller.signal,
         );
-
         if (controller.signal.aborted) return;
-
         const result = response.data.data?.[regionalType];
-
         if (
           !response.data.status ||
           !result ||
@@ -658,17 +571,13 @@ function BusinessProfileEditor({
         ) {
           throw new Error("Invalid country configuration");
         }
-
         setRegionalOptions(result);
       } catch (error) {
-        if (controller.signal.aborted || axios.isCancel(error)) {
-          return;
-        }
-
+        if (controller.signal.aborted || axios.isCancel(error)) return;
         setRegionalError(
           error.response?.data?.message ||
             error.message ||
-            "Unable to load country options"
+            "Unable to load country options",
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -676,95 +585,81 @@ function BusinessProfileEditor({
         }
       }
     }
-
     loadRegionalOptions();
-
     return () => controller.abort();
   }, [token, regionalType, regionalCountry, regionalReloadKey]);
-
-  // Clear Field Validation Error
+  // Clear Field Error
   function clearFieldError(name) {
     setErrors((previous) => ({
       ...previous,
       [name]: "",
     }));
-
     setError("");
   }
-
-  // Update Section Field
+  // Update Profile Field
   function handleChange(name, value) {
     setData((previous) => {
       if (section === "configuration") {
         return updateBusinessConfiguration(previous, name, value);
       }
-
       const result = {
         ...previous,
         [name]: value,
       };
-
       if (
         section === "address" &&
         name === "taxIdType" &&
         previous.taxIdType !== value
       ) {
         const identifier = validRegionalOptions?.taxIdTypes.find(
-          (item) => item.key === value
+          (item) => item.key === value,
         );
-
-        result.taxLabel = value === "custom" ? "" : identifier?.name || "";
+        result.taxLabel =
+          value === "custom" ? "" : identifier?.name || "";
       }
-
       return result;
     });
-
     clearFieldError(name);
   }
-
   // Change Business Country
   function handleCountryChange(countryCode) {
     const selected = options.countries.find(
-      (item) => item.code === countryCode
+      (item) => item.code === countryCode,
     );
-
-    if (!selected || data.countryCode === countryCode) {
-      return;
-    }
-
-    setData((previous) => applyCountryDefaults(previous, selected, options));
-
+    if (!selected || data.countryCode === countryCode) return;
+    setData((previous) =>
+      applyCountryDefaults(previous, selected, options),
+    );
     setErrors({});
     setError("");
   }
-
-  // Change Bank Country
-  function handleBankCountryChange(countryCode) {
-    if (busy || countryCode === regionalCountry) {
-      return;
-    }
-
+  // Confirm Bank Country Change
+  async function handleBankCountryChange(countryCode) {
+    if (busy || countryCode === regionalCountry) return;
     const selected = options.countries.find(
-      (item) => item.code === countryCode
+      (item) => item.code === countryCode,
     );
-
     if (!selected) return;
-
-    const confirmed = window.confirm(
-      "Changing the bank country will clear existing banking details when saved. Continue?"
-    );
-
-    if (!confirmed) return;
-
-    setResetBankDetails(true);
-    setRegionalOptions(null);
-
-    setData(createBankingInformation({ countryCode }, {}));
-
-    setErrors({});
-    setError("");
+    setConfirmingCountry(true);
+    try {
+      const confirmed = await confirm({
+        type: "warning",
+        title: "Change bank country?",
+        message:
+          "Changing the bank country will clear existing banking details when saved. Are you sure you want to continue?",
+        confirmText: "Yes, continue",
+        cancelText: "Cancel",
+      });
+      if (!confirmed) return;
+      setResetBankDetails(true);
+      setRegionalOptions(null);
+      setData(createBankingInformation({ countryCode }, {}));
+      setErrors({});
+      setError("");
+    } finally {
+      setConfirmingCountry(false);
+    }
   }
-
   // Update Payment Visibility
   function handleVisibilityChange(name, value) {
     setData((previous) => ({
@@ -774,49 +669,38 @@ function BusinessProfileEditor({
         [name]: value,
       },
     }));
-
     clearFieldError(`paymentVisibility.${name}`);
   }
-
-  // Select Optimized Business Logo
+  // Select Business Logo
   function handleLogoChange(file) {
     const message = validateBusinessLogo(file);
-
     if (message) {
       setErrors((previous) => ({
         ...previous,
         businessLogo: message,
       }));
-
       return;
     }
-
     setLogoFile(file);
     clearFieldError("businessLogo");
   }
-
-  // Select Optimized Signature
+  // Select Business Signature
   function handleSignatureChange(file) {
     setSignatureFile(file);
     clearFieldError("signature");
   }
-
   // Prepare Validated Profile Information
   function prepareUpdate() {
     if (section === "configuration") {
       const validation = validateBusinessConfiguration(data, options);
-
       return {
         ...validation,
         data,
       };
     }
-
     if (section === "business") {
       const validation = validateBusinessInformation(data, options);
-
       const message = validateBusinessLogo(logoFile);
-
       if (message) {
         return {
           status: false,
@@ -826,26 +710,23 @@ function BusinessProfileEditor({
           },
         };
       }
-
       return {
         ...validation,
         data: Object.fromEntries(
           Object.entries(data).map(([name, value]) => [
             name,
             typeof value === "string" ? value.trim() : value,
-          ])
+          ]),
         ),
       };
     }
-
     if (section === "address") {
       return validateAddressTax(
         data,
         details.countryCode,
-        validRegionalOptions
+        validRegionalOptions,
       );
     }
-
     if (section === "banking") {
       return validateBankingInformation(
         {
@@ -856,12 +737,15 @@ function BusinessProfileEditor({
         },
         validRegionalOptions,
         savedBank,
-        resetBankDetails
+        resetBankDetails,
       );
     }
-
-    // Validate Signature Visibility
-    if (data.showSignatureOnInvoice && !signatureFile && !details.signature) {
+    // Validate Signature
+    if (
+      data.showSignatureOnInvoice &&
+      !signatureFile &&
+      !details.signature
+    ) {
       return {
         status: false,
         errors: {
@@ -869,12 +753,13 @@ function BusinessProfileEditor({
         },
       };
     }
-
     if (
       signatureFile &&
-      (signatureFile.size === 0 ||
+      (
+        signatureFile.size === 0 ||
         signatureFile.size >= 500000 ||
-        !["image/webp", "image/png"].includes(signatureFile.type))
+        !["image/webp", "image/png"].includes(signatureFile.type)
+      )
     ) {
       return {
         status: false,
@@ -883,7 +768,6 @@ function BusinessProfileEditor({
         },
       };
     }
-
     return {
       status: true,
       errors: {},
@@ -892,80 +776,65 @@ function BusinessProfileEditor({
       },
     };
   }
-
-  // Save Selected Business Section
+  // Save Business Profile
   async function handleSave(event) {
     event.preventDefault();
-
     if (busy) return;
-
     if (regionalType && !validRegionalOptions) {
       setError("Please load the country options first");
       return;
     }
-
     setError("");
     setErrors({});
-
     const validation = prepareUpdate();
-
     setErrors(validation.errors || {});
-
     if (!validation.status) return;
-
     let requestData = { ...validation.data };
-
-    // Prevent Signature Changes During Bank Update
+    // Preserve Signature During Bank Update
     if (section === "banking") {
       delete requestData.showSignatureOnInvoice;
     }
-
     // Prepare Image Upload
     if (logoFile || signatureFile) {
       const formData = new FormData();
-
       Object.entries(requestData).forEach(([name, value]) => {
         formData.append(
           name,
           typeof value === "object" && value !== null
             ? JSON.stringify(value)
-            : String(value ?? "")
+            : String(value ?? ""),
         );
       });
-
       if (logoFile) {
         formData.append("businessLogo", logoFile);
       }
-
       if (signatureFile) {
         formData.append("signature", signatureFile);
       }
-
       requestData = formData;
     }
-
     setSaving(true);
-
     try {
       const response = await updateBusinessDetails(requestData, token);
-
       if (!response.data.status) {
-        setError(response.data.message);
+        setError(
+          response.data.message || "Unable to update business profile",
+        );
         return;
       }
-
-      onSaved(response.data.message || "Business profile updated successfully");
+      onSaved(
+        response.data.message || "Business profile updated successfully",
+      );
     } catch (error) {
       setErrors(error.response?.data?.errors || {});
-
       setError(
-        error.response?.data?.message || "Unable to update business profile"
+        error.response?.data?.message ||
+          "Unable to update business profile",
       );
     } finally {
       setSaving(false);
     }
   }
-
   // Frontend UI
   return (
     <>
@@ -982,7 +851,6 @@ function BusinessProfileEditor({
               onCountryChange={handleCountryChange}
             />
           )}
-
           {/* Business Information */}
           {section === "business" && (
             <BusinessInformationStep
@@ -996,27 +864,27 @@ function BusinessProfileEditor({
               onLogoChange={handleLogoChange}
             />
           )}
-
-          {/* Country Configuration Loading */}
+          {/* Regional Options Loading */}
           {regionalType && loadingRegional && (
-            <p className="business-profile-empty">Loading country options...</p>
+            <p className="business-profile-empty">
+              Loading country options...
+            </p>
           )}
-
-          {/* Country Configuration Error */}
+          {/* Regional Options Error */}
           {regionalType && regionalError && (
             <div className="business-profile-error">
               <p>{regionalError}</p>
-
               <button
                 type="button"
                 className="business-profile-edit-btn"
-                onClick={() => setRegionalReloadKey((previous) => previous + 1)}
+                onClick={() =>
+                  setRegionalReloadKey((previous) => previous + 1)
+                }
               >
                 Try Again
               </button>
             </div>
           )}
-
           {/* Address and Tax Information */}
           {section === "address" && validRegionalOptions && (
             <AddressTaxStep
@@ -1028,7 +896,6 @@ function BusinessProfileEditor({
               onChange={handleChange}
             />
           )}
-
           {/* Banking Information */}
           {section === "banking" && validRegionalOptions && (
             <BankingStep
@@ -1053,7 +920,6 @@ function BusinessProfileEditor({
               onVisibilityChange={handleVisibilityChange}
             />
           )}
-
           {/* Business Signature */}
           {section === "signature" && (
             <SignatureUploader
@@ -1071,14 +937,6 @@ function BusinessProfileEditor({
             />
           )}
         </fieldset>
-
-        {/* API Error */}
-        {error && (
-          <div className="business-profile-error" role="alert">
-            {error}
-          </div>
-        )}
-
         {/* Editor Actions */}
         <div className="business-profile-actions">
           <button
@@ -1089,29 +947,36 @@ function BusinessProfileEditor({
           >
             Cancel
           </button>
-
           <button
             type="submit"
             className="business-profile-save-btn"
             disabled={
               busy ||
               Boolean(
-                regionalType && (loadingRegional || !validRegionalOptions)
+                regionalType &&
+                (loadingRegional || !validRegionalOptions),
               )
             }
           >
             <FiCheck aria-hidden="true" />
-
             {saving
               ? "Saving..."
               : processingSignature
-              ? "Processing image..."
-              : "Save"}
+                ? "Processing image..."
+                : "Save"}
           </button>
         </div>
       </form>
+      {/* API Error Message */}
+      <MessageModal
+        show={Boolean(error)}
+        type="error"
+        title="Unable to save"
+        message={error}
+        confirmText="Got it"
+        onClose={() => setError("")}
+      />
     </>
   );
 }
-
 export default BusinessProfilePage;
