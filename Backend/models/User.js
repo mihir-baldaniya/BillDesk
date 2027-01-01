@@ -1,4 +1,3 @@
-// Imports
 const mongoose = require("mongoose");
 
 // User Schema
@@ -44,24 +43,11 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-
-    // Authentication Token Version
-    tokenVersion: {
-      type: Number,
-      default: 0,
-      min: 0,
-      validate: {
-        validator: Number.isSafeInteger,
-        message: "Invalid token version",
-      },
-    },
   },
   {
     timestamps: true,
   },
 );
 
-// Export User Model
 const User = mongoose.model("users", userSchema);
-
 module.exports = User;

@@ -5,13 +5,13 @@
   --bq-accent: #038650;
   --bq-accent-hover: #026e42;
 
-  /* Navigation Colors */
   --bq-nav-active: #181625;
   --bq-nav-active-text: #fefdf8;
   --bq-nav-inactive: #ffffff;
   --bq-nav-inactive-text: #51515a;
 
   /* Surface Colors */
+
   --bq-paper: #fefdf8;
   --bq-surface: #fefdf8;
   --bq-background: #f1f1ef;

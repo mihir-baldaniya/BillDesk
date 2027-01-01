@@ -1,20 +1,14 @@
 // Imports
 const Details = require("../models/Details");
 
-const { businessTypes } = require("../constants/businessTypes");
+const {
+  businessTypes,
+} = require("../constants/businessTypes");
 
 const {
   invoiceTemplates,
   defaultInvoiceTemplate,
 } = require("../constants/invoiceTemplates");
-
-const {
-  validateObject,
-  validateTemplate,
-  getAvailableInvoiceTaxModes,
-  validateInvoiceTaxSettings,
-  InvoiceInputError,
-} = require("../utils/invoiceValidation");
 
 // Allowed Invoice Preference Fields
 const allowedFields = [
@@ -26,19 +20,10 @@ const allowedFields = [
   "defaultTaxPricing",
 ];
 
-// Check Legacy Business Profile
-function isLegacyProfile(details) {
-  return (
-    details.setupStatus == null &&
-    details.schemaVersion == null
-  );
-}
-
 // Return Invoice Preference Data
 function getPreferenceData(details) {
   return {
     businessType: details.businessType,
-    countryCode: details.countryCode || "",
     invoiceTemplate: details.invoiceTemplate,
     invoicePrefix: details.invoicePrefix,
     invoicePaperSize: details.invoicePaperSize,
@@ -51,80 +36,24 @@ function getPreferenceData(details) {
   };
 }
 
-// Common Error Handling
-function handleError(resp, error, message) {
-  if (error.name === "InvoiceInputError") {
-    return resp.status(400).json({
-      status: false,
-      message: error.message,
-    });
-  }
-
-  if (error.name === "ValidationError") {
-    return resp.status(400).json({
-      status: false,
-      message: "Please provide valid invoice preferences",
-    });
-  }
-
-  if (
-    ["VersionError", "DocumentNotFoundError"].includes(error.name)
-  ) {
-    return resp.status(409).json({
-      status: false,
-      message: "Preferences have changed. Please try again",
-    });
-  }
-
-  console.error(message, error.name);
-
-  return resp.status(500).json({
-    status: false,
-    message,
-  });
-}
-
 // GET - Available Invoice Options
-async function handleInvoiceOptions(req, resp) {
-  resp.set("Cache-Control", "no-store");
-
-  try {
-    const result = await Details.findOne({
-      userId: req.user.id,
-    }).select("+taxNumber");
-
-    const availableTaxModes = result
-      ? getAvailableInvoiceTaxModes(
-          result,
-          isLegacyProfile(result),
-        )
-      : ["none"];
-
-    return resp.status(200).json({
-      status: true,
-      message: "Invoice options fetched successfully",
-      data: {
-        businessTypes,
-        invoiceTemplates,
-        defaultInvoiceTemplate,
-        paperSizes: ["A4", "58mm", "80mm"],
-        taxModes: availableTaxModes,
-        taxPricingOptions: ["inclusive", "exclusive"],
-      },
-    });
-  } catch (error) {
-    return handleError(
-      resp,
-      error,
-      "Failed to fetch invoice options",
-    );
-  }
+function handleInvoiceOptions(req, resp) {
+  return resp.status(200).json({
+    status: true,
+    message: "Invoice options fetched successfully",
+    data: {
+      businessTypes,
+      invoiceTemplates,
+      defaultInvoiceTemplate,
+      paperSizes: ["A4", "58mm", "80mm"],
+      taxModes: ["none", "cgst-sgst", "igst"],
+      taxPricingOptions: ["inclusive", "exclusive"],
+    },
+  });
 }
 
 // GET - User Invoice Preferences
 async function handleInvoicePreferencesGet(req, resp) {
-  resp.set("Cache-Control", "no-store");
-
   try {
     const result = await Details.findOne({
       userId: req.user.id,
@@ -143,51 +72,56 @@ async function handleInvoicePreferencesGet(req, resp) {
       data: getPreferenceData(result),
     });
   } catch (error) {
-    return handleError(
-      resp,
-      error,
-      "Failed to fetch invoice preferences",
-    );
+    console.error("Invoice Preferences Error:", error.name);
+
+    return resp.status(500).json({
+      status: false,
+      message: "Failed to fetch invoice preferences",
+    });
   }
 }
 
 // Common Logic - Save Invoice Preferences
 async function saveInvoicePreferences(req, resp, isSetup) {
-  resp.set("Cache-Control", "no-store");
-
   try {
     // Validate Request Body
-    validateObject(req.body, "Invalid invoice preferences");
-
-    if (Object.keys(req.body).length === 0) {
-      throw new InvoiceInputError("Provide invoice preferences");
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body) ||
+      Object.keys(req.body).length === 0
+    ) {
+      return resp.status(400).json({
+        status: false,
+        message: "Provide invoice preferences",
+      });
     }
 
+    // Validate Preference Fields
     const updates = {};
 
-    // Validate Preference Fields
     for (const [field, value] of Object.entries(req.body)) {
       if (!allowedFields.includes(field)) {
-        throw new InvoiceInputError(
-          `Invalid invoice preference field: ${field}`,
-        );
+        return resp.status(400).json({
+          status: false,
+          message: "Invalid invoice preference field",
+        });
       }
 
-      if (
-        typeof value !== "string" ||
-        !value.trim() ||
-        value.length > 100
-      ) {
-        throw new InvoiceInputError(`Invalid ${field}`);
+      if (typeof value !== "string" || !value.trim()) {
+        return resp.status(400).json({
+          status: false,
+          message: `Invalid ${field}`,
+        });
       }
 
       updates[field] = value.trim();
     }
 
-    // Find Business Profile
+    // Find User Business Profile
     const result = await Details.findOne({
       userId: req.user.id,
-    }).select("+taxNumber");
+    });
 
     if (!result) {
       return resp.status(404).json({
@@ -196,17 +130,7 @@ async function saveInvoicePreferences(req, resp, isSetup) {
       });
     }
 
-    const legacyProfile = isLegacyProfile(result);
-
-    // Check Business Setup
-    if (!legacyProfile && result.setupStatus !== "completed") {
-      return resp.status(409).json({
-        status: false,
-        message: "Please complete your business setup first",
-      });
-    }
-
-    // Check Invoice Setup
+    // Check Existing Invoice Setup
     if (isSetup && result.invoiceSetupCompleted) {
       return resp.status(409).json({
         status: false,
@@ -221,41 +145,20 @@ async function saveInvoicePreferences(req, resp, isSetup) {
       });
     }
 
-    // Validate Selected Template
-    if (Object.hasOwn(updates, "invoiceTemplate")) {
-      updates.invoiceTemplate = validateTemplate(
-        updates.invoiceTemplate,
-        result.invoiceTemplate,
-      );
-    }
-
-    // Validate Country-Specific Tax Settings
-    const taxMode =
-      updates.defaultTaxMode ?? result.defaultTaxMode;
-
-    const taxPricing =
-      updates.defaultTaxPricing ?? result.defaultTaxPricing;
-
-    validateInvoiceTaxSettings(
-      result,
-      taxMode,
-      taxPricing,
-      legacyProfile,
-    );
-
     // Complete First-Time Invoice Setup
     if (isSetup) {
       if (!updates.businessType || !updates.invoiceTemplate) {
-        throw new InvoiceInputError(
-          "Business type and invoice template are required",
-        );
+        return resp.status(400).json({
+          status: false,
+          message: "Business type and invoice template are required",
+        });
       }
 
       updates.invoiceSetupCompleted = true;
       updates.invoiceSetupCompletedAt = new Date();
     }
 
-    // Update Invoice Preferences
+    // Update and Save Invoice Preferences
     result.set(updates);
 
     await result.save();
@@ -265,14 +168,33 @@ async function saveInvoicePreferences(req, resp, isSetup) {
       message: isSetup
         ? "Invoice setup completed successfully"
         : "Invoice preferences updated successfully",
+
       data: getPreferenceData(result),
     });
   } catch (error) {
-    return handleError(
-      resp,
-      error,
-      "Failed to save invoice preferences",
-    );
+    // Handle Invalid Schema Values
+    if (error.name === "ValidationError") {
+      return resp.status(400).json({
+        status: false,
+        message: "Please provide valid invoice preferences",
+      });
+    }
+
+    // Handle Simultaneous Updates
+    if (error.name === "VersionError") {
+      return resp.status(409).json({
+        status: false,
+        message: "Preferences have changed. Please refresh and try again",
+      });
+    }
+
+    // Handle Unexpected Server Errors
+    console.error("Invoice Preferences Save Error:", error.name);
+
+    return resp.status(500).json({
+      status: false,
+      message: "Failed to save invoice preferences",
+    });
   }
 }
 
@@ -293,3 +215,10 @@ module.exports = {
   handleInvoiceSetup,
   handleInvoicePreferencesUpdate,
 };
+
+// API overview
+// Method	Endpoint	Main purpose
+// GET	/invoice/options	Get available business categories and templates
+// GET	/invoice/preferences	Get user's saved invoice preferences
+// POST	/invoice/setup	Complete first-time invoice setup
+// PUT	/invoice/preferences	Update existing invoice preferences
