@@ -374,3 +374,21 @@
     transition: none !important;
   }
 }
+
+/* Converted Expense Amount */
+.expense-display-amount {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Original Expense Amount */
+.expense-original-amount {
+  display: block;
+  margin-top: 4px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+}

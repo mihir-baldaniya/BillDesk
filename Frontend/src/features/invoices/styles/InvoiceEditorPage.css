@@ -290,3 +290,13 @@
     transition: none;
   }
 }
+/* Catalogue Currency Notice */
+.invoice-editor-currency-notice {
+  padding: 12px 16px;
+  color: var(--bq-warning);
+  background: var(--bq-warning-bg);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-sm);
+  font-size: var(--bq-font-xs);
+  line-height: 1.7;
+}

@@ -1,28 +1,87 @@
+// Imports
 import { useState } from "react";
 import { FiPackage, FiEye, FiChevronRight } from "react-icons/fi";
-
+// Components
 import ItemDetailsModal from "./ItemDetailsModal";
+// Currency Context
+import { useCurrency } from "../../../app/providers/CurrencyProvider";
+// Currency Utilities
+import {
+  formatCurrency,
+  convertCurrency,
+} from "../../../shared/utils/currency";
+// Styles
 import "../styles/ItemTable.css";
-
-function ItemTable({ items, currency = "INR", onUpdate, onDelete }) {
+// Item Table
+function ItemTable({ items = [], currency = "INR", onUpdate, onDelete }) {
+  // Global Currency Information
+  const { displayCurrency, rates, locale } = useCurrency();
+  // Selected Item
   const [selectedItem, setSelectedItem] = useState(null);
-
-  const currencyFormatter = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-  });
-
+  // Format Item Price
+  function getItemPrice(item) {
+    const amount = item.rate;
+    const sourceCurrency = item.currency;
+    if (!sourceCurrency) {
+      const originalRate = Number.isFinite(item.rate) ? String(item.rate) : "—";
+      return {
+        displayPrice: `${originalRate} (Currency unconfirmed)`,
+        originalPrice: `${originalRate} (Currency unconfirmed)`,
+        showOriginal: false,
+      };
+    }
+    const targetCurrency = displayCurrency || sourceCurrency;
+    if (!Number.isFinite(amount)) {
+      return {
+        displayPrice: "—",
+        originalPrice: "—",
+        showOriginal: false,
+      };
+    }
+    const originalPrice = formatCurrency(
+      amount,
+      sourceCurrency,
+      locale || "en-IN"
+    );
+    const convertedAmount = convertCurrency(
+      amount,
+      sourceCurrency,
+      targetCurrency,
+      rates
+    );
+    if (convertedAmount === null) {
+      return {
+        displayPrice: `${originalPrice} (${sourceCurrency})`,
+        originalPrice,
+        showOriginal: false,
+      };
+    }
+    const showOriginal = sourceCurrency !== targetCurrency;
+    const formattedPrice = formatCurrency(
+      convertedAmount,
+      targetCurrency,
+      locale || "en-IN"
+    );
+    return {
+      displayPrice: showOriginal ? `≈ ${formattedPrice}` : formattedPrice,
+      originalPrice,
+      sourceCurrency,
+      showOriginal,
+    };
+  }
+  // Update Selected Item
   function handleUpdateItem(item) {
     setSelectedItem(null);
     onUpdate(item);
   }
-
+  // Delete Selected Item
   function handleDeleteItem(item) {
     setSelectedItem(null);
     onDelete(item);
   }
-
+  // Selected Item Price
+  const selectedPrice = selectedItem ? getItemPrice(selectedItem) : null;
+  // Frontend UI
   return (
     <>
       {/* Desktop Table */}
@@ -40,112 +99,120 @@ function ItemTable({ items, currency = "INR", onUpdate, onDelete }) {
                 <th scope="col">Actions</th>
               </tr>
             </thead>
-
             <tbody>
-              {items.map((item) => (
-                <tr key={item._id}>
-                  <td>
-                    <div className="item-table-image">
-                      {item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.name}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <FiPackage size={24} />
+              {items.map((item) => {
+                const price = getItemPrice(item);
+                return (
+                  <tr key={item._id}>
+                    {/* Item Image */}
+                    <td>
+                      <div className="item-table-image">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <FiPackage size={24} aria-hidden="true" />
+                        )}
+                      </div>
+                    </td>
+                    {/* Item Name */}
+                    <td>
+                      <span className="item-table-name">{item.name}</span>
+                    </td>
+                    {/* Item Type */}
+                    <td className="item-table-type">
+                      {item.itemType === "service" ? "Service" : "Product"}
+                    </td>
+                    {/* Item Price */}
+                    <td>
+                      <div className="item-table-price">
+                        <strong>{price.displayPrice}</strong>
+                        {item.unit && <span> / {item.unit}</span>}
+                      </div>
+                      {price.showOriginal && (
+                        <small className="item-original-price">
+                          {price.originalPrice} ({price.sourceCurrency})
+                        </small>
                       )}
-                    </div>
-                  </td>
-
-                  <td>
-                    <span className="item-table-name">
-                      {item.name}
-                    </span>
-                  </td>
-
-                  <td className="item-table-type">
-                    {item.itemType === "service"
-                      ? "Service"
-                      : "Product"}
-                  </td>
-
-                  <td>
-                    <div className="item-table-price">
-                      <strong>
-                        {currencyFormatter.format(item.rate)}
-                      </strong>
-
-                      {item.unit && (
-                        <span> / {item.unit}</span>
-                      )}
-                    </div>
-                  </td>
-
-                  <td>
-                    <span className="item-table-tax">
-                      {item.taxRate ?? 0}%
-                    </span>
-                  </td>
-
-                  <td>
-                    <span className="item-table-hsn">
-                      {item.hsnSacCode || "—"}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div className="item-table-actions">
-                      <button
-                        type="button"
-                        className="item-table-view-btn"
-                        onClick={() => setSelectedItem(item)}
-                        title="View Item"
-                        aria-label={`View ${item.name}`}
-                      >
-                        <FiEye size={18} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    {/* Tax Information */}
+                    <td>
+                      <span className="item-table-tax">
+                        {item.taxRate ?? 0}%
+                      </span>
+                    </td>
+                    {/* HSN/SAC Code */}
+                    <td>
+                      <span className="item-table-hsn">
+                        {item.hsnSacCode || "—"}
+                      </span>
+                    </td>
+                    {/* Item Actions */}
+                    <td>
+                      <div className="item-table-actions">
+                        <button
+                          type="button"
+                          className="item-table-view-btn"
+                          onClick={() => setSelectedItem(item)}
+                          title="View Item"
+                          aria-label={`View ${item.name}`}
+                        >
+                          <FiEye size={18} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </div>
-
       {/* Mobile Item List */}
       <div className="item-mobile-list">
-        {items.map((item) => (
-          <button
-            key={item._id}
-            type="button"
-            className="item-mobile-row"
-            onClick={() => setSelectedItem(item)}
-            aria-label={`View details of ${item.name}`}
-          >
-            <span className="item-mobile-name">
-              {item.name}
-
-              <small className="item-mobile-meta">
-                {item.itemType === "service" ? "Service" : "Product"}
-              </small>
-            </span>
-
-            <span className="item-mobile-price">
-              {currencyFormatter.format(item.rate)}
-            </span>
-
-            <FiChevronRight className="item-mobile-arrow" />
-          </button>
-        ))}
+        {items.map((item) => {
+          const price = getItemPrice(item);
+          return (
+            <button
+              key={item._id}
+              type="button"
+              className="item-mobile-row"
+              onClick={() => setSelectedItem(item)}
+              aria-label={`View details of ${item.name}`}
+            >
+              <span className="item-mobile-name">
+                {item.name}
+                <small className="item-mobile-meta">
+                  {item.itemType === "service" ? "Service" : "Product"}
+                </small>
+              </span>
+              <span className="item-mobile-price">
+                {price.displayPrice}
+                {price.showOriginal && (
+                  <small className="item-original-price">
+                    {price.originalPrice} ({price.sourceCurrency})
+                  </small>
+                )}
+              </span>
+              <FiChevronRight
+                className="item-mobile-arrow"
+                aria-hidden="true"
+              />
+            </button>
+          );
+        })}
       </div>
-
       {/* Item Details Modal */}
       {selectedItem && (
         <ItemDetailsModal
           item={selectedItem}
-          price={currencyFormatter.format(selectedItem.rate)}
+          price={selectedPrice.originalPrice}
+          convertedPrice={
+            selectedPrice.showOriginal ? selectedPrice.displayPrice : ""
+          }
           onClose={() => setSelectedItem(null)}
           onUpdate={handleUpdateItem}
           onDelete={handleDeleteItem}
@@ -154,5 +221,4 @@ function ItemTable({ items, currency = "INR", onUpdate, onDelete }) {
     </>
   );
 }
-
 export default ItemTable;

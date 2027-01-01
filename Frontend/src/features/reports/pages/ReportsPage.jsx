@@ -39,9 +39,8 @@ function ReportsPage() {
     (option) => option.value === selectedReport,
   );
 
-  const reportType = validReport
-    ? selectedReport
-    : defaultReport; const [dateRange, setDateRange] = useState(getDefaultDateRange);
+  const reportType = validReport ? selectedReport : defaultReport;
+  const [dateRange, setDateRange] = useState(getDefaultDateRange);
   const [reportData, setReportData] = useState(null);
   const [page, setPage] = useState(1);
 
@@ -78,6 +77,7 @@ function ReportsPage() {
 
         setError(
           error.response?.data?.message ??
+          error.message ??
           "Unable to load report",
         );
       } finally {
@@ -92,7 +92,9 @@ function ReportsPage() {
     };
   }, [token, reportType, dateRange, page]);
 
+  // Change Report Type
   function handleReportChange(value) {
+    if (value === reportType && page === 1) return;
     setLoading(true);
     setSearchParams({ type: value }, { replace: true });
     setPage(1);
@@ -107,10 +109,10 @@ function ReportsPage() {
 
   // Change Page
   function handlePageChange(value) {
+    if (value === page) return;
     setLoading(true);
     setPage(value);
   }
-
   return (
     <main className="reports-page">
       {/* Page Header */}

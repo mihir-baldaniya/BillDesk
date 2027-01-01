@@ -223,3 +223,13 @@
     font-size: 13px;
   }
 }
+/* Estimated Display Currency */
+.product-details-converted {
+  color: var(--bq-muted);
+}
+
+.product-details-converted strong {
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  font-weight: 500;
+}

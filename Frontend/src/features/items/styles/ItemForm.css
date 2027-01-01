@@ -357,3 +357,54 @@
     transition: none !important;
   }
 }
+
+/* Legacy Currency Review */
+.item-currency-review {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 16px;
+  background: var(--bq-warning-bg);
+  border: 1px solid var(--bq-border);
+  border-radius: var(--bq-radius-md);
+}
+
+.item-currency-review h3 {
+  margin: 0;
+  color: var(--bq-primary);
+  font-size: var(--bq-font-base);
+  font-weight: 600;
+}
+
+.item-currency-review p {
+  margin: 0;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-sm);
+  line-height: 1.6;
+}
+
+/* Currency Confirmation */
+.item-currency-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--bq-text);
+  font-size: var(--bq-font-xs);
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.item-currency-confirmation input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--bq-primary);
+}
+
+/* Read Only Currency */
+.item-form-group input[readonly] {
+  background: var(--bq-hover);
+  cursor: default;
+}

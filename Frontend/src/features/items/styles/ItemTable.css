@@ -714,3 +714,17 @@
 .item-table-view-btn:hover {
   background: #dceaf2;
 }
+/* Original Item Price */
+.item-original-price {
+  display: block;
+  margin-top: 4px;
+  color: var(--bq-muted);
+  font-size: var(--bq-font-xs);
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.item-mobile-price .item-original-price {
+  text-align: right;
+}

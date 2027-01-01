@@ -44,6 +44,9 @@ import {
 import { validateAddressTax } from "../utils/taxValidation";
 import { validateBankingInformation } from "../utils/bankingValidation";
 // Styles
+import "../styles/BusinessSetupLayout.css";
+import "../styles/BusinessSetupPage.css";
+import "../styles/BusinessSetupSteps.css";
 import "../styles/LegacyBusinessMigration.css";
 // Migration Steps
 const migrationSteps = [
@@ -81,7 +84,7 @@ function LegacyBusinessMigration({ details, options, token, onSaved }) {
   );
   const [banking, setBanking] = useState(() => createMigrationBanking(details));
   // Existing Banking Information
-  const [savedBank] = useState(() => createMigrationSavedBank(details));
+  const [savedBank, setSavedBank] = useState(() => createMigrationSavedBank(details));
   const [resetBankDetails, setResetBankDetails] = useState(false);
   const [legacyBankCodeAction, setLegacyBankCodeAction] = useState("");
   // Terms and Migration Confirmation
@@ -135,12 +138,25 @@ function LegacyBusinessMigration({ details, options, token, onSaved }) {
     }));
     setError("");
   }
-  // Start Profile Migration
-  function handleStart() {
-    setStarted(true);
+  // Restore Latest Saved Profile Data
+  function resetMigrationForm() {
+    setConfiguration(createMigrationConfiguration(options, details));
+    setBusiness(createMigrationBusiness(options, details));
+    setAddressTax(createMigrationAddressTax(details));
+    setBanking(createMigrationBanking(details));
+    setSavedBank(createMigrationSavedBank(details));
+    setResetBankDetails(false);
+    setLegacyBankCodeAction("");
+    setConfirmed(false);
+    setAcceptedTermsVersion(existingTermsAccepted ? termsVersion : "");
     setCurrentStep(1);
     setErrors({});
     setError("");
+  }
+  // Start Profile Migration
+  function handleStart() {
+    resetMigrationForm();
+    setStarted(true);
   }
   // Update Business Configuration
   function handleConfigurationChange(name, value) {
@@ -331,18 +347,8 @@ function LegacyBusinessMigration({ details, options, token, onSaved }) {
       setConfirming(false);
     }
     if (!accepted) return;
-    setConfiguration(createMigrationConfiguration(options, details));
-    setBusiness(createMigrationBusiness(options, details));
-    setAddressTax(createMigrationAddressTax(details));
-    setBanking(createMigrationBanking(details));
-    setResetBankDetails(false);
-    setLegacyBankCodeAction("");
-    setConfirmed(false);
-    setAcceptedTermsVersion(existingTermsAccepted ? termsVersion : "");
+    resetMigrationForm();
     setStarted(false);
-    setCurrentStep(1);
-    setErrors({});
-    setError("");
   }
   // Complete Business Profile Migration
   async function handleMigration() {

@@ -113,7 +113,7 @@ function ExpensesPage() {
 
         setError(
           error.response?.data?.message ??
-            "Unable to load expenses",
+          "Unable to load expenses",
         );
       } finally {
         if (active) setLoading(false);
@@ -270,7 +270,7 @@ function ExpensesPage() {
     } catch (error) {
       setFormError(
         error.response?.data?.message ??
-          "Unable to add expense",
+        "Unable to add expense",
       );
     } finally {
       setSaving(false);
@@ -321,7 +321,7 @@ function ExpensesPage() {
     } catch (error) {
       setConfirmError(
         error.response?.data?.message ??
-          "Unable to complete action",
+        "Unable to complete action",
       );
     } finally {
       setSaving(false);
@@ -333,10 +333,10 @@ function ExpensesPage() {
 
   const hasFilters = Boolean(
     search.trim() +
-      category +
-      paymentMethod +
-      startDate +
-      endDate,
+    category +
+    paymentMethod +
+    startDate +
+    endDate,
   );
 
   const emptyTitle = hasFilters
@@ -650,7 +650,11 @@ function ExpensesPage() {
           key={formSession.expense?._id ?? "new"}
           show={confirmation === null}
           expense={formSession.expense}
-          currency={currency}
+          currency={
+            formSession.expense
+              ? formSession.expense.currency ?? ""
+              : currency
+          }
           saving={saving}
           error={formError}
           onClose={handleCloseForm}

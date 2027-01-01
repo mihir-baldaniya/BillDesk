@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { FiEdit2, FiCheck, FiBriefcase } from "react-icons/fi";
 import axios from "axios";
+import { useReducedMotion } from "motion/react";
+import Lenis from "lenis";
 // Global Confirmation
 import { useConfirm } from "../../../app/providers/ConfirmProvider";
 import MessageModal from "../../../shared/components/MessageModal";
@@ -42,8 +44,11 @@ import {
 import { validateAddressTax } from "../utils/taxValidation";
 import { validateBankingInformation } from "../utils/bankingValidation";
 // Styles
-import "../styles/BusinessProfilePage.css";
+import "lenis/dist/lenis.css";
+import "../styles/BusinessSetupLayout.css";
+import "../styles/BusinessSetupPage.css";
 import "../styles/BusinessSetupSteps.css";
+import "../styles/BusinessProfilePage.css";
 // Business Profile Sections
 const profileSections = [
   {
@@ -114,18 +119,55 @@ const profileSections = [
     ],
   },
 ];
+// Step-by-Step Profile Editing
+const profileWizardSteps = [
+  { key: "configuration", title: "Business configuration" },
+  { key: "business", title: "Business information" },
+  { key: "address", title: "Address and tax information" },
+  { key: "banking", title: "Banking information" },
+  { key: "signature", title: "Business signature" },
+];
 function BusinessProfilePage() {
   const { user, token, refreshBusinessStatus } = useOutletContext();
+  const reduceMotion = useReducedMotion();
   // Profile Information
   const [details, setDetails] = useState(null);
   const [options, setOptions] = useState(null);
   // Page States
   const [loading, setLoading] = useState(true);
   const [editingSection, setEditingSection] = useState("");
+  const [wizardStep, setWizardStep] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   // Response Messages
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // Smooth Page Scrolling
+  const canSmoothScroll =
+    Boolean(details && options) &&
+    !loading &&
+    !error &&
+    !notice &&
+    !editingSection &&
+    wizardStep === null &&
+    details?.isLegacyProfile !== true;
+  useEffect(() => {
+    if (reduceMotion || !canSmoothScroll) return;
+    const lenis = new Lenis({
+      autoRaf: true,
+      smoothWheel: true,
+      lerp: 0.075,
+      wheelMultiplier: 0.7,
+      syncTouch: false,
+      prevent: (node) =>
+        document.body.classList.contains("modal-open") ||
+        Boolean(
+          node.closest?.(
+            ".modal, [data-lenis-prevent], textarea, select, [role='listbox']",
+          ),
+        ),
+    });
+    return () => lenis.destroy();
+  }, [reduceMotion, canSmoothScroll]);
   // Load Business Profile
   useEffect(() => {
     const controller = new AbortController();
@@ -182,6 +224,31 @@ function BusinessProfilePage() {
     setReloadKey((previous) => previous + 1);
     refreshBusinessStatus?.().catch(() => {});
   }
+  // Edit All Business Information
+  function handleStartWizard() {
+    if (editingSection) return;
+    setNotice("");
+    setWizardStep(0);
+  }
+  function handleCloseWizard() {
+    setWizardStep(null);
+  }
+  function handleWizardBack() {
+    setWizardStep((previous) => Math.max(previous - 1, 0));
+  }
+  function handleWizardSaved(message, changed = true) {
+    if (wizardStep === profileWizardSteps.length - 1) {
+      setWizardStep(null);
+      setNotice(message || "Business profile review completed successfully");
+    } else {
+      setWizardStep((previous) => previous + 1);
+    }
+    if (changed) {
+      setLoading(true);
+      setReloadKey((previous) => previous + 1);
+      refreshBusinessStatus?.().catch(() => {});
+    }
+  }
   // Loading State
   if (loading) {
     return (
@@ -215,6 +282,47 @@ function BusinessProfilePage() {
     !isLegacyProfile &&
     details.setupStatus === "completed" &&
     termsAccepted;
+  // Step-by-Step Profile Editor
+  if (wizardStep !== null && canEdit) {
+    const step = profileWizardSteps[wizardStep];
+    const lastStep = wizardStep === profileWizardSteps.length - 1;
+    return (
+      <>
+        <main className="business-profile-page">
+          <div className="business-profile-container">
+            <header className="business-profile-heading">
+              <h1>Edit all information</h1>
+              <p>
+                Changes are saved at each step. Cancelling discards only
+                unsaved changes in the current step.
+              </p>
+            </header>
+            <section className="business-profile-card">
+              <div className="business-profile-section-header">
+                <h3>{step.title}</h3>
+                <span className="business-field-hint">
+                  Step {wizardStep + 1} of {profileWizardSteps.length}
+                </span>
+              </div>
+              <BusinessProfileEditor
+                key={step.key}
+                section={step.key}
+                details={details}
+                options={options}
+                token={token}
+                onCancel={handleCloseWizard}
+                onSaved={handleWizardSaved}
+                onBack={wizardStep > 0 ? handleWizardBack : undefined}
+                wizardSaveText={
+                  lastStep ? "Save and finish" : "Save and continue"
+                }
+              />
+            </section>
+          </div>
+        </main>
+      </>
+    );
+  }
   // Frontend UI
   return (
     <>
@@ -224,6 +332,17 @@ function BusinessProfilePage() {
           <header className="business-profile-heading">
             <h1>My business profile</h1>
             <p>Manage your business information and billing preferences.</p>
+            {canEdit && (
+              <button
+                type="button"
+                className="business-profile-edit-btn"
+                disabled={Boolean(editingSection)}
+                onClick={handleStartWizard}
+              >
+                <FiEdit2 aria-hidden="true" />
+                Edit all information
+              </button>
+            )}
           </header>
           {/* Legacy Profile Migration */}
           {isLegacyProfile && (
@@ -507,12 +626,15 @@ function BusinessProfileEditor({
   token,
   onCancel,
   onSaved,
+  onBack,
+  wizardSaveText = "",
 }) {
   const confirm = useConfirm();
   // Editable Information
   const [data, setData] = useState(() =>
     createSectionData(section, details, options),
   );
+  const [initialData] = useState(data);
   // Image States
   const [logoFile, setLogoFile] = useState(null);
   const [signatureFile, setSignatureFile] = useState(null);
@@ -530,7 +652,15 @@ function BusinessProfileEditor({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
-  const busy = saving || processingSignature || confirmingCountry;
+  const [confirmingNavigation, setConfirmingNavigation] = useState(false);
+  const busy =
+    saving || processingSignature || confirmingCountry || confirmingNavigation;
+  const wizardMode = Boolean(wizardSaveText);
+  const wizardDirty =
+    wizardMode &&
+    (Boolean(logoFile || signatureFile) ||
+      resetBankDetails ||
+      JSON.stringify(data) !== JSON.stringify(initialData));
   const regionalType =
     section === "address"
       ? "taxOptions"
@@ -776,10 +906,34 @@ function BusinessProfileEditor({
       },
     };
   }
+  // Navigate Without Saving the Current Step
+  async function handleWizardNavigation(action) {
+    if (busy) return;
+    if (wizardDirty) {
+      setConfirmingNavigation(true);
+      try {
+        const accepted = await confirm({
+          type: "warning",
+          title: "Discard unsaved changes?",
+          message: "Previously saved steps will remain unchanged.",
+          confirmText: "Discard changes",
+          cancelText: "Continue editing",
+        });
+        if (!accepted) return;
+      } finally {
+        setConfirmingNavigation(false);
+      }
+    }
+    action();
+  }
   // Save Business Profile
   async function handleSave(event) {
     event.preventDefault();
     if (busy) return;
+    if (wizardMode && !wizardDirty) {
+      onSaved("", false);
+      return;
+    }
     if (regionalType && !validRegionalOptions) {
       setError("Please load the country options first");
       return;
@@ -942,17 +1096,30 @@ function BusinessProfileEditor({
           <button
             type="button"
             className="business-profile-cancel-btn"
-            onClick={onCancel}
+            onClick={
+              wizardMode ? () => handleWizardNavigation(onCancel) : onCancel
+            }
             disabled={busy}
           >
             Cancel
           </button>
+          {onBack && (
+            <button
+              type="button"
+              className="business-profile-cancel-btn"
+              onClick={() => handleWizardNavigation(onBack)}
+              disabled={busy}
+            >
+              Back
+            </button>
+          )}
           <button
             type="submit"
             className="business-profile-save-btn"
             disabled={
               busy ||
               Boolean(
+                (!wizardMode || wizardDirty) &&
                 regionalType &&
                 (loadingRegional || !validRegionalOptions),
               )
@@ -963,7 +1130,13 @@ function BusinessProfileEditor({
               ? "Saving..."
               : processingSignature
                 ? "Processing image..."
-                : "Save"}
+                : wizardMode
+                  ? wizardDirty
+                    ? wizardSaveText
+                    : wizardSaveText === "Save and finish"
+                      ? "Finish"
+                      : "Continue"
+                  : "Save"}
           </button>
         </div>
       </form>

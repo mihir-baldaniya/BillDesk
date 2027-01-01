@@ -1,12 +1,12 @@
 // Imports
 import { useEffect, useRef, useState } from "react";
 import { FiImage, FiUpload, FiTrash2 } from "react-icons/fi";
-
 // Components
 import LogoCropModal from "./LogoCropModal";
-
 // Validation
 import { validateBusinessLogo } from "../utils/businessValidation";
+// Styles
+import "../styles/BusinessSetupPage.css";
 
 function LogoUploader({
   logoFile = null,
@@ -15,85 +15,63 @@ function LogoUploader({
   error = "",
   onChange,
 }) {
-  // File Input Reference
   const fileInput = useRef(null);
-
   // Logo States
   const [selectedFile, setSelectedFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState("");
   const [uploadError, setUploadError] = useState("");
-
   // Prepare Logo Preview
   useEffect(() => {
     if (!logoFile) {
       setLogoPreview("");
       return;
     }
-
     const imageUrl = URL.createObjectURL(logoFile);
-
     setLogoPreview(imageUrl);
-
-    return () => {
-      URL.revokeObjectURL(imageUrl);
-    };
+    return () => URL.revokeObjectURL(imageUrl);
   }, [logoFile]);
-
   const businessLogo = logoPreview || savedLogo;
-
   // Open File Selection
   function handleChooseFile() {
+    if (loading) return;
     fileInput.current?.click();
   }
-
   // Validate Selected Logo
   function handleFileChange(event) {
     const file = event.target.files?.[0];
-
     event.target.value = "";
-
     if (!file) return;
-
     const validationError = validateBusinessLogo(file);
-
     if (validationError) {
       setUploadError(validationError);
       return;
     }
-
     setUploadError("");
     setSelectedFile(file);
   }
-
   // Confirm Cropped Logo
   function handleConfirmLogo(file) {
     onChange(file);
-
     setSelectedFile(null);
     setUploadError("");
   }
-
-  // Remove Newly Selected Logo
+  // Remove Selected Logo
   function handleRemoveLogo() {
     onChange(null);
-
     setUploadError("");
   }
-
   // Frontend UI
   return (
     <>
       <section className="business-setup-card">
         <div className="business-step-card-heading">
           <div className="business-step-icon">
-            <FiImage />
+            <FiImage aria-hidden="true" />
           </div>
-
           <h3>Business logo</h3>
         </div>
-
+        {/* Logo Preview */}
         <div className="business-step-logo-section">
-          {/* Logo Preview */}
           <button
             type="button"
             className="business-step-logo-preview"
@@ -102,16 +80,11 @@ function LogoUploader({
             aria-label="Choose business logo"
           >
             {businessLogo ? (
-              <img
-                src={businessLogo}
-                alt="Business logo"
-              />
+              <img src={businessLogo} alt="Business logo" />
             ) : (
-              <FiImage />
+              <FiImage aria-hidden="true" />
             )}
           </button>
-
-          {/* Hidden File Input */}
           <input
             ref={fileInput}
             type="file"
@@ -120,19 +93,15 @@ function LogoUploader({
             disabled={loading}
             hidden
           />
-
           {/* Upload Information */}
           <div className="business-step-logo-info">
             <h4>Add your logo</h4>
-
             <p>JPG, PNG or WEBP. Maximum file size 20 MB.</p>
-
             {logoFile && (
               <p>
                 Optimized size: {(logoFile.size / 1000).toFixed(1)} KB
               </p>
             )}
-
             <div className="business-step-logo-actions">
               <button
                 type="button"
@@ -140,13 +109,9 @@ function LogoUploader({
                 onClick={handleChooseFile}
                 disabled={loading}
               >
-                <FiUpload />
-
-                {businessLogo
-                  ? "Change logo"
-                  : "Choose logo"}
+                <FiUpload aria-hidden="true" />
+                {businessLogo ? "Change logo" : "Choose logo"}
               </button>
-
               {logoFile && (
                 <button
                   type="button"
@@ -156,21 +121,19 @@ function LogoUploader({
                   title="Remove selected logo"
                   aria-label="Remove selected logo"
                 >
-                  <FiTrash2 />
+                  <FiTrash2 aria-hidden="true" />
                 </button>
               )}
             </div>
           </div>
         </div>
-
         {(uploadError || error) && (
           <small className="business-field-error" role="alert">
             {uploadError || error}
           </small>
         )}
       </section>
-
-      {/* Logo Editing Modal */}
+      {/* Logo Crop Modal */}
       {selectedFile && (
         <LogoCropModal
           file={selectedFile}

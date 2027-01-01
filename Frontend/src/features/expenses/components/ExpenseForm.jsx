@@ -1,16 +1,48 @@
+// Imports
 import { useState } from "react";
 import { Offcanvas } from "react-bootstrap";
 import { FiX, FiPlus, FiCheck } from "react-icons/fi";
-
+// Expense Options
 import {
   expenseCategories,
   expensePaymentMethods,
 } from "../constants/expenseOptions";
-
+// Utilities
 import { getExpenseAmount } from "../utils/expenseFormat";
-
+import { getCurrencyDecimals } from "../../../shared/utils/currency";
+// Styles
 import "../styles/ExpenseForm.css";
-
+// Get Today's Local Date
+function getToday() {
+  const date = new Date();
+  return new Date(
+    date.getTime() - date.getTimezoneOffset() * 60000,
+  )
+    .toISOString()
+    .slice(0, 10);
+}
+// Validate Expense Amount
+function validateAmount(amount, currency) {
+  const value = String(amount).trim();
+  if (!/^\d+(\.\d+)?$/.test(value)) {
+    return "Please enter a valid expense amount";
+  }
+  const decimals = getCurrencyDecimals(currency);
+  const [whole, fraction = ""] = value.split(".");
+  if (fraction.length > decimals) {
+    return decimals === 0
+      ? `${currency} does not support decimal amounts`
+      : `Amount cannot exceed ${decimals} decimal places`;
+  }
+  const minorAmount = Number(
+    whole + fraction.padEnd(decimals, "0"),
+  );
+  if (!Number.isSafeInteger(minorAmount) || minorAmount <= 0) {
+    return "Please enter a valid amount greater than zero";
+  }
+  return "";
+}
+// Expense Form
 function ExpenseForm({
   show,
   expense = null,
@@ -20,109 +52,97 @@ function ExpenseForm({
   onClose,
   onSubmit,
 }) {
-  // Check Whether Form is for Add or Update
-  const isUpdate = expense !== null;
-
-  // Get Today's Local Date
-  const date = new Date();
-
-  const today = new Date(
-    date.getTime() - date.getTimezoneOffset() * 60000,
-  )
-    .toISOString()
-    .slice(0, 10);
-
-  // Default Form Settings
-  let formTitle = "New Expense";
-  let buttonText = "Add Expense";
-  let formDescription = "Record a new expense for your business.";
-  let expenseCurrency = currency;
-  let SubmitIcon = FiPlus;
-
-  // Default Form Data for New Expense
-  let initialData = {
-    title: "",
-    amount: "",
-    expenseDate: today,
-    category: "Rent",
-    paymentMethod: "",
-    note: "",
-  };
-
-  // Load Existing Expense Data for Update
-  if (isUpdate) {
-    formTitle = "Update Expense";
-    buttonText = "Save Changes";
-    formDescription = "Update your business expense information.";
-    expenseCurrency = expense.currency;
-    SubmitIcon = FiCheck;
-
-    initialData = {
-      title: expense.title,
-
-      amount: String(
-        getExpenseAmount(expense.amount, expense.currency),
-      ),
-
-      expenseDate: expense.expenseDate.slice(0, 10),
-
-      category: expense.category,
-      paymentMethod: expense.paymentMethod,
-      note: expense.note ?? "",
-    };
-  }
-
-  // Store Expense Form Data
-  const [formData, setFormData] = useState(initialData);
-
-  // Change Button Text While Saving
-  if (saving) {
-    buttonText = "Saving...";
-  }
-
-  // Disable Submit While Saving or Currency is Missing
-  let disableSubmit = saving;
-
-  if (expenseCurrency === "") {
-    disableSubmit = true;
-  }
-
-  // Update Form Data When User Changes Any Field
+  const isUpdate = Boolean(expense);
+  // Preserve Original Expense Currency
+  const [expenseCurrency] = useState(
+    () => (isUpdate ? expense.currency || "" : currency),
+  );
+  const [formError, setFormError] = useState("");
+  // Expense Form Data
+  const [formData, setFormData] = useState(() => ({
+    title: expense?.title || "",
+    amount:
+      isUpdate &&
+      expenseCurrency &&
+      Number.isSafeInteger(expense.amount)
+        ? String(
+            getExpenseAmount(expense.amount, expenseCurrency),
+          )
+        : "",
+    expenseDate: expense?.expenseDate?.slice(0, 10) || getToday(),
+    category: expense?.category || "Rent",
+    paymentMethod: expense?.paymentMethod || "",
+    note: expense?.note || "",
+  }));
+  // Form Configuration
+  const formTitle = isUpdate ? "Update Expense" : "New Expense";
+  const formDescription = isUpdate
+    ? "Update your business expense information."
+    : "Record a new expense for your business.";
+  const buttonText = saving
+    ? "Saving..."
+    : isUpdate
+      ? "Save Changes"
+      : "Add Expense";
+  const SubmitIcon = isUpdate ? FiCheck : FiPlus;
+  // Validate Active Currency
+  const currencyChanged =
+    !isUpdate && expenseCurrency !== currency;
+  const currencyError = !expenseCurrency
+    ? "Expense currency is not available"
+    : currencyChanged
+      ? "Business currency has changed. Please reopen the expense form."
+      : "";
+  const disableSubmit = saving || Boolean(currencyError);
+  // Update Form Fields
   function handleChange(event) {
     const { name, value } = event.target;
-
     setFormData((previous) => ({
       ...previous,
       [name]: value,
     }));
+    setFormError("");
   }
-
-  // Prevent Closing the Form While Saving
+  // Close Expense Form
   function handleClose() {
-    if (saving) {
-      return;
-    }
-
+    if (saving) return;
     onClose();
   }
-
-  // Send Form Data to Parent Component
+  // Submit Expense
   function handleSubmit(event) {
     event.preventDefault();
-
-    if (disableSubmit) {
+    if (disableSubmit) return;
+    setFormError("");
+    if (!formData.title.trim()) {
+      setFormError("Expense title is required");
       return;
     }
-
+    const amountError = validateAmount(
+      formData.amount,
+      expenseCurrency,
+    );
+    if (amountError) {
+      setFormError(amountError);
+      return;
+    }
+    if (!expenseCategories.includes(formData.category)) {
+      setFormError("Please select a valid expense category");
+      return;
+    }
+    if (!expensePaymentMethods.includes(formData.paymentMethod)) {
+      setFormError("Please select a valid payment method");
+      return;
+    }
     const data = {
       ...formData,
       title: formData.title.trim(),
+      amount: String(formData.amount).trim(),
       note: formData.note.trim(),
+      expectedCurrency: expenseCurrency,
     };
-
     onSubmit(data);
   }
-
+  // Frontend UI
   return (
     <>
       <Offcanvas
@@ -130,17 +150,15 @@ function ExpenseForm({
         onHide={handleClose}
         placement="bottom"
         backdrop={saving ? "static" : true}
-        keyboard={saving === false}
+        keyboard={!saving}
         className="expense-form-sheet"
         aria-labelledby="expense-form-title"
       >
         {/* Form Header */}
         <div className="expense-form-header">
           <div className="expense-form-handle" />
-
           <div className="expense-form-heading">
             <h2 id="expense-form-title">{formTitle}</h2>
-
             <button
               type="button"
               className="expense-form-close"
@@ -148,13 +166,11 @@ function ExpenseForm({
               disabled={saving}
               aria-label="Close expense form"
             >
-              <FiX size={20} />
+              <FiX size={20} aria-hidden="true" />
             </button>
           </div>
-
           <p>{formDescription}</p>
         </div>
-
         {/* Expense Form */}
         <form className="expense-form" onSubmit={handleSubmit}>
           <Offcanvas.Body className="expense-form-body">
@@ -164,7 +180,6 @@ function ExpenseForm({
                 <label htmlFor="expense-title">
                   Expense Title <span>*</span>
                 </label>
-
                 <input
                   id="expense-title"
                   type="text"
@@ -175,14 +190,12 @@ function ExpenseForm({
                   required
                 />
               </div>
-
               {/* Amount and Date */}
               <div className="expense-form-grid">
                 <div className="expense-form-group">
                   <label htmlFor="expense-amount">
-                    Amount ({expenseCurrency}) <span>*</span>
+                    Amount ({expenseCurrency || "—"}) <span>*</span>
                   </label>
-
                   <input
                     id="expense-amount"
                     type="text"
@@ -192,15 +205,14 @@ function ExpenseForm({
                     value={formData.amount}
                     onChange={handleChange}
                     placeholder="0.00"
+                    disabled={Boolean(currencyError)}
                     required
                   />
                 </div>
-
                 <div className="expense-form-group">
                   <label htmlFor="expense-date">
                     Expense Date <span>*</span>
                   </label>
-
                   <input
                     id="expense-date"
                     type="date"
@@ -211,14 +223,12 @@ function ExpenseForm({
                   />
                 </div>
               </div>
-
               {/* Category and Payment Method */}
               <div className="expense-form-grid">
                 <div className="expense-form-group">
                   <label htmlFor="expense-category">
                     Category <span>*</span>
                   </label>
-
                   <select
                     id="expense-category"
                     name="category"
@@ -233,12 +243,10 @@ function ExpenseForm({
                     ))}
                   </select>
                 </div>
-
                 <div className="expense-form-group">
                   <label htmlFor="expense-payment">
                     Payment Method <span>*</span>
                   </label>
-
                   <select
                     id="expense-payment"
                     name="paymentMethod"
@@ -249,7 +257,6 @@ function ExpenseForm({
                     <option value="" disabled>
                       Select payment method
                     </option>
-
                     {expensePaymentMethods.map((method) => (
                       <option key={method} value={method}>
                         {method}
@@ -258,13 +265,11 @@ function ExpenseForm({
                   </select>
                 </div>
               </div>
-
               {/* Additional Note */}
               <div className="expense-form-group">
                 <label htmlFor="expense-note">
                   Note (Optional)
                 </label>
-
                 <textarea
                   id="expense-note"
                   name="note"
@@ -275,15 +280,13 @@ function ExpenseForm({
                 />
               </div>
             </fieldset>
-
-            {/* Display Error Message */}
-            {error && (
+            {/* Error Message */}
+            {(currencyError || formError || error) && (
               <div className="expense-form-error" role="alert">
-                {error}
+                {currencyError || formError || error}
               </div>
             )}
           </Offcanvas.Body>
-
           {/* Submit Button */}
           <div className="expense-form-footer">
             <button
@@ -294,9 +297,8 @@ function ExpenseForm({
               {saving ? (
                 <span className="expense-form-spinner" />
               ) : (
-                <SubmitIcon />
+                <SubmitIcon aria-hidden="true" />
               )}
-
               {buttonText}
             </button>
           </div>
@@ -305,5 +307,4 @@ function ExpenseForm({
     </>
   );
 }
-
 export default ExpenseForm;
