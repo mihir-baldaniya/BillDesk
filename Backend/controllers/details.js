@@ -555,6 +555,11 @@ async function saveDetails(req, result) {
 
 // Common Error Handling
 function handleError(resp, error) {
+  // Temporary Debugging
+  console.error("Error Name:", error.name);
+  console.error("Error Message:", error.message);
+  console.error("Error Code:", error.code);
+  console.error("Error Stack:", error.stack);
   if (
     error instanceof DetailsError ||
     error instanceof CloudinaryServiceError
@@ -844,7 +849,6 @@ async function handleSetupMigrate(req, resp) {
 }
 // Execute Authorized Business Operation
 // Handle Authenticated Business Requests
-// Handle Authenticated Business Requests
 async function handleRequest(req, resp, callback) {
   resp.set("Cache-Control", "no-store");
 
@@ -928,7 +932,7 @@ async function handleDetailsStatus(req, resp) {
         businessName: result?.businessName || "",
 
         businessLogo: getImageUrl(result?.businessLogo),
-      
+
         // Currency and Regional Preferences
         businessType: result?.businessType || "",
         countryCode: result?.countryCode || "",

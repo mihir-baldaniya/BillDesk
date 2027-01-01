@@ -755,7 +755,7 @@ async function handleExpenseReport(req, resp) {
 
     const total = report.pagination[0]?.total ?? 0;
 
-    return sendReport(resp, context, "Expense", {
+    return await  sendReport(resp, context, "Expense", {
       dateRange,
       summary,
       categories,
@@ -763,10 +763,13 @@ async function handleExpenseReport(req, resp) {
       pagination: getPagination(page, total, limit),
     });
   } catch (error) {
-    return handleReportError(resp, error, "Expense");
+    console.error("Expense Report Error:", error.name);
+    return resp.status(500).json({
+      status: false,
+      message: "Unable to fetch expense report",
+    });
   }
 }
-
 // Export Controllers
 module.exports = {
   handleSalesReport,
@@ -778,3 +781,14 @@ module.exports = {
   handleTaxReport,
   handleExpenseReport
 };
+
+
+// Report	API endpoint	Purpose
+// Sales Report	/reports/sales	Total sales, invoices, discounts aur tax
+// Payment Report	/reports/payments	Received payments aur payment methods
+// Outstanding Report	/reports/outstanding	Pending customer payments
+// Overdue Report	/reports/overdue	Due date cross kar chuke unpaid invoices
+// Client Report	/reports/clients	Customer-wise sales aur pending amounts
+// Product Report	/reports/products	Product-wise sales aur sold quantity
+// Tax Report	/reports/tax	Taxable amount, CGST, SGST aur IGST
+// Expense Report	/reports/expenses	Business expenses aur category-wise spending

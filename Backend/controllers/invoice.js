@@ -97,53 +97,59 @@ function handleError(resp, error, message) {
 }
 
 // POST - Create Invoice
+// POST - Create Invoice
 async function handleInvoiceInsert(req, resp) {
   resp.set("Cache-Control", "no-store");
-
   try {
     const userId = req.user.id;
-
-    validateInvoiceBody(req.body);
-
-    const body = { ...req.body };
+    validateObject(req.body, "Invalid invoice information");
+    const { expectedCurrency, ...body } = req.body;
+    validateInvoiceBody(body);
     const invoiceDate = validateDate(body.invoiceDate, "invoice date");
-
+    // Find Business Profile
     const details = await Details.findOne({ userId }).select(
       "+phone +email +address +taxLabel +taxNumber " +
       "+upiId +bankName +accountNumber +ifscSwiftCode +signature",
     );
-
     if (!details) {
       return resp.status(404).json({
         status: false,
         message: "Please complete your business profile first",
       });
     }
-
     if (!details.invoiceSetupCompleted) {
       return resp.status(409).json({
         status: false,
         message: "Please complete invoice setup first",
       });
     }
-
+    // Validate Original Invoice Currency
+    if (!details.defaultCurrency) {
+      throw new InvoiceInputError("Business currency is not configured");
+    }
+    if (
+      expectedCurrency !== undefined &&
+      expectedCurrency !== details.defaultCurrency
+    ) {
+      return resp.status(409).json({
+        status: false,
+        message: "Business currency has changed. Please refresh the invoice and try again",
+      });
+    }
     const business = getBusinessType(details.businessType);
-
     const documentLabel =
       details.documentLabel === "Custom"
         ? details.customLabel
         : details.documentLabel;
-
+    // Resolve Invoice Template
     let template = details.invoiceTemplate ?? defaultInvoiceTemplate;
-
     if (template === "elegant") {
       template = "plain";
-
       if (body.template === "elegant") {
         body.template = "plain";
       }
     }
-
+    // Create Invoice Snapshot
     const result = new Invoice({
       userId,
       businessType: details.businessType,
@@ -160,11 +166,9 @@ async function handleInvoiceInsert(req, resp) {
       paymentInfo: getPaymentInfo(details),
       signature: details.signature,
     });
-
+    // Validate and Calculate Invoice
     await applyInvoiceChanges(result, body, business, userId);
-
     result.status = "draft";
-
     await result.validate({
       pathsToSkip: [
         "invoiceNumber",
@@ -173,16 +177,13 @@ async function handleInvoiceInsert(req, resp) {
         "invoiceSequence",
       ],
     });
-
+    // Generate Invoice Number
     const invoiceIdentity = await generateInvoiceNumber(
       invoiceDate.getUTCFullYear(),
       details.invoicePrefix,
     );
-
     result.set(invoiceIdentity);
-
     await result.save();
-
     return resp.status(201).json({
       status: true,
       message: "Invoice created successfully",
@@ -342,42 +343,50 @@ async function handleInvoiceGet(req, resp) {
 }
 
 // PUT - Update Draft Invoice
+// PUT - Update Draft Invoice
 async function handleInvoiceUpdate(req, resp) {
   resp.set("Cache-Control", "no-store");
-
   try {
     const userId = req.user.id;
     const invoiceId = getInvoiceId(req);
-
-    validateInvoiceBody(req.body);
-
+    validateObject(req.body, "Invalid invoice information");
+    const { expectedCurrency, ...body } = req.body;
+    validateInvoiceBody(body);
+    // Find Existing Invoice
     const result = await Invoice.findOne({
       _id: invoiceId,
       userId,
     });
-
     if (!result) {
       return resp.status(404).json({
         status: false,
         message: "Invoice not found",
       });
     }
-
     if (result.status !== "draft") {
       return resp.status(409).json({
         status: false,
         message: "Only draft invoices can be edited",
       });
     }
-
+    // Preserve Original Invoice Currency
+    if (!result.currency) {
+      throw new InvoiceInputError("Original invoice currency is not available");
+    }
+    if (
+      expectedCurrency !== undefined &&
+      expectedCurrency !== result.currency
+    ) {
+      return resp.status(409).json({
+        status: false,
+        message: "Invoice currency does not match. Please refresh and try again",
+      });
+    }
     const business = getBusinessType(result.businessType);
-
-    await applyInvoiceChanges(result, req.body, business, userId);
-
+    // Validate and Update Invoice
+    await applyInvoiceChanges(result, body, business, userId);
     result.status = "draft";
-
     await result.save();
-
     return resp.status(200).json({
       status: true,
       message: "Invoice updated successfully",
@@ -387,7 +396,6 @@ async function handleInvoiceUpdate(req, resp) {
     return handleError(resp, error, "Failed to update invoice");
   }
 }
-
 // Validate Invoice Before Issue
 function validateInvoiceIssue(invoice) {
   if (invoice.items.length === 0) {

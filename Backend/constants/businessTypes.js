@@ -136,6 +136,17 @@ const businessTypes = [
     itemFields: [],
   },
 ];
-
+// Get Business Type Configuration
+function getBusinessType(key) {
+  if (typeof key !== "string") return null;
+  return (
+    businessTypes.find(
+      (business) => business.key === key.trim(),
+    ) || null
+  );
+}
 // Export Business Categories
-module.exports = { businessTypes };
+module.exports = {
+  businessTypes,
+  getBusinessType,
+};
