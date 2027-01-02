@@ -1,20 +1,21 @@
 // Imports
 import { useState, useEffect, useCallback, useRef } from "react";
-
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
-
 import axios from "axios";
 import { signOut } from "firebase/auth";
 
 // Configuration
 import { auth } from "../../config/firebase";
+import i18n, {
+  supportedAppLanguages,
+} from "../../config/i18n";
 
 // API Services
 import { getMyProfile } from "../../services/userApi";
 import { getBusinessStatus } from "../../features/business/services/businessApi";
-import ConfirmProvider from "../providers/ConfirmProvider";
 
 // Global Providers
+import ConfirmProvider from "../providers/ConfirmProvider";
 import CurrencyProvider from "../providers/CurrencyProvider";
 
 // Shared Components
@@ -60,8 +61,28 @@ function Home() {
   const displayCurrency = businessStatus?.displayCurrency || defaultCurrency;
   const locale = businessStatus?.locale || "en";
 
+  // Application Language
+  const savedLanguage = token
+    ? businessStatus?.appLanguage
+    : "";
+
+  const appLanguage = supportedAppLanguages.includes(savedLanguage)
+    ? savedLanguage
+    : "en";
+
   // Footer Visibility
   const showFooter = !hiddenFooterRoutes.includes(location.pathname);
+
+  // Synchronize Application Language
+  useEffect(() => {
+    document.documentElement.lang = appLanguage;
+
+    if (i18n.language !== appLanguage) {
+      i18n.changeLanguage(appLanguage).catch(() => {
+        console.error("Unable to change application language");
+      });
+    }
+  }, [appLanguage]);
 
   // Clear Authentication and Business Information
   const clearAuthentication = useCallback(() => {
@@ -258,7 +279,6 @@ function Home() {
     });
   }
 
-  // Application Layout
   // Application Layout
   return (
     <>

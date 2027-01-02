@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "continue": "Continue",
+    "back": "Back",
+    "done": "Done",
+    "loading": "Loading...",
+    "saving": "Saving...",
+    "tryAgain": "Try Again",
+    "search": "Search",
+    "close": "Close",
+    "user": "User"
+  },
+  "navigation": {
+    "home": "Home",
+    "invoices": "Invoices",
+    "clients": "Clients",
+    "items": "Items",
+    "settings": "Settings",
+    "businessProfile": "My Business Profile",
+    "logout": "Logout",
+    "hello": "Hello, {{name}}",
+    "mainNavigation": "Main navigation",
+    "login": "Log in",
+    "getStarted": "Get Started",
+    "toggleProfile": "Toggle profile details",
+    "confirmLogout": "Confirm Logout",
+    "logoutMessage": "Are you sure you want to logout?",
+    "logoutConfirm": "Yes, Logout"
+  }
+}

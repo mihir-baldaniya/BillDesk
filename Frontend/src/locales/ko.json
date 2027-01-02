@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "저장",
+    "cancel": "취소",
+    "edit": "편집",
+    "delete": "삭제",
+    "continue": "계속",
+    "back": "뒤로",
+    "done": "완료",
+    "loading": "불러오는 중...",
+    "saving": "저장 중...",
+    "tryAgain": "다시 시도",
+    "search": "검색",
+    "close": "닫기",
+    "user": "사용자"
+  },
+  "navigation": {
+    "home": "홈",
+    "invoices": "청구서",
+    "clients": "고객",
+    "items": "품목",
+    "settings": "설정",
+    "businessProfile": "내 사업자 프로필",
+    "logout": "로그아웃",
+    "hello": "안녕하세요, {{name}}님",
+    "mainNavigation": "기본 탐색 메뉴",
+    "login": "로그인",
+    "getStarted": "시작하기",
+    "toggleProfile": "프로필 정보 표시 또는 숨기기",
+    "confirmLogout": "로그아웃 확인",
+    "logoutMessage": "정말 로그아웃하시겠습니까?",
+    "logoutConfirm": "예, 로그아웃"
+  }
+}

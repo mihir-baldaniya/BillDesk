@@ -13,43 +13,18 @@ const currencies = [
   { code: "AED", name: "UAE Dirham", symbol: "د.إ" },
   { code: "AUD", name: "Australian Dollar", symbol: "A$" },
   { code: "CAD", name: "Canadian Dollar", symbol: "C$" },
-  { code: "SGD", name: "Singapore Dollar", symbol: "S$" },
   { code: "JPY", name: "Japanese Yen", symbol: "¥" },
   { code: "CNY", name: "Chinese Yuan", symbol: "¥" },
-  { code: "CHF", name: "Swiss Franc", symbol: "CHF" },
-  { code: "NZD", name: "New Zealand Dollar", symbol: "NZ$" },
-  { code: "SAR", name: "Saudi Riyal", symbol: "SAR" },
-  { code: "QAR", name: "Qatari Riyal", symbol: "QAR" },
-  { code: "KWD", name: "Kuwaiti Dinar", symbol: "KD" },
-  { code: "OMR", name: "Omani Rial", symbol: "OMR" },
-  { code: "BHD", name: "Bahraini Dinar", symbol: "BD" },
-  { code: "HKD", name: "Hong Kong Dollar", symbol: "HK$" },
-  { code: "MYR", name: "Malaysian Ringgit", symbol: "RM" },
-  { code: "THB", name: "Thai Baht", symbol: "฿" },
-  { code: "IDR", name: "Indonesian Rupiah", symbol: "Rp" },
   { code: "KRW", name: "South Korean Won", symbol: "₩" },
-  { code: "ZAR", name: "South African Rand", symbol: "R" },
-  { code: "NPR", name: "Nepalese Rupee", symbol: "रू" },
-  { code: "LKR", name: "Sri Lankan Rupee", symbol: "Rs" },
-  { code: "BDT", name: "Bangladeshi Taka", symbol: "৳" },
-  { code: "PKR", name: "Pakistani Rupee", symbol: "Rs" },
   { code: "BRL", name: "Brazilian Real", symbol: "R$" },
   { code: "MXN", name: "Mexican Peso", symbol: "MX$" },
   { code: "RUB", name: "Russian Ruble", symbol: "₽" },
 ];
-
 // Invoice Languages
 const languages = [
   { code: "en", name: "English" },
   { code: "hi", name: "Hindi" },
   { code: "gu", name: "Gujarati" },
-  { code: "mr", name: "Marathi" },
-  { code: "ta", name: "Tamil" },
-  { code: "te", name: "Telugu" },
-  { code: "bn", name: "Bengali" },
-  { code: "pa", name: "Punjabi" },
-  { code: "kn", name: "Kannada" },
-  { code: "ml", name: "Malayalam" },
   { code: "ar", name: "Arabic" },
   { code: "fr", name: "French" },
   { code: "de", name: "German" },
@@ -64,21 +39,19 @@ const languages = [
 
 // Application Languages
 const appLanguages = [
-  {
-    code: "en",
-    name: "English",
-    nativeName: "English",
-  },
-  {
-    code: "hi",
-    name: "Hindi",
-    nativeName: "हिन्दी",
-  },
-  {
-    code: "gu",
-    name: "Gujarati",
-    nativeName: "ગુજરાતી",
-  },
+  { code: "en", name: "English", nativeName: "English" },
+  { code: "hi", name: "Hindi", nativeName: "हिन्दी" },
+  { code: "gu", name: "Gujarati", nativeName: "ગુજરાતી" },
+  { code: "ar", name: "Arabic", nativeName: "العربية" },
+  { code: "fr", name: "French", nativeName: "Français" },
+  { code: "de", name: "German", nativeName: "Deutsch" },
+  { code: "es", name: "Spanish", nativeName: "Español" },
+  { code: "pt", name: "Portuguese", nativeName: "Português" },
+  { code: "it", name: "Italian", nativeName: "Italiano" },
+  { code: "ru", name: "Russian", nativeName: "Русский" },
+  { code: "ja", name: "Japanese", nativeName: "日本語" },
+  { code: "zh", name: "Chinese", nativeName: "简体中文" },
+  { code: "ko", name: "Korean", nativeName: "한국어" },
 ];
 
 // Business Setup Document Types

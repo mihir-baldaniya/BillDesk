@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "保存",
+    "cancel": "キャンセル",
+    "edit": "編集",
+    "delete": "削除",
+    "continue": "続行",
+    "back": "戻る",
+    "done": "完了",
+    "loading": "読み込み中...",
+    "saving": "保存中...",
+    "tryAgain": "再試行",
+    "search": "検索",
+    "close": "閉じる",
+    "user": "ユーザー"
+  },
+  "navigation": {
+    "home": "ホーム",
+    "invoices": "請求書",
+    "clients": "顧客",
+    "items": "品目",
+    "settings": "設定",
+    "businessProfile": "事業者プロフィール",
+    "logout": "ログアウト",
+    "hello": "{{name}}さん、こんにちは",
+    "mainNavigation": "メインナビゲーション",
+    "login": "ログイン",
+    "getStarted": "はじめる",
+    "toggleProfile": "プロフィールの表示切り替え",
+    "confirmLogout": "ログアウトの確認",
+    "logoutMessage": "ログアウトしてもよろしいですか？",
+    "logoutConfirm": "はい、ログアウト"
+  }
+}

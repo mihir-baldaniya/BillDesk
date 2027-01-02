@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "સાચવો",
+    "cancel": "રદ કરો",
+    "edit": "સંપાદિત કરો",
+    "delete": "દૂર કરો",
+    "continue": "આગળ વધો",
+    "back": "પાછા જાઓ",
+    "done": "પૂર્ણ",
+    "loading": "લોડ થઈ રહ્યું છે...",
+    "saving": "સાચવાઈ રહ્યું છે...",
+    "tryAgain": "ફરી પ્રયાસ કરો",
+    "search": "શોધો",
+    "close": "બંધ કરો",
+    "user": "વપરાશકર્તા"
+  },
+  "navigation": {
+    "home": "હોમ",
+    "invoices": "ઇન્વૉઇસ",
+    "clients": "ગ્રાહકો",
+    "items": "ઉત્પાદનો",
+    "settings": "સેટિંગ્સ",
+    "businessProfile": "મારી વ્યવસાય પ્રોફાઇલ",
+    "logout": "લૉગ આઉટ",
+    "hello": "નમસ્તે, {{name}}",
+    "mainNavigation": "મુખ્ય નેવિગેશન",
+    "login": "લૉગ ઇન",
+    "getStarted": "શરૂ કરો",
+    "toggleProfile": "પ્રોફાઇલની વિગતો ખોલો અથવા બંધ કરો",
+    "confirmLogout": "લૉગ આઉટની પુષ્ટિ કરો",
+    "logoutMessage": "શું તમે ખરેખર લૉગ આઉટ કરવા માંગો છો?",
+    "logoutConfirm": "હા, લૉગ આઉટ કરો"
+  }
+}

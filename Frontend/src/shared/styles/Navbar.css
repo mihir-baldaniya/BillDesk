@@ -215,11 +215,11 @@
 }
 
 /* Profile Dropdown */
-
 .billdesk-profile-dropdown {
   position: absolute;
   top: calc(100% + 14px);
   right: 0;
+  left: auto;
   z-index: 1100;
 
   width: 290px;
@@ -235,7 +235,6 @@
 }
 
 /* Receipt Edge */
-
 .billdesk-profile-dropdown::after {
   content: "";
 

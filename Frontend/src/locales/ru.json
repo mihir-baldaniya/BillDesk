@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "edit": "Редактировать",
+    "delete": "Удалить",
+    "continue": "Продолжить",
+    "back": "Назад",
+    "done": "Готово",
+    "loading": "Загрузка...",
+    "saving": "Сохранение...",
+    "tryAgain": "Повторить попытку",
+    "search": "Поиск",
+    "close": "Закрыть",
+    "user": "Пользователь"
+  },
+  "navigation": {
+    "home": "Главная",
+    "invoices": "Счета",
+    "clients": "Клиенты",
+    "items": "Товары",
+    "settings": "Настройки",
+    "businessProfile": "Мой профиль компании",
+    "logout": "Выйти",
+    "hello": "Здравствуйте, {{name}}",
+    "mainNavigation": "Основная навигация",
+    "login": "Войти",
+    "getStarted": "Начать",
+    "toggleProfile": "Показать или скрыть профиль",
+    "confirmLogout": "Подтвердите выход",
+    "logoutMessage": "Вы уверены, что хотите выйти?",
+    "logoutConfirm": "Да, выйти"
+  }
+}

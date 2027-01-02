@@ -10,23 +10,26 @@ body,
   margin: 0;
 }
 
-/* Global Body Styling */
+:root {
+  --bs-body-font-family: var(--bq-font);
+}
+
+/* Global Body */
 body {
   min-width: 320px;
   min-height: 100vh;
-  font-family: "Inter", Arial, sans-serif;
-  color: #101b36;
-  background: linear-gradient(
-    135deg,
-    #f6f8fc 0%,
-    #eaf2fa 50%,
-    #dcebf8 100%
-  );
+  font-family: var(--bq-font);
+  font-size: var(--bq-font-base);
+  color: var(--bq-text);
+  background: var(--bq-background);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Global Element Styling */
+/* Form Elements */
 button,
-input {
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
@@ -36,7 +39,7 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Global Button Hover Transition */
+/* Global Button Transition */
 button,
 .billdesk-login-btn,
 .billdesk-register-btn {
@@ -46,29 +49,10 @@ button,
     border-color 0.70s ease !important;
 }
 
-/* Disable Button Movement and Zoom */
+/* Disable Button Movement */
 button:hover,
 .billdesk-login-btn:hover,
 .billdesk-register-btn:hover {
   transform: none !important;
   scale: 1 !important;
-}
-:root {
-  --bs-body-font-family: var(--bq-font);
-}
-
-body {
-  margin: 0;
-  font-family: var(--bq-font);
-  font-size: var(--bq-font-base);
-  color: var(--bq-text);
-  background: var(--bq-background);
-  -webkit-font-smoothing: antialiased;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
 }

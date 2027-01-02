@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "continue": "Continuer",
+    "back": "Retour",
+    "done": "Terminé",
+    "loading": "Chargement...",
+    "saving": "Enregistrement...",
+    "tryAgain": "Réessayer",
+    "search": "Rechercher",
+    "close": "Fermer",
+    "user": "Utilisateur"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "invoices": "Factures",
+    "clients": "Clients",
+    "items": "Articles",
+    "settings": "Paramètres",
+    "businessProfile": "Mon profil professionnel",
+    "logout": "Se déconnecter",
+    "hello": "Bonjour, {{name}}",
+    "mainNavigation": "Navigation principale",
+    "login": "Se connecter",
+    "getStarted": "Commencer",
+    "toggleProfile": "Afficher ou masquer le profil",
+    "confirmLogout": "Confirmer la déconnexion",
+    "logoutMessage": "Voulez-vous vraiment vous déconnecter ?",
+    "logoutConfirm": "Oui, se déconnecter"
+  }
+}

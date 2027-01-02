@@ -11,7 +11,6 @@
   --bq-nav-inactive-text: #51515a;
 
   /* Surface Colors */
-
   --bq-paper: #fefdf8;
   --bq-surface: #fefdf8;
   --bq-background: #f1f1ef;
@@ -66,4 +65,33 @@
 
   /* Transition */
   --bq-transition: 180ms ease;
+}
+
+/* Language-Specific Font Fallbacks */
+:root:lang(hi) {
+  --bq-font: "Poppins", "Noto Sans Devanagari", sans-serif;
+}
+
+:root:lang(gu) {
+  --bq-font: "Poppins", "Noto Sans Gujarati", sans-serif;
+}
+
+:root:lang(ar) {
+  --bq-font: "Poppins", "Noto Sans Arabic", sans-serif;
+}
+
+:root:lang(ru) {
+  --bq-font: "Poppins", "Noto Sans", sans-serif;
+}
+
+:root:lang(ja) {
+  --bq-font: "Poppins", "Noto Sans JP", sans-serif;
+}
+
+:root:lang(zh) {
+  --bq-font: "Poppins", "Noto Sans SC", sans-serif;
+}
+
+:root:lang(ko) {
+  --bq-font: "Poppins", "Noto Sans KR", sans-serif;
 }

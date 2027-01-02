@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "continue": "Continuar",
+    "back": "Voltar",
+    "done": "Concluído",
+    "loading": "Carregando...",
+    "saving": "Salvando...",
+    "tryAgain": "Tentar novamente",
+    "search": "Pesquisar",
+    "close": "Fechar",
+    "user": "Usuário"
+  },
+  "navigation": {
+    "home": "Início",
+    "invoices": "Faturas",
+    "clients": "Clientes",
+    "items": "Itens",
+    "settings": "Configurações",
+    "businessProfile": "Meu perfil comercial",
+    "logout": "Sair",
+    "hello": "Olá, {{name}}",
+    "mainNavigation": "Navegação principal",
+    "login": "Entrar",
+    "getStarted": "Começar",
+    "toggleProfile": "Mostrar ou ocultar o perfil",
+    "confirmLogout": "Confirmar saída",
+    "logoutMessage": "Tem certeza de que deseja sair?",
+    "logoutConfirm": "Sim, sair"
+  }
+}

@@ -17,8 +17,43 @@ const {
 // Default Country
 const DEFAULT_COUNTRY = "IN";
 
+// Supported Countries
+const supportedCountryCodes = new Set([
+  "IN",
+  "US",
+  "GB",
+  "AE",
+  "AU",
+  "CA",
+  "JP",
+  "CN",
+  "KR",
+  "BR",
+  "MX",
+  "RU",
+  "FR",
+  "DE",
+  "IT",
+  "ES",
+  "PT",
+]);
+
+// Supported Currencies
+const supportedCurrencyCodes = new Set(
+  currencies.map((currency) => currency.code),
+);
+
 // Prepare Country Configuration
 const countries = Object.entries(countryData)
+  .filter(([code, country]) => {
+    return (
+      supportedCountryCodes.has(code) &&
+      isSupportedCountry(code) &&
+      country.currency.some((currency) =>
+        supportedCurrencyCodes.has(currency),
+      )
+    );
+  })
   .map(([code, country]) => {
     // Find Supported Currencies
     const availableCurrencies = currencies.filter((currency) =>
@@ -47,9 +82,7 @@ const countries = Object.entries(countryData)
       ) || DEFAULT_LANGUAGE;
 
     // Get Country Calling Code
-    const phoneCode = isSupportedCountry(code)
-      ? `+${getCountryCallingCode(code)}`
-      : "";
+    const phoneCode = `+${getCountryCallingCode(code)}`;
 
     return {
       code,

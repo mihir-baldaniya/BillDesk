@@ -1,0 +1,34 @@
+{
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "continue": "متابعة",
+    "back": "رجوع",
+    "done": "تم",
+    "loading": "جارٍ التحميل...",
+    "saving": "جارٍ الحفظ...",
+    "tryAgain": "حاول مجددًا",
+    "search": "بحث",
+    "close": "إغلاق",
+    "user": "المستخدم"
+  },
+  "navigation": {
+    "home": "الرئيسية",
+    "invoices": "الفواتير",
+    "clients": "العملاء",
+    "items": "الأصناف",
+    "settings": "الإعدادات",
+    "businessProfile": "ملف نشاطي التجاري",
+    "logout": "تسجيل الخروج",
+    "hello": "مرحبًا، {{name}}",
+    "mainNavigation": "التنقل الرئيسي",
+    "login": "تسجيل الدخول",
+    "getStarted": "ابدأ الآن",
+    "toggleProfile": "إظهار أو إخفاء تفاصيل الملف الشخصي",
+    "confirmLogout": "تأكيد تسجيل الخروج",
+    "logoutMessage": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+    "logoutConfirm": "نعم، تسجيل الخروج"
+  }
+}
